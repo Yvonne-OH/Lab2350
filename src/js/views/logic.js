@@ -1,0 +1,399 @@
+/**
+ * 8-channel logic timing renderer with Saleae-style protocol decode bubbles,
+ * channel label gutter, value bus readout and click-to-inspect packets.
+ */
+import { formatSI } from '../dsp/measure.js';
+
+const X_DIVS = 10;
+const PAD_L = 124;
+const PAD_R = 16;
+const PAD_T = 22;
+const PAD_B = 30;
+export const LOGIC_COLORS = ['#4da6ff', '#ff9f0a', '#30d158', '#ff6482', '#bf5af2', '#32ade6', '#ffd60a', '#64d2ff'];
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+export class LogicView {
+  constructor(canvas, callbacks = {}) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.cb = callbacks;
+    this.width = 800;
+    this.height = 420;
+    this.dpr = 1;
+    this.values = new Uint8Array(0);
+    this.sampleRate = 10000000;
+    this.timebase = 0.00033;
+    this.horizOffset = 0;
+    this.channelNames = ['UART TX', 'I²C SDA', 'I²C SCL', 'SPI SCLK', 'SPI MOSI', 'SPI MISO', 'SPI CS', 'PWM'];
+    this.enabled = new Array(8).fill(true);
+    this.packets = [];
+    this.selectedPacket = -1;
+    this.hoverPacket = -1;
+    this.showBus = true;
+    this.cursors = [0.18, 0.52];
+    this.showCursors = true;
+    this.dragMode = null;
+    this.dragStart = null;
+    this.hitBoxes = [];
+    this.lastRenderMs = 0;
+    this._bgCache = null;
+    this._bindEvents();
+    this.resize();
+  }
+
+  _bindEvents() {
+    const c = this.canvas;
+    c.addEventListener('wheel', e => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 0.8 : 1.25;
+      this.timebase = clamp(this.timebase * factor, 1e-7, 10);
+      this.cb.onTimebaseChange?.(this.timebase);
+      this.render();
+    }, { passive: false });
+
+    c.addEventListener('dblclick', () => this.autofit());
+
+    c.addEventListener('pointerdown', e => {
+      const rect = c.getBoundingClientRect();
+      const lx = e.clientX - rect.left - PAD_L;
+      const x = lx / Math.max(1, rect.width - PAD_L - PAD_R);
+      c.setPointerCapture(e.pointerId);
+      for (let i = 0; i < this.hitBoxes.length; i++) {
+        const b = this.hitBoxes[i];
+        if (e.clientX - rect.left >= b.x && e.clientX - rect.left <= b.x + b.w &&
+            e.clientY - rect.top >= b.y && e.clientY - rect.top <= b.y + b.h) {
+          this.selectedPacket = b.index;
+          this.cb.onSelectPacket?.(this.packets[b.index], b.index);
+          this.render();
+          return;
+        }
+      }
+      if (this.showCursors) {
+        const d0 = Math.abs(x - this.cursors[0]), d1 = Math.abs(x - this.cursors[1]);
+        if (Math.min(d0, d1) < 0.03) {
+          this.dragMode = d0 < d1 ? 'cursor0' : 'cursor1';
+          return;
+        }
+      }
+      this.dragMode = 'pan';
+      this.dragStart = { x, offset: this.horizOffset };
+    });
+
+    c.addEventListener('pointermove', e => {
+      const rect = c.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const x = (mx - PAD_L) / Math.max(1, rect.width - PAD_L - PAD_R);
+      let hover = -1;
+      for (let i = 0; i < this.hitBoxes.length; i++) {
+        const b = this.hitBoxes[i];
+        if (mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) { hover = b.index; break; }
+      }
+      this.hoverPacket = hover;
+      c.style.cursor = hover >= 0 ? 'pointer' : (this.dragMode ? 'grabbing' : 'crosshair');
+      if (!this.dragMode) { if (hover !== this._lastHover) { this._lastHover = hover; this.render(); } return; }
+      if (this.dragMode === 'cursor0' || this.dragMode === 'cursor1') {
+        const i = this.dragMode === 'cursor0' ? 0 : 1;
+        this.cursors[i] = clamp(x, 0.01, 0.99);
+      } else if (this.dragMode === 'pan') {
+        const total = this.values.length / this.sampleRate;
+        const visible = this.timebase * X_DIVS;
+        const maxOffset = Math.max(0, (total - visible) / (total || 1));
+        this.horizOffset = clamp(this.dragStart.offset - (x - this.dragStart.x) * 0.6, 0, maxOffset);
+      }
+      this._emitCursorReadout();
+      this.render();
+    });
+
+    const end = () => { this.dragMode = null; this.dragStart = null; };
+    c.addEventListener('pointerup', end);
+    c.addEventListener('pointercancel', end);
+  }
+
+  _emitCursorReadout() {
+    const total = this.values.length / this.sampleRate;
+    const visible = Math.min(this.timebase * X_DIVS, total || 1);
+    const startSec = this.horizOffset * Math.max(0, total - visible);
+    const tA = startSec + this.cursors[0] * visible;
+    const tB = startSec + this.cursors[1] * visible;
+    const n = this.values.length;
+    const at = t => n ? this.values[clamp(Math.round(t * this.sampleRate), 0, n - 1)] : 0;
+    const bus = `0x${at((tA + tB) / 2).toString(16).toUpperCase().padStart(2, '0')}`;
+    this.cb.onCursorChange?.({ dt: Math.abs(tB - tA), bus });
+  }
+
+  resize() {
+    const rect = this.canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = Math.round(rect.width);
+    this.height = Math.round(rect.height);
+    this.canvas.width = Math.round(this.width * this.dpr);
+    this.canvas.height = Math.round(this.height * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this._buildBackground();
+    this.render();
+  }
+
+  _buildBackground() {
+    const W = this.width, H = this.height;
+    if (!W || !H) return;
+    const off = document.createElement('canvas');
+    off.width = W; off.height = H;
+    const ctx = off.getContext('2d');
+    const grad = ctx.createRadialGradient(W * 0.5, H * 0.4, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
+    grad.addColorStop(0, '#111a2c');
+    grad.addColorStop(1, '#080c15');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    this._bgCache = off;
+  }
+
+  setData(values, sampleRate) {
+    this.values = values || new Uint8Array(0);
+    if (sampleRate) this.sampleRate = sampleRate;
+    const total = this.values.length / this.sampleRate;
+    this.timebase = total / X_DIVS || 0.00033;
+    this.horizOffset = 0;
+    this._emitCursorReadout();
+    this.render();
+  }
+
+  setPackets(packets) {
+    this.packets = packets || [];
+    this.selectedPacket = -1;
+    this.render();
+  }
+
+  setChannelNames(names) {
+    this.channelNames = names.slice(0, 8);
+    this.render();
+  }
+
+  autofit() {
+    const total = this.values.length / this.sampleRate;
+    if (total > 0) this.timebase = total / X_DIVS;
+    this.horizOffset = 0;
+    this.render();
+  }
+
+  selectPacket(index, scrollIntoView = true) {
+    if (index < 0 || index >= this.packets.length) return;
+    const p = this.packets[index];
+    const total = this.values.length / this.sampleRate;
+    if (total > 0 && scrollIntoView) {
+      const visible = this.timebase * X_DIVS;
+      const tMid = (p.start / this.sampleRate);
+      if (visible < total) {
+        const targetStart = clamp(tMid - visible / 2, 0, total - visible);
+        this.horizOffset = targetStart / Math.max(total - visible, 1e-12);
+      }
+    }
+    this.selectedPacket = index;
+    this.render();
+  }
+
+  _packetChannel(type) {
+    if (type.startsWith('UART')) return 0;
+    if (type.startsWith('I2C')) return 1;
+    return 4;
+  }
+
+  _typeColor(type, idx) {
+    if (type.includes('START')) return '#30d158';
+    if (type.includes('STOP') || type === 'SPI CS') return '#ff9f0a';
+    if (type.includes('ADDR')) return '#bf5af2';
+    if (type.startsWith('SPI')) return '#ff6482';
+    return idx % 2 === 0 ? '#4da6ff' : '#32ade6';
+  }
+
+  render() {
+    const t0 = performance.now();
+    const ctx = this.ctx;
+    const W = this.width, H = this.height;
+    if (!W || !H) return;
+    if (!this._bgCache) this._buildBackground();
+    if (this._bgCache) ctx.drawImage(this._bgCache, 0, 0, W, H);
+    else { ctx.fillStyle = '#0b101b'; ctx.fillRect(0, 0, W, H); }
+
+    const pw = W - PAD_L - PAD_R;
+    const ph = H - PAD_T - PAD_B;
+    const total = this.values.length / this.sampleRate;
+    const visible = Math.min(this.timebase * X_DIVS, total || this.timebase * X_DIVS);
+    const startSec = this.horizOffset * Math.max(0, total - visible);
+    const startIdx = startSec * this.sampleRate;
+    const endIdx = (startSec + visible) * this.sampleRate;
+    const samplesPerPx = (endIdx - startIdx) / pw;
+
+    // Vertical grid lines
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= X_DIVS; i++) {
+      const x = Math.round(PAD_L + i * (pw / X_DIVS)) + 0.5;
+      ctx.moveTo(x, PAD_T); ctx.lineTo(x, PAD_T + ph);
+    }
+    ctx.strokeStyle = 'rgba(148, 178, 232, 0.10)';
+    ctx.stroke();
+
+    const rowH = ph / 8;
+    const trackH = rowH * 0.46;
+    const lowOffset = rowH * 0.64;
+    const highOffset = lowOffset - trackH;
+    const n = this.values.length;
+    this.hitBoxes = [];
+
+    // Waveforms
+    for (let ch = 0; ch < 8; ch++) {
+      const baseY = PAD_T + ch * rowH;
+      // Row separator
+      ctx.strokeStyle = 'rgba(148, 178, 232, 0.05)';
+      ctx.beginPath(); ctx.moveTo(PAD_L, baseY + rowH); ctx.lineTo(W - PAD_R, baseY + rowH); ctx.stroke();
+
+      if (!this.enabled[ch] || !n) continue;
+      const color = LOGIC_COLORS[ch];
+      const bit = 1 << ch;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = 'miter';
+
+      const i0 = clamp(Math.floor(startIdx) - 1, 0, n - 1);
+      const i1 = clamp(Math.ceil(endIdx) + 1, 0, n);
+      const stride = Math.max(1, Math.floor(samplesPerPx / 2.5));
+      ctx.save();
+      ctx.beginPath();
+      let prev = null;
+      let prevX = PAD_L;
+      for (let i = i0; i < i1; i += stride) {
+        const lvl = (this.values[i] & bit) ? 1 : 0;
+        const x = PAD_L + clamp(i - startIdx, 0, endIdx - startIdx) * (pw / Math.max(1, endIdx - startIdx));
+        const y = baseY + (lvl ? highOffset : lowOffset);
+        if (prev === null) ctx.moveTo(x, y);
+        else if (lvl !== prev) { ctx.lineTo(x, prev ? baseY + lowOffset : baseY + highOffset); ctx.lineTo(x, y); }
+        else if (i + stride >= i1 || ((this.values[Math.min(n - 1, i + stride)] & bit) !== (lvl ? 1 : 0))) ctx.lineTo(x, y);
+        prev = lvl;
+        prevX = x;
+      }
+      ctx.lineTo(prevX, baseY + (prev ? highOffset : lowOffset));
+      ctx.globalAlpha = 0.16; ctx.lineWidth = 4.5; ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineWidth = 1.55; ctx.stroke();
+      ctx.restore();
+    }
+
+    // Protocol bubbles
+    if (this.packets.length) {
+      ctx.save();
+      ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const lastRight = new Array(8).fill(-Infinity);
+      for (let idx = 0; idx < this.packets.length; idx++) {
+        const p = this.packets[idx];
+        const ch = this._packetChannel(p.type);
+        const rowY = PAD_T + ch * rowH + highOffset - 17;
+        const x0 = PAD_L + (p.start - startIdx) * (pw / (endIdx - startIdx));
+        const x1 = PAD_L + (p.end - startIdx) * (pw / (endIdx - startIdx));
+        if (x1 < PAD_L - 40 || x0 > W - PAD_R) continue;
+        let label;
+        if (p.type.includes('START')) label = 'S';
+        else if (p.type.includes('STOP')) label = 'P';
+        else if (p.type === 'SPI CS') continue;
+        else if (p.type === 'SPI') label = (p.hex || '').replace(/^0x/, '0x');
+        else label = (p.hex || p.text || '').slice(0, 10);
+        const isNarrow = label === 'S' || label === 'P';
+        const bw = isNarrow ? 18 : Math.max(26, ctx.measureText(label).width + 12);
+        let bx = isNarrow ? clamp(x0 - 4, PAD_L + 1, W - PAD_R - bw - 1) : clamp(Math.max(PAD_L + 1, x0 - 2), PAD_L + 1, W - PAD_R - bw - 1);
+        if (bx < lastRight[ch] + 3) continue;
+        if (bx + bw > W - PAD_R - 2) continue;
+        lastRight[ch] = bx + bw;
+        const selected = idx === this.selectedPacket;
+        const hovered = idx === this.hoverPacket;
+        const tc = this._typeColor(p.type, idx);
+        if (selected || hovered) {
+          ctx.save();
+          ctx.shadowColor = tc; ctx.shadowBlur = 12;
+          ctx.fillStyle = tc;
+          roundRect(ctx, bx, rowY, bw, 15, 4); ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.fillStyle = 'rgba(20, 28, 46, 0.95)';
+          roundRect(ctx, bx, rowY, bw, 15, 4); ctx.fill();
+          ctx.strokeStyle = tc; ctx.lineWidth = 1; ctx.stroke();
+        }
+        ctx.fillStyle = (selected || hovered) ? '#08111f' : '#e6efff';
+        ctx.fillText(label, bx + 6, rowY + 11);
+        this.hitBoxes.push({ x: bx, y: rowY, w: bw, h: 15, index: idx });
+      }
+      ctx.restore();
+    }
+
+    // Time ruler labels
+    ctx.save();
+    ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = 'rgba(190, 206, 236, 0.6)';
+    for (let i = 0; i <= X_DIVS; i++) {
+      const t = startSec + i * (visible / X_DIVS);
+      const x = PAD_L + i * (pw / X_DIVS);
+      if (i === 0) { ctx.textAlign = 'left'; ctx.fillText(formatSI(t, 's', 2), PAD_L, H - 9); }
+      else if (i === X_DIVS) { ctx.textAlign = 'right'; ctx.fillText(formatSI(t, 's', 2), W - PAD_R, H - 9); }
+      else { ctx.textAlign = 'center'; ctx.fillText(formatSI(t, 's', 2), x, H - 9); }
+    }
+    ctx.restore();
+
+    // Cursors
+    if (this.showCursors) {
+      for (let i = 0; i < 2; i++) {
+        const x = PAD_L + this.cursors[i] * pw;
+        ctx.save();
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.75)';
+        ctx.beginPath(); ctx.moveTo(x, PAD_T - 6); ctx.lineTo(x, PAD_T + ph); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#7dd3fc';
+        roundRect(ctx, x - 9, 3, 20, 14, 4); ctx.fill();
+        ctx.fillStyle = '#08111f'; ctx.font = '700 9px ui-monospace, monospace';
+        ctx.textAlign = 'left'; ctx.fillText(`A${i + 1}`, x - 6, 13);
+      }
+    }
+
+    // Channel label gutter
+    this._drawGutter(ctx, base => base, rowH);
+    this.lastRenderMs = performance.now() - t0;
+  }
+
+  _drawGutter(ctx, _fn, rowH) {
+    const ph = this.height - PAD_T - PAD_B;
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0b111e';
+    ctx.fillRect(0, 0, PAD_L - 6, this.height);
+    for (let ch = 0; ch < 8; ch++) {
+      const y = PAD_T + ch * rowH;
+      const color = LOGIC_COLORS[ch];
+      ctx.fillStyle = color;
+      roundRect(ctx, 10, y + 7, 24, 18, 5); ctx.fill();
+      ctx.fillStyle = '#08111f';
+      ctx.font = '700 10px ui-monospace, monospace';
+      ctx.fillText(`D${ch}`, 15, y + 19.5);
+      ctx.fillStyle = this.enabled[ch] ? '#e8eefc' : 'rgba(200,210,230,0.4)';
+      ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      const name = (this.channelNames[ch] || `通道 ${ch}`).slice(0, 8);
+      ctx.fillText(name, 42, y + 19.5);
+      // Current level dot at cursor A1
+      if (this.values.length) {
+        const total = this.values.length / this.sampleRate;
+        const visible = Math.min(this.timebase * X_DIVS, total || 1);
+        const startSec = this.horizOffset * Math.max(0, total - visible);
+        const idx = clamp(Math.round((startSec + this.cursors[0] * visible) * this.sampleRate), 0, this.values.length - 1);
+        const high = !!(this.values[idx] & (1 << ch));
+        ctx.fillStyle = high ? color : 'rgba(140,160,190,0.28)';
+        ctx.beginPath(); ctx.arc(PAD_L - 18, y + 16, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+}

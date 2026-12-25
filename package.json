@@ -1,0 +1,27 @@
+{
+  "name": "lab2350",
+  "version": "1.0.0",
+  "description": "RP2350 三合一仪器（信号发生器 / 逻辑分析仪 / 示波器）上位机 · Apple HIG 风格 · WebUSB",
+  "type": "module",
+  "license": "MIT",
+  "author": "Yvonne-OH",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Yvonne-OH/Lab2350.git"
+  },
+  "keywords": ["RP2350", "WebUSB", "oscilloscope", "logic-analyzer", "signal-generator", "Apple-HIG", "instrumentation"],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "package": "node scripts/package.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "python3 tests/run-ui-tests.py",
+    "test:all": "npm test && npm run build && npm run test:ui"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

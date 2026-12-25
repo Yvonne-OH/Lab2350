@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-CN" data-appearance="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f2f2f7" />
+  <title>Lab2350 — RP2350 三合一仪器工作台</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/app.css" />
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <!-- ── Top toolbar: Liquid Glass (chrome layer only) ── -->
+    <header class="toolbar chrome" role="banner">
+      <div class="toolbar-left">
+        <div class="app-brand">
+          <span class="app-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28">
+              <defs><linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#0A84FF"/><stop offset="1" stop-color="#5E5CE6"/>
+              </linearGradient></defs>
+              <rect width="32" height="32" rx="8" fill="url(#brandGrad)"/>
+              <path d="M5 18h4l2.5-7 3.5 12 3-9 2.2 4H27" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <span class="brand-title">Lab2350</span>
+            <span class="brand-sub">RP2350 仪器工作台</span>
+          </div>
+        </div>
+        <nav class="segmented mode-switch" aria-label="仪器模式" role="tablist">
+          <button class="seg-btn active" data-view="scope" role="tab" aria-selected="true">示波器</button>
+          <button class="seg-btn" data-view="logic" role="tab" aria-selected="false">逻辑分析仪</button>
+          <button class="seg-btn" data-view="generator" role="tab" aria-selected="false">信号发生器</button>
+          <button class="seg-btn" data-view="protocol" role="tab" aria-selected="false">协议中心</button>
+        </nav>
+      </div>
+      <div class="toolbar-right">
+        <button class="icon-btn" id="btn-palette" title="命令面板 (⌘K)" aria-label="打开命令面板">
+          <svg viewBox="0 0 20 20" width="16" height="16"><path d="M8.5 3a5.5 5.5 0 1 0 3.4 9.8l3.15 3.15a.9.9 0 0 0 1.27-1.27l-3.15-3.15A5.5 5.5 0 0 0 8.5 3Zm0 1.8a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4Z" fill="currentColor"/></svg>
+        </button>
+        <div class="segmented appearance-switch" aria-label="外观">
+          <button class="seg-btn icon-only" data-appearance="light" title="浅色" aria-label="浅色外观">
+            <svg viewBox="0 0 20 20" width="15" height="15"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M15.8 4.2l-1.4 1.4M5.6 14.4l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <button class="seg-btn icon-only" data-appearance="auto" title="跟随系统" aria-label="跟随系统外观">
+            <svg viewBox="0 0 20 20" width="15" height="15"><rect x="2.5" y="3" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 16.5h6M10 14v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <button class="seg-btn icon-only active" data-appearance="dark" title="深色" aria-label="深色外观">
+            <svg viewBox="0 0 20 20" width="15" height="15"><path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2a6.6 6.6 0 1 0 8.4 8.4Z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="connection-pill" id="connection-pill" role="status" aria-live="polite">
+          <span class="status-dot"></span><span id="connection-label">未连接</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- ── Sidebar: Liquid Glass (chrome layer) ── -->
+      <aside class="sidebar chrome" aria-label="侧边栏">
+        <div class="sidebar-scroll">
+          <div class="side-section">
+            <div class="side-heading">仪器</div>
+            <button class="nav-item active" data-view="scope">
+              <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 10h3l2-5 3 10 3-7 2 2h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="nav-label">示波器</span><kbd>1</kbd>
+            </button>
+            <button class="nav-item" data-view="logic">
+              <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.2" opacity=".35"/><path d="M2 6h5v3h5v3h6M2 14h3v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="nav-label">逻辑分析仪</span><kbd>2</kbd>
+            </button>
+            <button class="nav-item" data-view="generator">
+              <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 10c1.8-5 3.6-5 5.3 0s3.5 5 5.3 0 3.5-5 5.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+              <span class="nav-label">信号发生器</span><kbd>3</kbd>
+            </button>
+            <button class="nav-item" data-view="protocol">
+              <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M7 6 3 10l4 4M13 6l4 4-4 4M11.5 4l-3 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="nav-label">协议中心</span><kbd>4</kbd>
+            </button>
+          </div>
+
+          <div class="side-section">
+            <div class="side-heading">设备连接</div>
+            <div class="device-card" id="device-card">
+              <div class="device-row">
+                <span class="device-name" id="device-name">等待连接</span>
+                <span class="badge" id="device-kind-badge">—</span>
+              </div>
+              <div class="device-meta" id="device-meta">VID 2E8A · PID 2350</div>
+              <div class="device-actions">
+                <button class="btn btn-primary btn-sm" id="btn-connect">连接 USB</button>
+                <button class="btn btn-secondary btn-sm" id="btn-simulator">虚拟仪器</button>
+              </div>
+              <label class="toggle-row compact" title="虚拟仪器将信号发生器输出回环到示波器通道 1">
+                <span>信号回环演示</span>
+                <input type="checkbox" id="chk-loopback" checked />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="side-section">
+            <div class="side-heading">实时状态</div>
+            <div class="stat-grid">
+              <div class="stat-cell"><span class="stat-label">帧率</span><strong id="stat-fps">—</strong></div>
+              <div class="stat-cell"><span class="stat-label">采样率</span><strong id="stat-rate">—</strong></div>
+              <div class="stat-cell"><span class="stat-label">往返延迟</span><strong id="stat-rtt">—</strong></div>
+              <div class="stat-cell"><span class="stat-label">CRC 错误</span><strong id="stat-crc">0</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-footer">
+          <span>Lab2350 Protocol v1.0</span>
+          <span class="footer-dot">·</span>
+          <span>WebUSB</span>
+        </div>
+      </aside>
+
+      <!-- ── Content layer: standard materials (no glass) ── -->
+      <main class="main-area" id="main-area">
+        <!-- ==================== OSCILLOSCOPE ==================== -->
+        <section class="view active" id="view-scope" aria-labelledby="scope-title">
+          <div class="view-header">
+            <div>
+              <h1 class="large-title" id="scope-title">示波器</h1>
+              <p class="subtitle">双通道 12-bit · 最高 1 MS/s · 硬件触发与自动测量</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="scope-run" title="连续采集 (空格)">连续运行</button>
+              <button class="btn btn-primary" id="scope-single" title="单次触发 (T)">单次触发</button>
+              <button class="btn btn-secondary" id="scope-stop">停止</button>
+              <button class="btn btn-icon" id="scope-export-png" title="导出波形 PNG" aria-label="导出波形 PNG">
+                <svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 3v9m0 0 3.2-3.2M10 12 6.8 8.8M3.5 14.5v1A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5v-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="btn btn-icon" id="scope-export-csv" title="导出 CSV" aria-label="导出 CSV">
+                <svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 2.5h7l3.5 3.5v11a1 1 0 0 1-1 1h-9.5a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 10h6M7 13h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="instrument-layout">
+            <div class="instrument-main">
+              <div class="plot-card">
+                <div class="plot-toolbar">
+                  <div class="channel-legend">
+                    <span class="legend-chip ch1"><i></i>CH1 <b id="scope-legend-ch1">1.00 V/div</b></span>
+                    <span class="legend-chip ch2"><i></i>CH2 <b id="scope-legend-ch2">1.00 V/div</b></span>
+                  </div>
+                  <div class="plot-tools">
+                    <button class="pill-btn active" id="scope-cursors" aria-pressed="true">游标</button>
+                    <button class="pill-btn" id="scope-persistence" aria-pressed="false">余辉</button>
+                    <button class="pill-btn" id="scope-xy" aria-pressed="false">XY 模式</button>
+                    <button class="pill-btn" id="scope-autofit" title="自适应显示">自适应</button>
+                  </div>
+                </div>
+                <div class="canvas-wrap">
+                  <canvas id="scope-canvas" aria-label="示波器波形显示区"></canvas>
+                  <div class="canvas-hint" id="scope-hint">滚轮缩放时基 · 拖拽平移 · 双击自适应</div>
+                </div>
+                <div class="plot-statusbar">
+                  <span>时基 <b id="scope-timebase">200 µs/div</b></span>
+                  <span>采样 <b id="scope-sampling">1.00 MS/s</b></span>
+                  <span>点数 <b id="scope-points">0</b></span>
+                  <span class="spacer"></span>
+                  <span id="scope-trig-state" class="trig-pill">● AUTO</span>
+                  <span id="scope-cursor-readout" class="mono">Δt — · ΔV —</span>
+                </div>
+              </div>
+
+              <div class="measure-strip" id="measure-strip" aria-label="自动测量">
+                <div class="measure-item"><span>Vpp</span><strong id="m-vpp">—</strong></div>
+                <div class="measure-item"><span>Vmax</span><strong id="m-vmax">—</strong></div>
+                <div class="measure-item"><span>Vmin</span><strong id="m-vmin">—</strong></div>
+                <div class="measure-item"><span>Vavg</span><strong id="m-vavg">—</strong></div>
+                <div class="measure-item"><span>Vrms</span><strong id="m-vrms">—</strong></div>
+                <div class="measure-item"><span>频率</span><strong id="m-freq">—</strong></div>
+                <div class="measure-item"><span>周期</span><strong id="m-period">—</strong></div>
+                <div class="measure-item"><span>占空比</span><strong id="m-duty">—</strong></div>
+                <div class="measure-item"><span>上升时间</span><strong id="m-rise">—</strong></div>
+              </div>
+            </div>
+
+            <aside class="inspector" aria-label="示波器控制面板">
+              <div class="inspector-scroll">
+                <div class="panel-group">
+                  <div class="group-head"><span>通道</span><span class="group-sub">垂直刻度</span></div>
+                  <div class="channel-card" data-ch="0">
+                    <div class="channel-head">
+                      <span class="channel-badge ch1">CH1</span>
+                      <label class="toggle-row"><input type="checkbox" id="scope-ch1-en" checked /><span class="switch" aria-hidden="true"></span></label>
+                    </div>
+                    <div class="field-row"><label for="scope-ch1-vdiv">V/div</label><select id="scope-ch1-vdiv" class="select"><option value="0">0.5 V</option><option value="1" selected>1 V</option><option value="2">2 V</option><option value="3">5 V</option></select></div>
+                    <div class="field-row"><label for="scope-ch1-offset">偏移</label><div class="stepper"><input type="number" id="scope-ch1-offset" value="0" step="0.1" min="-5" max="5" /><span>V</span></div></div>
+                    <div class="field-row"><label for="scope-ch1-coupling">耦合</label><select id="scope-ch1-coupling" class="select"><option>DC</option><option>AC</option></select></div>
+                    <div class="field-row"><label for="scope-ch1-probe">探头</label><select id="scope-ch1-probe" class="select"><option value="1">1×</option><option value="10">10×</option></select></div>
+                  </div>
+                  <div class="channel-card" data-ch="1">
+                    <div class="channel-head">
+                      <span class="channel-badge ch2">CH2</span>
+                      <label class="toggle-row"><input type="checkbox" id="scope-ch2-en" checked /><span class="switch" aria-hidden="true"></span></label>
+                    </div>
+                    <div class="field-row"><label for="scope-ch2-vdiv">V/div</label><select id="scope-ch2-vdiv" class="select"><option value="0">0.5 V</option><option value="1" selected>1 V</option><option value="2">2 V</option><option value="3">5 V</option></select></div>
+                    <div class="field-row"><label for="scope-ch2-offset">偏移</label><div class="stepper"><input type="number" id="scope-ch2-offset" value="0" step="0.1" min="-5" max="5" /><span>V</span></div></div>
+                    <div class="field-row"><label for="scope-ch2-coupling">耦合</label><select id="scope-ch2-coupling" class="select"><option>DC</option><option>AC</option></select></div>
+                    <div class="field-row"><label for="scope-ch2-probe">探头</label><select id="scope-ch2-probe" class="select"><option value="1">1×</option><option value="10">10×</option></select></div>
+                  </div>
+                </div>
+
+                <div class="panel-group">
+                  <div class="group-head"><span>触发</span><span class="group-sub">Trigger</span></div>
+                  <div class="segmented full" id="scope-trig-mode">
+                    <button class="seg-btn active" data-value="0">自动</button>
+                    <button class="seg-btn" data-value="1">常规</button>
+                    <button class="seg-btn" data-value="2">单次</button>
+                  </div>
+                  <div class="field-row"><label for="scope-trig-src">信源</label><select id="scope-trig-src" class="select"><option value="0">CH1</option><option value="1">CH2</option><option value="2">EXT</option></select></div>
+                  <div class="field-row"><label for="scope-trig-slope">边沿</label><select id="scope-trig-slope" class="select"><option value="0">上升沿</option><option value="1">下降沿</option><option value="2">双边沿</option></select></div>
+                  <div class="field-row slider-field"><label for="scope-trig-level">电平</label><input type="range" id="scope-trig-level" min="-5" max="5" step="0.05" value="0" /><output id="scope-trig-level-val">0.00 V</output></div>
+                </div>
+
+                <div class="panel-group">
+                  <div class="group-head"><span>采集</span><span class="group-sub">Acquisition</span></div>
+                  <div class="field-row"><label for="scope-rate">采样率</label><select id="scope-rate" class="select"><option value="10000">10 kS/s</option><option value="50000">50 kS/s</option><option value="100000">100 kS/s</option><option value="500000">500 kS/s</option><option value="1000000" selected>1 MS/s</option></select></div>
+                  <div class="field-row"><label for="scope-depth">记录长度</label><select id="scope-depth" class="select"><option value="2048">2 kpts</option><option value="4096">4 kpts</option><option value="10000" selected>10 kpts</option><option value="32768">32 kpts</option><option value="131072">128 kpts</option></select></div>
+                  <div class="field-row slider-field"><label for="scope-holdoff">释抑</label><input type="range" id="scope-holdoff" min="0" max="100" step="1" value="0" /><output id="scope-holdoff-val">0 µs</output></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== LOGIC ANALYZER ==================== -->
+        <section class="view" id="view-logic" aria-labelledby="logic-title">
+          <div class="view-header">
+            <div>
+              <h1 class="large-title" id="logic-title">逻辑分析仪</h1>
+              <p class="subtitle">8 通道 · 最高 50 MS/s · RLE 压缩 · UART / I²C / SPI 协议解码</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="logic-run">连续采集</button>
+              <button class="btn btn-primary" id="logic-single">单次捕获</button>
+              <button class="btn btn-secondary" id="logic-stop">停止</button>
+              <button class="btn btn-secondary" id="logic-export-vcd">导出 VCD</button>
+              <button class="btn btn-icon" id="logic-export-csv" title="导出 CSV" aria-label="导出 CSV">
+                <svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 2.5h7l3.5 3.5v11a1 1 0 0 1-1 1h-9.5a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 10h6M7 13h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="instrument-layout">
+            <div class="instrument-main">
+              <div class="plot-card logic-plot-card">
+                <div class="plot-toolbar">
+                  <div class="channel-legend"><span class="legend-chip logic"><i></i>D0–D7 时序</span><span class="legend-chip" id="logic-packet-count">0 个解码包</span></div>
+                  <div class="plot-tools">
+                    <button class="pill-btn active" id="logic-bus" aria-pressed="true">总线值</button>
+                    <button class="pill-btn" id="logic-autofit">自适应</button>
+                  </div>
+                </div>
+                <div class="canvas-wrap">
+                  <canvas id="logic-canvas" aria-label="逻辑分析仪时序图"></canvas>
+                  <div class="canvas-hint">滚轮缩放时间轴 · 拖拽平移 · 点击解码包定位</div>
+                </div>
+                <div class="plot-statusbar">
+                  <span>采样 <b id="logic-sampling">10.00 MS/s</b></span>
+                  <span>深度 <b id="logic-depth">32768</b></span>
+                  <span>编码 <b id="logic-encoding">RLE16</b></span>
+                  <span class="spacer"></span>
+                  <span id="logic-cursor-readout" class="mono">—</span>
+                </div>
+              </div>
+
+              <div class="decoder-card">
+                <div class="decoder-head">
+                  <div class="segmented" id="decoder-type">
+                    <button class="seg-btn active" data-value="uart">UART</button>
+                    <button class="seg-btn" data-value="i2c">I²C</button>
+                    <button class="seg-btn" data-value="spi">SPI</button>
+                    <button class="seg-btn" data-value="off">关闭</button>
+                  </div>
+                  <div class="decoder-config" id="decoder-config"></div>
+                </div>
+                <div class="packet-table-wrap">
+                  <table class="packet-table" aria-label="协议解码包列表">
+                    <thead><tr><th>#</th><th>时间</th><th>类型</th><th>数据</th><th>说明</th></tr></thead>
+                    <tbody id="decoder-tbody"><tr><td colspan="5" class="empty">捕获后显示解码结果</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <aside class="inspector" aria-label="逻辑分析仪控制面板">
+              <div class="inspector-scroll">
+                <div class="panel-group">
+                  <div class="group-head"><span>采集参数</span><span class="group-sub">Capture</span></div>
+                  <div class="field-row"><label for="logic-rate">采样率</label><select id="logic-rate" class="select"><option value="100000">100 kS/s</option><option value="500000">500 kS/s</option><option value="1000000">1 MS/s</option><option value="2000000">2 MS/s</option><option value="10000000" selected>10 MS/s</option><option value="50000000">50 MS/s</option></select></div>
+                  <div class="field-row"><label for="logic-depth-select">存储深度</label><select id="logic-depth-select" class="select"><option value="8192">8 kpts</option><option value="32768" selected>32 kpts</option><option value="65536">64 kpts</option><option value="262144">256 kpts</option></select></div>
+                  <div class="field-row"><label for="logic-enc">传输编码</label><select id="logic-enc" class="select"><option value="1">RLE16 压缩</option><option value="0">RAW 原始</option></select></div>
+                </div>
+                <div class="panel-group">
+                  <div class="group-head"><span>通道标签</span><span class="group-sub">D0–D7</span></div>
+                  <div class="channel-name-list" id="logic-channel-names"></div>
+                </div>
+                <div class="panel-group">
+                  <div class="group-head"><span>触发条件</span><span class="group-sub">Pattern</span></div>
+                  <div class="field-row"><label for="logic-trig-mode">模式</label><select id="logic-trig-mode" class="select"><option value="0">自动</option><option value="1">常规</option><option value="2">单次</option></select></div>
+                  <div class="field-row"><label for="logic-trig-pattern">模式值</label><div class="stepper"><input type="text" id="logic-trig-pattern" value="0x00" /><span>HEX</span></div></div>
+                  <div class="field-row"><label for="logic-trig-mask">屏蔽字</label><div class="stepper"><input type="text" id="logic-trig-mask" value="0x00" /><span>HEX</span></div></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== SIGNAL GENERATOR ==================== -->
+        <section class="view" id="view-generator" aria-labelledby="gen-title">
+          <div class="view-header">
+            <div>
+              <h1 class="large-title" id="gen-title">信号发生器</h1>
+              <p class="subtitle">双通道 12-bit DDS · 9 种波形 · AM / FM / PM / 扫频 / 突发 · 任意波编辑</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="gen-sync">相位同步</button>
+              <button class="btn btn-secondary" id="gen-load-preset">载入预设</button>
+              <button class="btn btn-primary" id="gen-save-preset">保存预设</button>
+            </div>
+          </div>
+
+          <div class="instrument-layout">
+            <div class="instrument-main gen-main">
+              <div class="plot-card">
+                <div class="plot-toolbar">
+                  <div class="channel-legend">
+                    <span class="legend-chip ch1"><i></i>CH1 <b id="gen-legend-ch1">1.00 kHz · 3.00 Vpp</b></span>
+                    <span class="legend-chip ch2"><i></i>CH2 <b id="gen-legend-ch2">1.00 kHz · 2.00 Vpp</b></span>
+                  </div>
+                  <div class="plot-tools">
+                    <span class="mini-label">预览窗口</span>
+                    <button class="pill-btn active" data-gen-span="0.002">2 ms</button>
+                    <button class="pill-btn" data-gen-span="0.01">10 ms</button>
+                    <button class="pill-btn" data-gen-span="0.05">50 ms</button>
+                  </div>
+                </div>
+                <div class="canvas-wrap gen-canvas-wrap">
+                  <canvas id="gen-canvas" aria-label="信号发生器波形预览"></canvas>
+                </div>
+                <div class="plot-statusbar">
+                  <span>输出 <b id="gen-active-state">CH1 开启</b></span>
+                  <span>任意波 <b id="gen-arb-state">未加载</b></span>
+                  <span class="spacer"></span>
+                  <span class="mono" id="gen-phase-readout">相位 0°</span>
+                </div>
+              </div>
+
+              <div class="arb-card">
+                <div class="arb-head">
+                  <div>
+                    <h2 class="headline">任意波形编辑器</h2>
+                    <p class="footnote">在画布上拖拽绘制 256 点自定义波形，上传至 RP2350 采样缓冲</p>
+                  </div>
+                  <div class="arb-actions">
+                    <button class="btn btn-secondary btn-sm" id="arb-clear">清空</button>
+                    <button class="btn btn-secondary btn-sm" id="arb-sine">载入正弦</button>
+                    <button class="btn btn-primary btn-sm" id="arb-upload">上传至 CH1</button>
+                  </div>
+                </div>
+                <canvas id="arb-canvas" aria-label="任意波形绘制区"></canvas>
+              </div>
+            </div>
+
+            <aside class="inspector" aria-label="信号发生器控制面板">
+              <div class="inspector-scroll">
+                <div class="panel-group">
+                  <div class="group-head"><span>输出通道</span></div>
+                  <div class="segmented full" id="gen-channel">
+                    <button class="seg-btn active" data-value="0">CH1</button>
+                    <button class="seg-btn" data-value="1">CH2</button>
+                  </div>
+                  <label class="toggle-row output-toggle"><span>启用本通道输出</span><input type="checkbox" id="gen-output-en" checked /><span class="switch" aria-hidden="true"></span></label>
+                </div>
+
+                <div class="panel-group">
+                  <div class="group-head"><span>波形类型</span><span class="group-sub">Waveform</span></div>
+                  <div class="waveform-grid" id="gen-waveform-grid">
+                    <button class="wave-btn active" data-value="0" title="正弦波"><svg viewBox="0 0 32 20" width="28" height="18"><path d="M2 10c3.5-8 7-8 10.5 0s7 8 10.5 0 5-8 7 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>正弦</span></button>
+                    <button class="wave-btn" data-value="1" title="方波"><svg viewBox="0 0 32 20" width="28" height="18"><path d="M2 16V4h10v12h10V4h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>方波</span></button>
+                    <button class="wave-btn" data-value="2" title="三角波"><svg viewBox="0 0 32 20" width="28" height="18"><path d="M2 16 10 4l10 12 10-12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>三角</span></button>
+                    <button class="wave-btn" data-value="3" title="递增锯齿"><svg viewBox="0 0 32 20" width="28" height="18"><path d="M2 16 15 4v12l15-12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>锯齿↑</span></button>
+                    <button class="wave-btn" data-value="4" title="递减锯齿"><svg viewBox="0 0 32 20" width="28" height="18"><path d="M2 4 15 16V4l15 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>锯齿↓</span></button>
+                    <button class="wave-btn" data-value="5" title="直流"><svg viewBox="0 0 32 20" width="28" height="18"><path d="M2 10h28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>直流</span></button>
+                    <button class="wave-btn" data-value="6" title="噪声"><svg viewBox="0 0 32 20" width="28" height="18"><path d="M2 10l3-6 3 11 3-9 3 6 3-8 3 11 3-9 3 5 3-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>噪声</span></button>
+                     <button class="wave-btn" data-value="8" title="脉冲"><svg viewBox="0 0 32 20" width="28" height="18"><path d="M2 16h5V4h4v12h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>脉冲</span></button><button class="wave-btn" data-value="7" title="任意波"><svg viewBox="0 0 32 20" width="28" height="18"><path d="M2 12c2-9 5-11 7-5s4 11 7 6 5-12 7-7 3 7 7 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>任意波</span></button>
+                  </div>
+                </div>
+
+                <div class="panel-group">
+                  <div class="group-head"><span>波形参数</span><span class="group-sub">Parameters</span></div>
+                  <div class="field-row"><label for="gen-freq">频率</label><div class="stepper wide"><input type="number" id="gen-freq" value="1000" min="0.001" max="10000000" step="100" /><span>Hz</span></div></div>
+                  <div class="field-row slider-field"><label for="gen-amp">峰峰值</label><input type="range" id="gen-amp" min="0" max="10" step="0.01" value="3" /><output id="gen-amp-val">3.00 V</output></div>
+                  <div class="field-row slider-field"><label for="gen-offset">直流偏置</label><input type="range" id="gen-offset" min="-5" max="5" step="0.01" value="0" /><output id="gen-offset-val">0.00 V</output></div>
+                  <div class="field-row slider-field"><label for="gen-phase">初始相位</label><input type="range" id="gen-phase" min="0" max="360" step="1" value="0" /><output id="gen-phase-val">0°</output></div>
+                  <div class="field-row slider-field" id="gen-duty-row"><label for="gen-duty">占空比</label><input type="range" id="gen-duty" min="1" max="99" step="1" value="50" /><output id="gen-duty-val">50%</output></div>
+                </div>
+
+                <div class="panel-group">
+                  <div class="group-head"><span>调制</span><span class="group-sub">Modulation</span></div>
+                  <div class="field-row"><label for="gen-mod-type">类型</label><select id="gen-mod-type" class="select"><option value="0">无调制</option><option value="1">AM 调幅</option><option value="2">FM 调频</option><option value="3">PM 调相</option><option value="4">扫频</option><option value="5">突发</option></select></div>
+                  <div id="gen-mod-params">
+                    <div class="field-row"><label for="gen-mod-freq">调制频率</label><div class="stepper"><input type="number" id="gen-mod-freq" value="100" min="0.001" step="1" /><span>Hz</span></div></div>
+                    <div class="field-row"><label for="gen-mod-depth" id="gen-mod-depth-label">调制深度</label><div class="stepper"><input type="number" id="gen-mod-depth" value="0.5" min="0" max="1" step="0.05" /><span id="gen-mod-depth-unit">%</span></div></div>
+                    <div class="field-row" id="gen-sweep-row" hidden><label for="gen-sweep-stop">终止频率</label><div class="stepper"><input type="number" id="gen-sweep-stop" value="10000" step="100" /><span>Hz</span></div></div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== PROTOCOL CENTER ==================== -->
+        <section class="view" id="view-protocol" aria-labelledby="proto-title">
+          <div class="view-header">
+            <div>
+              <h1 class="large-title" id="proto-title">协议中心</h1>
+              <p class="subtitle">Lab2350 USB Protocol v1.0 · 实时帧监视、设备能力与健康诊断</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="proto-ping">发送 PING</button>
+              <button class="btn btn-secondary" id="proto-export">导出日志</button>
+              <button class="btn btn-secondary" id="proto-clear">清空日志</button>
+            </div>
+          </div>
+
+          <div class="protocol-overview" id="protocol-overview"></div>
+
+          <div class="protocol-grid">
+            <div class="console-card">
+              <div class="console-head">
+                <h2 class="headline">实时帧控制台</h2>
+                <div class="console-filters">
+                  <div class="segmented" id="proto-filter">
+                    <button class="seg-btn active" data-value="all">全部</button>
+                    <button class="seg-btn" data-value="TX">发送</button>
+                    <button class="seg-btn" data-value="RX">接收</button>
+                    <button class="seg-btn" data-value="STREAM">数据流</button>
+                    <button class="seg-btn" data-value="WARN">异常</button>
+                  </div>
+                </div>
+              </div>
+              <div class="console-body" id="proto-console" role="log" aria-live="off"></div>
+              <div class="console-sender">
+                <input type="text" id="proto-cmd-input" class="mono" value="0x0003" aria-label="命令码 HEX" spellcheck="false" />
+                <input type="text" id="proto-payload-input" class="mono" placeholder="Payload HEX（可选，如 de ad be ef）" aria-label="负载 HEX" spellcheck="false" />
+                <button class="btn btn-primary btn-sm" id="proto-send-raw">发送帧</button>
+                <span class="console-count mono" id="proto-log-count">0 帧</span>
+              </div>
+            </div>
+
+            <div class="protocol-doc-card">
+              <h2 class="headline">帧结构速查</h2>
+              <p class="footnote">EP1 Bulk 控制/响应 · EP2 Bulk 采集流 · 小端序 · CRC32-IEEE</p>
+              <div class="frame-diagram">
+                <div><span>0..3</span><b>Magic 0x4C423235</b></div>
+                <div><span>4..5</span><b>Seq</b></div>
+                <div><span>6</span><b>Ver</b></div>
+                <div><span>7</span><b>Flags</b></div>
+                <div><span>8..9</span><b>Cmd</b></div>
+                <div><span>10..13</span><b>Length</b></div>
+                <div><span>14..15</span><b>Reserved</b></div>
+                <div class="payload-cell"><span>16..N</span><b>Payload</b></div>
+                <div class="crc-cell"><span>N..N+3</span><b>CRC32</b></div>
+              </div>
+              <h3 class="subhead">端点映射</h3>
+              <table class="doc-table">
+                <thead><tr><th>端点</th><th>方向</th><th>用途</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">EP0</td><td>Control</td><td>版本协商 / 模式切换 / 中止传输</td></tr>
+                  <tr><td class="mono">EP1 OUT</td><td>Bulk</td><td>主机命令与任意波形分片</td></tr>
+                  <tr><td class="mono">EP1 IN</td><td>Bulk</td><td>命令响应与设备状态</td></tr>
+                  <tr><td class="mono">EP2 IN</td><td>Bulk</td><td>示波器 / 逻辑分析仪数据流</td></tr>
+                </tbody>
+              </table>
+              <h3 class="subhead">命令分组</h3>
+              <table class="doc-table">
+                <thead><tr><th>范围</th><th>功能</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">0x00xx</td><td>系统：GET_INFO / SET_MODE / PING / GET_STATUS</td></tr>
+                  <tr><td class="mono">0x01xx</td><td>示波器：CONFIGURE / ARM / GET_BLOCK / STREAM</td></tr>
+                  <tr><td class="mono">0x02xx</td><td>逻辑：CONFIGURE / ARM / GET_BLOCK / RLE16</td></tr>
+                  <tr><td class="mono">0x03xx</td><td>信号源：CONFIGURE / ENABLE / SET_ARB / MOD</td></tr>
+                  <tr><td class="mono">0x04xx</td><td>流控与诊断：STREAM_ACK / GET_DIAGNOSTICS</td></tr>
+                </tbody>
+              </table>
+              <p class="footnote doc-note">完整规范见仓库 <code>docs/PROTOCOL.md</code>，固件侧参考实现见 <code>firmware/</code>。</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ── Floating overlays ── -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal-sheet chrome" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head"><h2 id="modal-title">命令面板</h2><button class="icon-btn" id="modal-close" aria-label="关闭">✕</button></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="app.bundle.js"></script>
+</body>
+</html>

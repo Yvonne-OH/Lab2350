@@ -1,0 +1,186 @@
+{
+  "passed": 36,
+  "total": 36,
+  "results": [
+    {
+      "name": "Boot & auto-connect virtual instrument",
+      "ok": true,
+      "detail": "LAB2350-SIM0001"
+    },
+    {
+      "name": "GET_INFO and GET_CAPABILITIES parsed",
+      "ok": true,
+      "detail": "{\"serial\": \"LAB2350-SIM0001\", \"capLogic\": 8}"
+    },
+    {
+      "name": "Loopback sine measures ~1 kHz / 3.0 Vpp",
+      "ok": true,
+      "detail": "freq=1000 Hz, vpp=3.001 V"
+    },
+    {
+      "name": "Generator UI input configures device (simulator receives 2000 Hz)",
+      "ok": true,
+      "detail": "sim gen0 freq=2000"
+    },
+    {
+      "name": "Scope CH1 measures updated generator frequency (~2 kHz)",
+      "ok": true,
+      "detail": "freq=2000"
+    },
+    {
+      "name": "Scope toolbar toggles XY / persistence / cursors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Scope autofit button updates timebase",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Scope CSV export downloads file",
+      "ok": true,
+      "detail": "lab2350-scope-1798218612364.csv"
+    },
+    {
+      "name": "Scope PNG export downloads file",
+      "ok": true,
+      "detail": "lab2350-scope-1798218612419.png"
+    },
+    {
+      "name": "Scope trigger timeout handled gracefully (no crash)",
+      "ok": true,
+      "detail": "● TRIG ERR"
+    },
+    {
+      "name": "Logic single capture populates samples & decodes",
+      "ok": true,
+      "detail": "{\"n\": 32768, \"pkts\": 11}"
+    },
+    {
+      "name": "UART decoder decodes 'LAB2350 OK' message",
+      "ok": true,
+      "detail": "LAB2350 OK0x0A"
+    },
+    {
+      "name": "Clicking packet table row highlights timing bubble",
+      "ok": true,
+      "detail": "selectedPacket=1"
+    },
+    {
+      "name": "I²C decoder via UI finds addr 0x50 and byte 0xAB",
+      "ok": true,
+      "detail": "{\"n\": 5, \"hasAddr\": true, \"hasAB\": true}"
+    },
+    {
+      "name": "SPI decoder via UI produces packets",
+      "ok": true,
+      "detail": "5 packets"
+    },
+    {
+      "name": "VCD export downloads valid VCD",
+      "ok": true,
+      "detail": "lab2350-logic-1798218614932.vcd"
+    },
+    {
+      "name": "Logic RAW encoding capture works",
+      "ok": true,
+      "detail": "RAW samples=32768"
+    },
+    {
+      "name": "Waveform button sets device waveform to SQUARE",
+      "ok": true,
+      "detail": "waveform=1"
+    },
+    {
+      "name": "Modulation type FM sent to device",
+      "ok": true,
+      "detail": "modType=2"
+    },
+    {
+      "name": "Arbitrary waveform drawn & uploaded via GEN_SET_ARB",
+      "ok": true,
+      "detail": "{\"wf\": 7, \"len\": 256, \"hasArb\": true}"
+    },
+    {
+      "name": "Phase sync button completes without error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Preset save & list modal shows saved preset",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Loading preset updates generator channels",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Protocol overview shows device telemetry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Raw frame sender echoes payload via PING response",
+      "ok": true,
+      "detail": " 2.5 kHz\nPING 应答 nonce=0xF190B961 · RTT 304 µs\n0x0003 响应：78 56 34 12 30 2f 00 00"
+    },
+    {
+      "name": "Unsupported command returns protocol error gracefully",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Console TX filter shows only TX rows",
+      "ok": true,
+      "detail": "74 rows"
+    },
+    {
+      "name": "Command palette opens, filters & executes via keyboard",
+      "ok": true,
+      "detail": "xy=True"
+    },
+    {
+      "name": "Keyboard shortcuts 2/3/1 switch views",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Appearance light / dark / auto switching works",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "All visible buttons have accessible text or aria-label",
+      "ok": true,
+      "detail": "unlabeled=0"
+    },
+    {
+      "name": "1M-sample scope canvas GPU submission median < 12 ms",
+      "ok": true,
+      "detail": "{\"medianMs\": 0, \"minMs\": 0}"
+    },
+    {
+      "name": "Responsive 1024px layout has no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Zero uncaught page errors during all interactions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Zero console.error during all interactions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Standalone single-file HTML boots offline via file://",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
