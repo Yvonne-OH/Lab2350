@@ -200,9 +200,16 @@ export class LogicView {
   }
 
   _packetChannel(type) {
-    if (type.startsWith('UART')) return 0;
-    if (type.startsWith('I2C')) return 1;
-    return 4;
+    if (type.startsWith('UART')) return 0;   // bubbles under D0 UART TX
+    if (type.includes('START') || type.includes('STOP')) return 2; // S/P markers under SCL
+    if (type.startsWith('I2C')) return 1;    // I²C data under SDA
+    if (type === 'SPI CS') return -1;        // CS events skipped (visual noise)
+    return 4;                                // SPI data under MOSI
+  }
+
+  _rgba(hex, a) {
+    const v = parseInt(hex.slice(1), 16);
+    return `rgba(${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}, ${a})`;
   }
 
   _typeColor(type, idx) {
@@ -242,8 +249,10 @@ export class LogicView {
     ctx.stroke();
 
     const rowH = ph / 8;
-    const trackH = rowH * 0.46;
-    const lowOffset = rowH * 0.64;
+    const laneH = 18; // dedicated decode-bubble lane at the bottom of each row
+    const traceSpan = rowH - laneH - 3;
+    const trackH = traceSpan * 0.5;
+    const lowOffset = traceSpan * 0.8;
     const highOffset = lowOffset - trackH;
     const n = this.values.length;
     this.hitBoxes = [];
@@ -263,70 +272,98 @@ export class LogicView {
       ctx.lineWidth = 1.6;
       ctx.lineJoin = 'miter';
 
-      const i0 = clamp(Math.floor(startIdx) - 1, 0, n - 1);
-      const i1 = clamp(Math.ceil(endIdx) + 1, 0, n);
-      const stride = Math.max(1, Math.floor(samplesPerPx / 2.5));
+      // Column-based rendering: crisp edges for sparse regions, translucent
+      // "high-activity" bands for dense regions (Saleae compressed style).
+      const yFor = lvl => baseY + (lvl ? highOffset : lowOffset);
+      const colCount = Math.max(1, Math.floor(pw));
+      const colSpan = (endIdx - startIdx) / colCount;
+      const bands = [];
       ctx.save();
       ctx.beginPath();
-      let prev = null;
-      let prevX = PAD_L;
-      for (let i = i0; i < i1; i += stride) {
-        const lvl = (this.values[i] & bit) ? 1 : 0;
-        const x = PAD_L + clamp(i - startIdx, 0, endIdx - startIdx) * (pw / Math.max(1, endIdx - startIdx));
-        const y = baseY + (lvl ? highOffset : lowOffset);
-        if (prev === null) ctx.moveTo(x, y);
-        else if (lvl !== prev) { ctx.lineTo(x, prev ? baseY + lowOffset : baseY + highOffset); ctx.lineTo(x, y); }
-        else if (i + stride >= i1 || ((this.values[Math.min(n - 1, i + stride)] & bit) !== (lvl ? 1 : 0))) ctx.lineTo(x, y);
-        prev = lvl;
-        prevX = x;
+      let runLvl = null;
+      for (let c = 0; c < colCount; c++) {
+        const sA = startIdx + c * colSpan;
+        const a = clamp(Math.floor(sA), 0, n - 1);
+        const b = clamp(Math.ceil(sA + colSpan), a + 1, n);
+        let trans = 0;
+        let cur = (this.values[a] & bit) ? 1 : 0;
+        const first = cur;
+        const step = Math.max(1, Math.floor((b - a) / 512));
+        for (let i = a + step; i < b; i += step) {
+          const l = (this.values[i] & bit) ? 1 : 0;
+          if (l !== cur) { trans++; cur = l; }
+        }
+        const last = (this.values[b - 1] & bit) ? 1 : 0;
+        const x = PAD_L + c;
+        if (trans <= 1) {
+          if (runLvl === null) ctx.moveTo(x + 0.5, yFor(first));
+          else if (first !== runLvl) ctx.lineTo(x + 0.5, yFor(runLvl));
+          ctx.lineTo(x + 1.5, yFor(last));
+          runLvl = last;
+        } else {
+          if (runLvl !== null) { ctx.lineTo(x + 0.5, yFor(runLvl)); runLvl = null; }
+          bands.push(x);
+        }
       }
-      ctx.lineTo(prevX, baseY + (prev ? highOffset : lowOffset));
+      if (runLvl !== null) ctx.lineTo(PAD_L + colCount, yFor(runLvl));
       ctx.globalAlpha = 0.16; ctx.lineWidth = 4.5; ctx.stroke();
       ctx.globalAlpha = 1; ctx.lineWidth = 1.55; ctx.stroke();
+      if (bands.length) {
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.42;
+        for (const x of bands) ctx.fillRect(x, yFor(1), 1.2, lowOffset - highOffset);
+        ctx.globalAlpha = 1;
+      }
       ctx.restore();
     }
 
-    // Protocol bubbles
+    // Protocol bubbles — dedicated lane under each decoder row (Saleae style)
     if (this.packets.length) {
       ctx.save();
       ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'center';
       const lastRight = new Array(8).fill(-Infinity);
       for (let idx = 0; idx < this.packets.length; idx++) {
         const p = this.packets[idx];
         const ch = this._packetChannel(p.type);
-        const rowY = PAD_T + ch * rowH + highOffset - 17;
+        if (ch < 0) continue;
         const x0 = PAD_L + (p.start - startIdx) * (pw / (endIdx - startIdx));
         const x1 = PAD_L + (p.end - startIdx) * (pw / (endIdx - startIdx));
-        if (x1 < PAD_L - 40 || x0 > W - PAD_R) continue;
+        if (x1 < PAD_L - 60 || x0 > W - PAD_R) continue;
         let label;
         if (p.type.includes('START')) label = 'S';
         else if (p.type.includes('STOP')) label = 'P';
-        else if (p.type === 'SPI CS') continue;
-        else if (p.type === 'SPI') label = (p.hex || '').replace(/^0x/, '0x');
         else label = (p.hex || p.text || '').slice(0, 10);
         const isNarrow = label === 'S' || label === 'P';
-        const bw = isNarrow ? 18 : Math.max(26, ctx.measureText(label).width + 12);
-        let bx = isNarrow ? clamp(x0 - 4, PAD_L + 1, W - PAD_R - bw - 1) : clamp(Math.max(PAD_L + 1, x0 - 2), PAD_L + 1, W - PAD_R - bw - 1);
+        const bw = isNarrow ? 20 : Math.max(24, ctx.measureText(label).width + 12);
+        const bx = isNarrow ? clamp(x0 - 5, PAD_L + 1, W - PAD_R - bw - 1)
+          : clamp(Math.max(PAD_L + 1, x0 - 2), PAD_L + 1, W - PAD_R - bw - 1);
         if (bx < lastRight[ch] + 3) continue;
         if (bx + bw > W - PAD_R - 2) continue;
         lastRight[ch] = bx + bw;
+        const laneY = PAD_T + ch * rowH + rowH - laneH;
+        const bh = laneH - 3;
         const selected = idx === this.selectedPacket;
         const hovered = idx === this.hoverPacket;
         const tc = this._typeColor(p.type, idx);
+        ctx.beginPath();
+        roundRect(ctx, bx, laneY, bw, bh, 4);
         if (selected || hovered) {
-          ctx.save();
-          ctx.shadowColor = tc; ctx.shadowBlur = 12;
+          ctx.shadowColor = tc; ctx.shadowBlur = 10;
           ctx.fillStyle = tc;
-          roundRect(ctx, bx, rowY, bw, 15, 4); ctx.fill();
-          ctx.restore();
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#0b1220';
         } else {
-          ctx.fillStyle = 'rgba(20, 28, 46, 0.95)';
-          roundRect(ctx, bx, rowY, bw, 15, 4); ctx.fill();
-          ctx.strokeStyle = tc; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = this._rgba(tc, 0.16);
+          ctx.fill();
+          ctx.strokeStyle = this._rgba(tc, 0.85);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = this._rgba(tc, 0.95);
         }
-        ctx.fillStyle = (selected || hovered) ? '#08111f' : '#e6efff';
-        ctx.fillText(label, bx + 6, rowY + 11);
-        this.hitBoxes.push({ x: bx, y: rowY, w: bw, h: 15, index: idx });
+        ctx.fillText(label, bx + bw / 2, laneY + bh / 2 + 3.5);
+        this.hitBoxes.push({ x: bx, y: laneY, w: bw, h: bh, index: idx });
       }
       ctx.restore();
     }

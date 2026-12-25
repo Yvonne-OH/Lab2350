@@ -3,7 +3,7 @@
  * Min/Max envelope decimation keeps rendering O(pixel width) for 1M+ samples.
  */
 import { decimateMinMax } from '../dsp/decimate.js';
-import { measureChannel, formatSI, formatVoltage } from '../dsp/measure.js';
+import { measureChannel, formatSI } from '../dsp/measure.js';
 
 const X_DIVS = 10;
 const Y_DIVS = 8;
@@ -440,10 +440,6 @@ export class ScopeView {
       // Arrow pointing right into graticule
       ctx.beginPath(); ctx.moveTo(25, gy - 5); ctx.lineTo(29, gy); ctx.lineTo(25, gy + 5); ctx.closePath();
       ctx.fillStyle = color; ctx.fill();
-
-      ctx.fillStyle = color;
-      ctx.font = '600 10px ui-monospace, monospace';
-      ctx.fillText(formatVoltage(this.vdiv[ch], 2).replace(' V', 'V'), 3, 14 + ch * 14);
     }
     ctx.restore();
   }

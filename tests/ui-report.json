@@ -40,12 +40,12 @@
     {
       "name": "Scope CSV export downloads file",
       "ok": true,
-      "detail": "lab2350-scope-1798218612364.csv"
+      "detail": "lab2350-scope-1798219835305.csv"
     },
     {
       "name": "Scope PNG export downloads file",
       "ok": true,
-      "detail": "lab2350-scope-1798218612419.png"
+      "detail": "lab2350-scope-1798219835357.png"
     },
     {
       "name": "Scope trigger timeout handled gracefully (no crash)",
@@ -80,7 +80,7 @@
     {
       "name": "VCD export downloads valid VCD",
       "ok": true,
-      "detail": "lab2350-logic-1798218614932.vcd"
+      "detail": "lab2350-logic-1798219837868.vcd"
     },
     {
       "name": "Logic RAW encoding capture works",
@@ -125,7 +125,7 @@
     {
       "name": "Raw frame sender echoes payload via PING response",
       "ok": true,
-      "detail": " 2.5 kHz\nPING 应答 nonce=0xF190B961 · RTT 304 µs\n0x0003 响应：78 56 34 12 30 2f 00 00"
+      "detail": " 2.5 kHz\nPING 应答 nonce=0x86C5AE7A · RTT 370 µs\n0x0003 响应：78 56 34 12 62 31 00 00"
     },
     {
       "name": "Unsupported command returns protocol error gracefully",
@@ -135,7 +135,7 @@
     {
       "name": "Console TX filter shows only TX rows",
       "ok": true,
-      "detail": "74 rows"
+      "detail": "76 rows"
     },
     {
       "name": "Command palette opens, filters & executes via keyboard",
