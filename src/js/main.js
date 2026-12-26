@@ -3,27 +3,36 @@
  * Connects transport (WebUSB / Simulator) through Lab2350Client to the four views.
  */
 import { Lab2350Client, Lab2350Error } from './protocol/client.js';
-import { CMD, FLAGS, MODE, WAVEFORM, WAVEFORM_NAME, USB_FILTER } from './protocol/constants.js';
+import { CMD, FLAGS, MODE, WAVEFORM, WAVEFORM_NAME, USB_FILTER, STREAM_ID } from './protocol/constants.js';
 import {
   pingRequest, pingResponse, setModeRequest, statusResponse, diagnosticsResponse,
   scopeConfigureRequest, scopeGetBlockRequest, armRequest, logicConfigureRequest,
   logicGetBlockRequest, genConfigureRequest, genEnableRequest, genDisableRequest,
   genSetArbRequest, genSetModulationRequest, decodeScopeFrame, decodeLogicFrame,
+  spectrumConfigureRequest, spectrumSetMarkerRequest, spectrumSetWaterfallRequest,
+  decodeSpectrumFrame, decodeSpectrumPeaks,
 } from './protocol/commands.js';
 import { hexDump, PayloadWriter } from './protocol/codec.js';
 import { WebUsbTransport } from './transport/usb.js';
 import { SimulatorTransport } from './transport/simulator.js';
 import { decodeUART, decodeI2C, decodeSPI, exportVCD } from './dsp/decoder.js';
+import {
+  EXTENDED_DECODERS, decodePWM, decodePS2, decodeOneWire,
+  decodeLIN, decodeCAN, decodeI2S, decodeManchester,
+} from './dsp/protocols.js';
+import { SELF_TEST_PATTERNS, decodeDefaultConfig } from './dsp/selfTest.js';
 import { formatSI, formatVoltage } from './dsp/measure.js';
 import { ScopeView } from './views/scope.js';
 import { LogicView, LOGIC_COLORS } from './views/logic.js';
 import { GeneratorView } from './views/generator.js';
+import { SpectrumView } from './views/spectrum.js';
 
 const $ = id => document.getElementById(id);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const RANGE_VDIV = [0.5, 1, 2, 5];
+const DEFAULT_LOGIC_NAMES = ['UART TX', 'I²C SDA', 'I²C SCL', 'SPI SCLK', 'SPI MOSI', 'SPI MISO', 'SPI CS', 'PWM'];
 const PRESETS_KEY = 'lab2350-presets-v1';
 const APPEARANCE_KEY = 'lab2350-appearance';
 
@@ -41,11 +50,18 @@ const state = {
   logic: {
     sampleRate: 10000000, recordLength: 32768, encoding: 1,
     triggerMode: 0, pattern: 0, mask: 0, running: false, inFlight: false,
-    values: new Uint8Array(0), decoder: 'uart',
+    values: new Uint8Array(0), decoder: 'uart', testPattern: 'mixed',
     uart: { channel: 0, baud: 115200 },
     i2c: { sda: 1, scl: 2 },
     spi: { sclk: 3, mosi: 4, miso: 5, cs: 6 },
-    channelNames: ['UART TX', 'I²C SDA', 'I²C SCL', 'SPI SCLK', 'SPI MOSI', 'SPI MISO', 'SPI CS', 'PWM'],
+    can: { channel: 0, bitRate: 500000 },
+    lin: { channel: 1, baud: 57600 },
+    onewire: { channel: 2 },
+    i2s: { sclk: 3, ws: 4, sd: 5, wordBits: 16 },
+    ps2: { clk: 6, data: 7 },
+    pwm: { channel: 7 },
+    manchester: { channel: 0, bitRate: 100000 },
+    channelNames: [...DEFAULT_LOGIC_NAMES],
     packets: [],
   },
   gen: {
@@ -59,6 +75,12 @@ const state = {
       { modType: 0, modFreqHz: 100, modDepthOrDev: 0.5, sweepStartHz: 1000, sweepStopHz: 10000, burstCycles: 8 },
     ],
     spanSec: 0.002,
+  },
+  spectrum: {
+    centerHz: 2440e6, spanHz: 100e6, rbwHz: 100e3, refLevelDbm: -20,
+    attenuationDb: 0, detector: 0, avgCount: 1, fftSize: 1024,
+    markerHz: 2437e6, running: false, inFlight: false,
+    waterfall: true, waterfallIntervalMs: 50, loopToken: 0,
   },
   protoFilter: 'all',
   statusInfo: null,
@@ -166,6 +188,24 @@ const logicView = new LogicView($('logic-canvas'), {
 
 const genView = new GeneratorView($('gen-canvas'), $('arb-canvas'));
 
+const spectrumView = new SpectrumView($('spectrum-canvas'), $('waterfall-canvas'), {
+  onConfigChange: cfg => {
+    const sp = state.spectrum;
+    sp.centerHz = cfg.centerHz; sp.spanHz = cfg.spanHz; sp.rbwHz = cfg.rbwHz;
+    $('spec-center').value = String(Math.round(cfg.centerHz / 1e6));
+    $('spec-span').value = String(Math.round(cfg.spanHz / 1e6));
+    $('spec-rbw').value = String(cfg.rbwHz);
+    updateSpectrumReadouts();
+    pushSpectrumConfig();
+  },
+  onMarkerChange: hz => {
+    state.spectrum.markerHz = hz;
+    $('spec-marker-freq').value = String((hz / 1e6).toFixed(1));
+    updateSpectrumReadouts();
+    pushSpectrumConfig();
+  },
+});
+
 function updateScopeLegends() {
   const s = state.scope;
   const v1 = scopeView.vdiv[0], v2 = scopeView.vdiv[1];
@@ -223,6 +263,8 @@ function updateConnectionUI() {
     $('btn-connect').classList.add('btn-primary');
     $('btn-simulator').textContent = '虚拟仪器';
   }
+  const pat = $('logic-pattern');
+  if (pat) pat.disabled = state.connected && state.transport?.kind === 'usb';
   renderProtocolOverview();
 }
 
@@ -232,6 +274,7 @@ async function connectTransport(transport, { silent = false } = {}) {
   }
   stopScopeRun(false);
   stopLogicRun(false);
+  stopSpectrumRun(false);
   state.transport = transport;
   const client = new Lab2350Client(transport);
   state.client = client;
@@ -241,17 +284,22 @@ async function connectTransport(transport, { silent = false } = {}) {
     state.connected = false;
     stopScopeRun(false);
     stopLogicRun(false);
+    stopSpectrumRun(false);
     updateConnectionUI();
   });
   try {
     await client.connect();
-    if (transport.kind === 'simulator') transport.loopback = state.loopback;
+    if (transport.kind === 'simulator') {
+      transport.loopback = state.loopback;
+      transport.logicPattern = state.logic.testPattern;
+    }
     state.connected = true;
     updateConnectionUI();
     if (!silent) toast(`已连接 ${transport.kind === 'usb' ? 'USB 设备' : '虚拟仪器'}（${client.info.serial}）`, 'success');
     renderProtocolOverview();
-    await Promise.allSettled([pushScopeConfig(), pushGenAll(), captureLogicOnce()]);
+    await Promise.allSettled([pushScopeConfig(), pushGenAll(), captureLogicOnce(), pushSpectrumConfig()]);
     if (transport.kind === 'simulator' || true) startScopeRun(false);
+    startSpectrumRun(false);
     return true;
   } catch (err) {
     state.connected = false;
@@ -425,6 +473,132 @@ function stopScopeRun(toastUser = true) {
   if (toastUser) toast('示波器已停止');
 }
 
+// ---------- ESP32 Spectrum Analyzer operations ----------
+
+async function pushSpectrumConfig() {
+  const sp = state.spectrum;
+  if (!state.connected) return;
+  await state.client.request(CMD.SPECTRUM_CONFIGURE, spectrumConfigureRequest(sp));
+  await state.client.request(CMD.SPECTRUM_SET_MARKER, spectrumSetMarkerRequest(sp.markerHz));
+  await state.client.request(CMD.SPECTRUM_SET_WATERFALL, spectrumSetWaterfallRequest(sp.waterfall, sp.waterfallIntervalMs));
+}
+
+function updateSpectrumReadouts() {
+  const sp = state.spectrum;
+  const m = spectrumView.metrics();
+  $('spec-center-readout').textContent = formatSI(sp.centerHz, 'Hz', 3);
+  $('spec-span-readout').textContent = formatSI(sp.spanHz, 'Hz', 2);
+  $('spec-rbw-readout').textContent = formatSI(sp.rbwHz, 'Hz', 2);
+  if (!m) return;
+  $('sp-peak-freq').textContent = formatSI(m.peakFreqHz, 'Hz', 3);
+  $('sp-peak-power').textContent = `${m.peakPowerDbm.toFixed(1)} dBm`;
+  $('sp-noisefloor').textContent = `${m.noiseFloorDbm.toFixed(1)} dBm`;
+  $('sp-snr').textContent = `${m.snrDb.toFixed(1)} dB`;
+  $('sp-obw').textContent = formatSI(m.obwHz, 'Hz', 2);
+  $('sp-sweeptime').textContent = `${m.sweepTimeMs} ms`;
+  $('spec-marker-power').value = m.markerDbm == null ? '—' : m.markerDbm.toFixed(1);
+  $('spec-cursor-readout').textContent = `M1 ${formatSI(sp.markerHz, 'Hz', 3)} · ${m.markerDbm == null ? '—' : m.markerDbm.toFixed(1) + ' dBm'}`;
+  renderPeakList();
+}
+
+function renderPeakList() {
+  const peaks = spectrumView.findPeaks();
+  const list = $('peak-list');
+  list.innerHTML = peaks.length
+    ? peaks.map(pk => `<span class="peak-tag">${formatSI(pk.freqHz, 'Hz', 3)} · <b>${pk.powerDbm.toFixed(1)} dBm</b></span>`).join('')
+    : '<span class="peak-tag">未检测到显著信号峰</span>';
+}
+
+async function captureSpectrumOnce() {
+  const sp = state.spectrum;
+  if (!state.connected || sp.inFlight) return false;
+  sp.inFlight = true;
+  const t0 = performance.now();
+  try {
+    await pushSpectrumConfig();
+    let frame = null;
+    await state.client.request(CMD.SPECTRUM_GET_FRAME, null, {
+      timeout: 3000, retry: 0,
+      onStreamFrame: f => { if (f.cmd === STREAM_ID.SPECTRUM) frame = decodeSpectrumFrame(f); },
+    });
+    if (frame) {
+      spectrumView.setData(frame);
+      spectrumView.sweepTimeMs = Math.round(performance.now() - t0);
+      updateSpectrumReadouts();
+      state.fps.captures++;
+      state.fps.renders++;
+    }
+    return !!frame;
+  } catch (err) {
+    toast(`频谱扫描失败：${err.message}`, 'error');
+    return false;
+  } finally {
+    sp.inFlight = false;
+  }
+}
+
+function startSpectrumRun(toastUser = true) {
+  if (!state.connected) { toast('请先连接 USB 或虚拟仪器', 'error'); return; }
+  if (state.spectrum.running) return;
+  state.spectrum.running = true;
+  const token = ++state.spectrum.loopToken;
+  const btn = $('spec-run');
+  btn.textContent = '扫描中 ●';
+  btn.classList.add('running');
+  $('spec-state').textContent = '● 扫描中';
+  $('spec-state').classList.remove('stopped');
+  const loop = async () => {
+    if (!state.spectrum.running || token !== state.spectrum.loopToken) return;
+    if (state.currentView === 'spectrum') {
+      const t0 = performance.now();
+      await captureSpectrumOnce();
+      setTimeout(loop, Math.max(25, 90 - (performance.now() - t0)));
+    } else {
+      setTimeout(loop, 200);
+    }
+  };
+  loop();
+  if (toastUser) toast('频谱连续扫描已启动');
+}
+
+function stopSpectrumRun(toastUser = true) {
+  state.spectrum.running = false;
+  state.spectrum.loopToken++;
+  const btn = $('spec-run');
+  btn.textContent = '连续扫描';
+  btn.classList.remove('running');
+  $('spec-state').textContent = '● 已停止';
+  $('spec-state').classList.add('stopped');
+  if (state.client?.connected) state.client.sendRaw(CMD.SPECTRUM_STOP).catch(() => {});
+  if (toastUser) toast('频谱扫描已停止');
+}
+
+function exportSpectrumCsv() {
+  const bins = spectrumView.bins;
+  if (!bins.length) { toast('暂无频谱数据', 'error'); return; }
+  const f0 = spectrumView.centerHz - spectrumView.spanHz / 2;
+  const df = spectrumView.spanHz / (bins.length - 1);
+  const lines = ['frequency_hz,power_dbm,peak_hold_dbm'];
+  for (let i = 0; i < bins.length; i++) {
+    lines.push(`${(f0 + i * df).toFixed(0)},${bins[i].toFixed(2)},${(spectrumView.peakHold[i] ?? '').toFixed(2)}`);
+  }
+  downloadBlob(lines.join('\n'), `lab2350-spectrum-${Date.now()}.csv`, 'text/csv;charset=utf-8');
+  toast('频谱 CSV 已导出', 'success');
+}
+
+function exportSpectrumPng() {
+  const a = document.createElement('canvas');
+  a.width = spectrumView.canvas.width;
+  a.height = spectrumView.canvas.height + spectrumView.waterfallCanvas.height;
+  const ctx = a.getContext('2d');
+  ctx.drawImage(spectrumView.canvas, 0, 0);
+  ctx.drawImage(spectrumView.waterfallCanvas, 0, spectrumView.canvas.height);
+  a.toBlob(b => {
+    if (b) downloadBlob(b, `lab2350-spectrum-${Date.now()}.png`, 'image/png');
+    toast('频谱 PNG 已导出', 'success');
+  }, 'image/png');
+}
+
 // ---------- Logic operations & decoding ----------
 
 function runLogicDecoder() {
@@ -432,14 +606,37 @@ function runLogicDecoder() {
   const v = L.values;
   if (!v.length) { L.packets = []; return []; }
   let pkts = [];
-  if (L.decoder === 'uart') pkts = decodeUART(v, L.sampleRate, { channel: L.uart.channel, baud: L.uart.baud });
-  else if (L.decoder === 'i2c') pkts = decodeI2C(v, L.sampleRate, { sda: L.i2c.sda, scl: L.i2c.scl });
-  else if (L.decoder === 'spi') pkts = decodeSPI(v, L.sampleRate, { ...L.spi, bitsPerWord: 8 });
+  switch (L.decoder) {
+    case 'uart': pkts = decodeUART(v, L.sampleRate, { channel: L.uart.channel, baud: L.uart.baud }); break;
+    case 'i2c': pkts = decodeI2C(v, L.sampleRate, { sda: L.i2c.sda, scl: L.i2c.scl }); break;
+    case 'spi': pkts = decodeSPI(v, L.sampleRate, { ...L.spi, bitsPerWord: 8 }); break;
+    case 'can': pkts = decodeCAN(v, L.sampleRate, L.can); break;
+    case 'lin': pkts = decodeLIN(v, L.sampleRate, L.lin); break;
+    case 'onewire': pkts = decodeOneWire(v, L.sampleRate, L.onewire); break;
+    case 'i2s': pkts = decodeI2S(v, L.sampleRate, L.i2s); break;
+    case 'ps2': pkts = decodePS2(v, L.sampleRate, L.ps2); break;
+    case 'pwm': pkts = decodePWM(v, L.sampleRate, L.pwm); break;
+    case 'manchester': pkts = decodeManchester(v, L.sampleRate, L.manchester); break;
+    default: break;
+  }
   L.packets = pkts;
   logicView.setPackets(pkts);
   $('logic-packet-count').textContent = `${pkts.length} 个解码包`;
   renderPacketTable(pkts);
   return pkts;
+}
+
+function packetTypeColor(p) {
+  const t = p.type || '';
+  if (t.includes('START')) return '#30d158';
+  if (t.includes('STOP') || t === 'SPI CS') return '#ff9f0a';
+  if (t.includes('ADDR') || t.startsWith('1W')) return '#bf5af2';
+  if (t.startsWith('SPI') || t.startsWith('PS2')) return '#ff6482';
+  if (t.startsWith('CAN')) return '#ff9f0a';
+  if (t.startsWith('LIN')) return '#30d158';
+  if (t.startsWith('I2S') || t.startsWith('MANCHESTER')) return '#40c8e0';
+  if (t.startsWith('PWM')) return '#ffd60a';
+  return '#4da6ff';
 }
 
 function renderPacketTable(pkts) {
@@ -455,8 +652,7 @@ function renderPacketTable(pkts) {
     const p = pkts[i];
     const tr = document.createElement('tr');
     tr.dataset.idx = String(i);
-    const color = p.type.includes('START') ? '#30d158' : (p.type.includes('STOP') || p.type === 'SPI CS') ? '#ff9f0a'
-      : p.type.includes('ADDR') ? '#bf5af2' : p.type.startsWith('SPI') ? '#ff6482' : '#4da6ff';
+    const color = packetTypeColor(p);
     const timeStr = formatSI(p.start / state.logic.sampleRate, 's', 3);
     const ackHtml = p.ack != null ? `<span class="pkt-badge" style="background:${p.ack ? 'rgba(48,209,88,.15)' : 'rgba(255,69,58,.16)'};color:${p.ack ? '#4ade80' : '#ff6b63'};margin-left:6px">${p.detail}</span>` : '';
     tr.innerHTML = `<td class="mono" style="color:var(--label-tertiary)">${i + 1}</td>` +
@@ -494,11 +690,47 @@ function selectPacketInTable(index, scrollTable = true) {
   if (p) $('logic-cursor-readout').textContent = `${p.type} ${p.text || ''} @ ${formatSI(p.start / state.logic.sampleRate, 's', 3)}`;
 }
 
+const CHANNEL_OPTIONS = Array.from({ length: 8 }, (_, i) => [i, `D${i}`]);
+const DECODER_FIELDS = {
+  uart: [['波特率', 'baud', [[9600, '9600'], [19200, '19200'], [38400, '38400'], [57600, '57600'], [115200, '115200'], [230400, '230400'], [460800, '460800'], [921600, '921600']]], ['RX', 'channel', CHANNEL_OPTIONS]],
+  i2c: [['SDA', 'sda', CHANNEL_OPTIONS], ['SCL', 'scl', CHANNEL_OPTIONS]],
+  spi: [['SCLK', 'sclk', CHANNEL_OPTIONS], ['MOSI', 'mosi', CHANNEL_OPTIONS], ['CS', 'cs', CHANNEL_OPTIONS]],
+  can: [['RX', 'channel', CHANNEL_OPTIONS], ['位速率', 'bitRate', [[125000, '125 kbit/s'], [250000, '250 kbit/s'], [500000, '500 kbit/s'], [1000000, '1 Mbit/s']]]],
+  lin: [['RX', 'channel', CHANNEL_OPTIONS], ['波特率', 'baud', [[9600, '9600'], [19200, '19200'], [38400, '38400'], [57600, '57600'], [115200, '115200']]]],
+  onewire: [['DQ', 'channel', CHANNEL_OPTIONS]],
+  i2s: [['SCLK', 'sclk', CHANNEL_OPTIONS], ['WS', 'ws', CHANNEL_OPTIONS], ['SD', 'sd', CHANNEL_OPTIONS]],
+  ps2: [['CLK', 'clk', CHANNEL_OPTIONS], ['DATA', 'data', CHANNEL_OPTIONS]],
+  pwm: [['PWM', 'channel', CHANNEL_OPTIONS]],
+  manchester: [['DATA', 'channel', CHANNEL_OPTIONS], ['位速率', 'bitRate', [[10000, '10 kbit/s'], [50000, '50 kbit/s'], [100000, '100 kbit/s'], [250000, '250 kbit/s']]]],
+};
+
+function applyDecoderChannelNames(decoder) {
+  const L = state.logic;
+  const names = [...DEFAULT_LOGIC_NAMES];
+  const def = EXTENDED_DECODERS[decoder];
+  if (def) {
+    const cfg = L[decoder] || {};
+    const keys = def.channelKeys || [];
+    def.channels.forEach((label, i) => {
+      const ch = cfg[keys[i]];
+      if (Number.isInteger(ch) && ch >= 0 && ch < 8) names[ch] = label;
+    });
+  }
+  L.channelNames = names;
+  logicView.setChannelNames(names);
+  const nameHost = $('logic-channel-names');
+  if (nameHost) {
+    Array.from(nameHost.querySelectorAll('input')).forEach((inp, i) => { inp.value = names[i]; });
+  }
+}
+
 function renderDecoderConfig() {
   const host = $('decoder-config');
   host.textContent = '';
   const L = state.logic;
-  const mkSelect = (label, options, value, onChange) => {
+  const fields = DECODER_FIELDS[L.decoder];
+  if (!fields) return;
+  for (const [label, key, options] of fields) {
     const wrap = document.createElement('label');
     wrap.className = 'field-row';
     wrap.innerHTML = `<span style="font-size:11px;color:var(--label-secondary)">${label}</span>`;
@@ -507,26 +739,56 @@ function renderDecoderConfig() {
     for (const [v, t] of options) {
       const o = document.createElement('option');
       o.value = String(v); o.textContent = t;
-      if (String(v) === String(value)) o.selected = true;
+      if (String(v) === String(L[L.decoder][key])) o.selected = true;
       sel.appendChild(o);
     }
-    sel.addEventListener('change', () => onChange(Number(sel.value)));
+    sel.addEventListener('change', () => {
+      L[L.decoder][key] = Number(sel.value);
+      if (key !== 'baud' && key !== 'bitRate') applyDecoderChannelNames(L.decoder);
+      runLogicDecoder();
+    });
     wrap.appendChild(sel);
     host.appendChild(wrap);
-    return sel;
-  };
-  const chOpts = Array.from({ length: 8 }, (_, i) => [i, `D${i}`]);
-  if (L.decoder === 'uart') {
-    mkSelect('波特率', [[9600, '9600'], [19200, '19200'], [38400, '38400'], [57600, '57600'], [115200, '115200'], [230400, '230400'], [460800, '460800'], [921600, '921600']], L.uart.baud, v => { L.uart.baud = v; runLogicDecoder(); });
-    mkSelect('RX 通道', chOpts, L.uart.channel, v => { L.uart.channel = v; runLogicDecoder(); });
-  } else if (L.decoder === 'i2c') {
-    mkSelect('SDA', chOpts, L.i2c.sda, v => { L.i2c.sda = v; runLogicDecoder(); });
-    mkSelect('SCL', chOpts, L.i2c.scl, v => { L.i2c.scl = v; runLogicDecoder(); });
-  } else if (L.decoder === 'spi') {
-    mkSelect('SCLK', chOpts, L.spi.sclk, v => { L.spi.sclk = v; runLogicDecoder(); });
-    mkSelect('MOSI', chOpts, L.spi.mosi, v => { L.spi.mosi = v; runLogicDecoder(); });
-    mkSelect('CS', chOpts, L.spi.cs, v => { L.spi.cs = v; runLogicDecoder(); });
   }
+}
+
+function selectLogicDecoder(decoder, { capture = false } = {}) {
+  const L = state.logic;
+  L.decoder = decoder;
+  setSegmentedValue($('decoder-type'), decoder);
+  applyDecoderChannelNames(decoder);
+  renderDecoderConfig();
+  runLogicDecoder();
+  if (capture && state.connected && state.transport?.kind === 'simulator') captureLogicOnce();
+}
+
+async function selectLogicPattern(pattern, { quiet = false } = {}) {
+  const L = state.logic;
+  const meta = SELF_TEST_PATTERNS[pattern];
+  if (!state.connected || state.transport?.kind !== 'simulator') {
+    if (!quiet) toast('自检图案仅虚拟仪器可用，连接 USB 时请采集真实总线信号', 'error', 3600);
+    $('logic-pattern').value = L.testPattern;
+    return false;
+  }
+  L.testPattern = pattern;
+  state.transport.logicPattern = pattern;
+  $('logic-pattern').value = pattern;
+  if (meta) {
+    const cfg = decodeDefaultConfig(pattern);
+    Object.assign(L[meta.decoder], cfg);
+    if (cfg.baud) L.lin.baud = cfg.baud;
+    const rate = Number($('logic-rate').value);
+    if (rate < meta.minSampleRate) {
+      L.sampleRate = meta.minSampleRate;
+      $('logic-rate').value = String(meta.minSampleRate);
+    }
+    selectLogicDecoder(meta.decoder);
+  } else {
+    selectLogicDecoder('uart');
+  }
+  await captureLogicOnce();
+  if (!quiet) toast(`已切换逻辑自检图案：${meta ? meta.label : '综合总线'}`, 'success', 1800);
+  return true;
 }
 
 async function captureLogicOnce() {
@@ -852,13 +1114,13 @@ function renderProtocolOverview() {
   const stats = state.client?.stats;
   const tiles = [
     { label: 'DEVICE SERIAL', value: info ? info.serial : '未连接', sub: info ? `硬件版本 Rev ${info.hardwareRev} · ${state.transport?.kind === 'usb' ? 'WebUSB 直连' : '虚拟仪器'}` : 'VID 0x2E8A / PID 0x2350' },
-    { label: 'FIRMWARE / PROTOCOL', value: info ? `FW v${(info.firmwareVersion >> 8)}.${(info.firmwareVersion & 0xff).toString().padStart(2, '0')} · P1.0` : 'Protocol v1.0', sub: '帧头 16 B + CRC32-IEEE · 小端序' },
+    { label: 'FIRMWARE / PROTOCOL', value: info ? `FW v${(info.firmwareVersion >> 8)}.${(info.firmwareVersion & 0xff).toString().padStart(2, '0')} · P1.1` : 'Protocol v1.1', sub: '帧头 16 B + CRC32-IEEE · 小端序' },
     { label: 'ANALOG FRONTEND', value: info ? `${info.adcBits}-bit ADC / ${info.dacBits}-bit DAC` : '12-bit ADC / DAC', sub: caps ? `最大深度 ${(caps.scopeMaxDepth / 1024).toFixed(0)} kpts · ARB ${(caps.arbMaxPoints / 1024).toFixed(0)} kpts` : '2 CH · ±10 V 输入范围' },
     { label: 'LOGIC ENGINE', value: info ? `${formatSI(info.logicMaxSps, 'S/s', 0)} · 8 CH` : '50 MS/s · 8 CH', sub: caps ? `PSRAM ${(caps.logicMaxDepth ? 8 : 0)} MB · DMA ${caps.dmaChannels} 通道 · PIO ${caps.pioSmCount} SM` : 'RLE16 无损压缩传输' },
     { label: 'LINK LATENCY (RTT)', value: stats && stats.avgRttUs ? formatRtt(stats.avgRttUs) : '—', sub: stats ? `峰值 ${formatRtt(stats.peakRttUs)} · 重试 ${stats.retries}` : '请求-响应自动重传机制' },
     { label: 'FRAMES & CRC', value: stats ? `${stats.framesTx} TX / ${stats.framesRx} RX` : '0 / 0', sub: stats ? `CRC 错误 ${stats.crcErrors} · 重同步 ${stats.resyncs}` : 'CRC32 硬件级校验' },
     { label: 'CORE TEMPERATURE', value: st ? `${(st.temperatureMdegC / 1000).toFixed(2)} °C` : '—', sub: st ? `运行 ${(st.uptimeMs / 1000).toFixed(0)} s · 丢样 ${st.samplesDropped}` : '点击「发送 PING」测试链路' },
-    { label: 'TRANSPORT ENDPOINTS', value: 'EP1 Bulk · EP2 Stream', sub: caps ? `${caps.usbHighSpeed ? 'USB 2.0 High-Speed 480M' : 'USB Full-Speed'} · 64B 信用流控` : 'EP0 Control · EP1 控制 · EP2 数据流' },
+    { label: 'TRANSPORT ENDPOINTS', value: 'EP1 Bulk · EP2/EP3 Stream', sub: caps ? `${caps.usbHighSpeed ? 'USB 2.0 High-Speed 480M' : 'USB Full-Speed'} · 示波器/逻辑/频谱流` : 'EP0 Control · EP1 控制 · EP2/EP3 数据流' },
   ];
   host.innerHTML = tiles.map(t => `<div class="info-tile"><div class="tile-label">${t.label}</div><div class="tile-value">${escapeHtml(t.value)}</div><div class="tile-sub">${escapeHtml(t.sub)}</div></div>`).join('');
 }
@@ -899,8 +1161,15 @@ function showCommandPalette() {
   const commands = [
     ['切换到示波器', '视图 · 快捷键 1', () => switchView('scope')],
     ['切换到逻辑分析仪', '视图 · 快捷键 2', () => switchView('logic')],
-    ['切换到信号发生器', '视图 · 快捷键 3', () => switchView('generator')],
-    ['打开协议中心', '视图 · 快捷键 4', () => switchView('protocol')],
+    ['切换到频谱分析仪', '视图 · 快捷键 3', () => switchView('spectrum')],
+    ['切换到信号发生器', '视图 · 快捷键 4', () => switchView('generator')],
+    ['打开协议中心', '视图 · 快捷键 5', () => switchView('protocol')],
+    ['频谱峰值搜索', 'ESP32 · 频谱', () => { switchView('spectrum'); $('spec-marker-peak').click(); }],
+    ...Object.entries(SELF_TEST_PATTERNS).map(([key, meta]) => [
+      `逻辑自检 · ${meta.label} 协议解码`, '逻辑分析仪 · 自检图案',
+      () => { switchView('logic'); selectLogicPattern(key); },
+    ]),
+    ['逻辑自检 · 综合总线 (UART/I²C/SPI)', '逻辑分析仪 · 自检图案', () => { switchView('logic'); selectLogicPattern('mixed'); }],
     ['示波器单次触发', '采集 · T', () => { switchView('scope'); stopScopeRun(false); captureScopeOnce(); }],
     ['示波器连续运行 / 停止切换', '采集 · 空格', () => toggleScopeRun()],
     ['示波器自适应（时基与垂直档位）', '视图 · A', () => { switchView('scope'); scopeView.autofit(); updateScopeLegends(); refreshMeasurementStrip(); }],
@@ -960,6 +1229,7 @@ function switchView(view) {
   requestAnimationFrame(() => {
     if (view === 'scope') { scopeView.resize(); scopeView.render(); refreshMeasurementStrip(); }
     else if (view === 'logic') { logicView.resize(); logicView.render(); if (!logicView.values.length && state.connected) captureLogicOnce(); }
+    else if (view === 'spectrum') { spectrumView.resize(); if (!spectrumView.bins.length && state.connected) captureSpectrumOnce(); }
     else if (view === 'generator') { genView.resize(); updateGenLegends(); }
     else if (view === 'protocol') { renderProtocolOverview(); renderProtoConsole(); pollStatus(); }
   });
@@ -1158,7 +1428,15 @@ function bindUI() {
   $('logic-depth-select').addEventListener('change', e => { state.logic.recordLength = Number(e.target.value); captureLogicOnce(); });
   $('logic-enc').addEventListener('change', () => captureLogicOnce());
   $('logic-trig-mode').addEventListener('change', () => captureLogicOnce());
-  bindSegmented($('decoder-type'), v => { state.logic.decoder = v; renderDecoderConfig(); runLogicDecoder(); });
+  bindSegmented($('decoder-type'), v => {
+    const L = state.logic;
+    if (state.transport?.kind === 'simulator') {
+      const target = EXTENDED_DECODERS[v] ? v : 'mixed';
+      if (L.testPattern !== target) { selectLogicPattern(target); return; }
+    }
+    selectLogicDecoder(v);
+  });
+  $('logic-pattern').addEventListener('change', e => selectLogicPattern(e.target.value));
   $('logic-export-vcd').addEventListener('click', () => {
     if (!state.logic.values.length) { toast('请先捕获逻辑数据', 'error'); return; }
     downloadBlob(exportVCD(state.logic.values, state.logic.sampleRate, state.logic.channelNames), `lab2350-logic-${Date.now()}.vcd`);
@@ -1337,6 +1615,100 @@ function bindUI() {
     }
   });
 
+  // Spectrum analyzer
+  $('spec-run').addEventListener('click', () => state.spectrum.running ? stopSpectrumRun() : startSpectrumRun());
+  $('spec-single').addEventListener('click', async () => { stopSpectrumRun(false); const ok = await captureSpectrumOnce(); if (ok) toast('单次频谱扫描完成', 'success'); });
+  $('spec-stop').addEventListener('click', () => stopSpectrumRun());
+  $('spec-export-csv').addEventListener('click', exportSpectrumCsv);
+  $('spec-export-png').addEventListener('click', exportSpectrumPng);
+  $('spec-peakhold').addEventListener('click', e => {
+    spectrumView.showPeakHold = !spectrumView.showPeakHold;
+    e.currentTarget.classList.toggle('active', spectrumView.showPeakHold);
+    e.currentTarget.setAttribute('aria-pressed', String(spectrumView.showPeakHold));
+    spectrumView.render();
+  });
+  $('spec-waterfall').addEventListener('click', e => {
+    spectrumView.showWaterfall = !spectrumView.showWaterfall;
+    state.spectrum.waterfall = spectrumView.showWaterfall;
+    $('waterfall-wrap').hidden = !spectrumView.showWaterfall;
+    e.currentTarget.classList.toggle('active', spectrumView.showWaterfall);
+    e.currentTarget.setAttribute('aria-pressed', String(spectrumView.showWaterfall));
+    pushSpectrumConfig();
+    if (spectrumView.showWaterfall) spectrumView.render();
+  });
+  $('spec-markers').addEventListener('click', e => {
+    spectrumView.showMarkers = !spectrumView.showMarkers;
+    e.currentTarget.classList.toggle('active', spectrumView.showMarkers);
+    e.currentTarget.setAttribute('aria-pressed', String(spectrumView.showMarkers));
+    spectrumView.render();
+  });
+  $('spec-peaksearch').addEventListener('click', () => {
+    const peaks = spectrumView.findPeaks();
+    if (peaks.length) {
+      spectrumView.setMarker(peaks[0].freqHz);
+      $('spec-marker-freq').value = String((peaks[0].freqHz / 1e6).toFixed(1));
+      updateSpectrumReadouts();
+      toast(`已定位最高峰 ${formatSI(peaks[0].freqHz, 'Hz', 3)}`, 'success', 1800);
+    } else toast('当前频段未检测到显著信号峰');
+  });
+  $('spec-center').addEventListener('change', async e => {
+    const hz = clamp(Number(e.target.value) * 1e6, 2400e6, 2480e6);
+    state.spectrum.centerHz = hz;
+    spectrumView.setCenter(hz);
+    await pushSpectrumConfig();
+    updateSpectrumReadouts();
+  });
+  $('spec-span').addEventListener('change', async e => {
+    const hz = Number(e.target.value) * 1e6;
+    state.spectrum.spanHz = hz;
+    spectrumView.setSpan(hz);
+    await pushSpectrumConfig();
+    updateSpectrumReadouts();
+  });
+  $('spec-rbw').addEventListener('change', async e => {
+    state.spectrum.rbwHz = Number(e.target.value);
+    spectrumView.rbwHz = state.spectrum.rbwHz;
+    await pushSpectrumConfig();
+    updateSpectrumReadouts();
+  });
+  $('spec-ref').addEventListener('change', async e => {
+    const dbm = clamp(Number(e.target.value), -90, 0);
+    state.spectrum.refLevelDbm = dbm;
+    spectrumView.refLevelDbm = dbm;
+    spectrumView.render();
+    await pushSpectrumConfig();
+    updateSpectrumReadouts();
+  });
+  $('spec-attn').addEventListener('change', async e => {
+    state.spectrum.attenuationDb = Number(e.target.value);
+    spectrumView.attenuationDb = state.spectrum.attenuationDb;
+    await pushSpectrumConfig();
+  });
+  $('spec-detector').addEventListener('change', async e => {
+    state.spectrum.detector = Number(e.target.value);
+    await pushSpectrumConfig();
+  });
+  $('spec-avg').addEventListener('change', async e => {
+    state.spectrum.avgCount = Number(e.target.value);
+    await pushSpectrumConfig();
+  });
+  $('spec-marker-freq').addEventListener('change', async e => {
+    const hz = clamp(Number(e.target.value) * 1e6, 2400e6, 2480e6);
+    state.spectrum.markerHz = hz;
+    spectrumView.setMarker(hz);
+    await pushSpectrumConfig();
+    updateSpectrumReadouts();
+  });
+  $('spec-marker-peak').addEventListener('click', () => {
+    const peaks = spectrumView.findPeaks();
+    if (!peaks.length) { toast('未检测到信号峰'); return; }
+    state.spectrum.markerHz = peaks[0].freqHz;
+    spectrumView.setMarker(peaks[0].freqHz);
+    $('spec-marker-freq').value = String((peaks[0].freqHz / 1e6).toFixed(1));
+    updateSpectrumReadouts();
+    pushSpectrumConfig();
+  });
+
   // Modal & Palette
   $('btn-palette').addEventListener('click', showCommandPalette);
   $('modal-close').addEventListener('click', closeModal);
@@ -1354,8 +1726,9 @@ function bindUI() {
     if (inField || !$('modal-backdrop').hidden) return;
     if (e.key === '1') switchView('scope');
     else if (e.key === '2') switchView('logic');
-    else if (e.key === '3') switchView('generator');
-    else if (e.key === '4') switchView('protocol');
+    else if (e.key === '3') switchView('spectrum');
+    else if (e.key === '4') switchView('generator');
+    else if (e.key === '5') switchView('protocol');
     else if (e.key === ' ') { e.preventDefault(); toggleScopeRun(); }
     else if (e.key === 't' || e.key === 'T') { switchView('scope'); stopScopeRun(false); captureScopeOnce(); }
     else if (e.key === 'a' || e.key === 'A') { scopeView.autofit(); updateScopeLegends(); refreshMeasurementStrip(); }
@@ -1365,6 +1738,7 @@ function bindUI() {
   window.addEventListener('resize', () => {
     if (state.currentView === 'scope') scopeView.resize();
     else if (state.currentView === 'logic') logicView.resize();
+    else if (state.currentView === 'spectrum') spectrumView.resize();
     else if (state.currentView === 'generator') genView.resize();
   });
 
@@ -1374,12 +1748,12 @@ function bindUI() {
     const dt = (now - state.fps.lastT) / 1000;
     if (dt >= 0.5) {
       const rate = state.fps.renders / dt;
-      $('stat-fps').textContent = state.scope.running || state.logic.running ? `${rate.toFixed(0)} fps` : '—';
+      $('stat-fps').textContent = state.scope.running || state.logic.running || state.spectrum.running ? `${rate.toFixed(0)} fps` : '—';
       state.fps.renders = 0;
       state.fps.lastT = now;
     }
     if (state.connected && state.client) {
-      $('stat-rate').textContent = formatSI(state.currentView === 'logic' ? state.logic.sampleRate : state.scope.sampleRate, 'S/s', 0);
+      $('stat-rate').textContent = state.currentView === 'spectrum' ? formatSI(state.spectrum.rbwHz, 'Hz', 0) + ' RBW' : formatSI(state.currentView === 'logic' ? state.logic.sampleRate : state.scope.sampleRate, 'S/s', 0);
       $('stat-rtt').textContent = formatRtt(state.client.stats.avgRttUs);
       $('stat-crc').textContent = String(state.client.stats.crcErrors);
     } else {
@@ -1410,11 +1784,12 @@ async function boot() {
   toast('已就绪 · 当前为虚拟仪器（点击「连接 USB」可连接真实 RP2350）', 'success', 3200);
 
   window.__lab2350 = {
-    state, scopeView, logicView, genView,
+    state, scopeView, logicView, genView, spectrumView,
     get client() { return state.client; },
     switchView, setAppearance, connectSimulator, connectUsb,
-    captureScopeOnce, captureLogicOnce, runLogicDecoder, pushScopeConfig, stopScopeRun, startScopeRun, loadGenChannelToInspector,
-    pushGenChannel, pushGenAll, uploadArbToChannel,
+    captureScopeOnce, captureLogicOnce, captureSpectrumOnce, runLogicDecoder, selectLogicDecoder, selectLogicPattern,
+    pushScopeConfig, stopScopeRun, startScopeRun, loadGenChannelToInspector,
+    pushGenChannel, pushGenAll, uploadArbToChannel, pushSpectrumConfig, startSpectrumRun, stopSpectrumRun,
     openPalette: showCommandPalette, sendPing, toast,
   };
   window.dispatchEvent(new CustomEvent('lab2350-ready'));

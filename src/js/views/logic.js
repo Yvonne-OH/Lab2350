@@ -9,7 +9,7 @@ const PAD_L = 124;
 const PAD_R = 16;
 const PAD_T = 22;
 const PAD_B = 30;
-export const LOGIC_COLORS = ['#4da6ff', '#ff9f0a', '#30d158', '#ff6482', '#bf5af2', '#32ade6', '#ffd60a', '#64d2ff'];
+export const LOGIC_COLORS = ['#64d2ff', '#ff9f0a', '#30d158', '#ff6482', '#bf5af2', '#40c8e0', '#ffd60a', '#8e8e93'];
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -148,8 +148,8 @@ export class LogicView {
     off.width = W; off.height = H;
     const ctx = off.getContext('2d');
     const grad = ctx.createRadialGradient(W * 0.5, H * 0.4, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
-    grad.addColorStop(0, '#111a2c');
-    grad.addColorStop(1, '#080c15');
+    grad.addColorStop(0, '#17171a');
+    grad.addColorStop(1, '#101012');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     this._bgCache = off;
@@ -199,12 +199,17 @@ export class LogicView {
     this.render();
   }
 
-  _packetChannel(type) {
+  _packetChannel(packet) {
+    const type = typeof packet === 'string' ? packet : packet.type;
     if (type.startsWith('UART')) return 0;   // bubbles under D0 UART TX
     if (type.includes('START') || type.includes('STOP')) return 2; // S/P markers under SCL
     if (type.startsWith('I2C')) return 1;    // I²C data under SDA
     if (type === 'SPI CS') return -1;        // CS events skipped (visual noise)
-    return 4;                                // SPI data under MOSI
+    if (type.startsWith('SPI')) return 4;    // SPI data under MOSI
+    if (typeof packet === 'object' && Number.isInteger(packet.channel)) {
+      return clamp(packet.channel, 0, 7);    // extended protocols use their own channel
+    }
+    return 0;
   }
 
   _rgba(hex, a) {
@@ -217,7 +222,14 @@ export class LogicView {
     if (type.includes('STOP') || type === 'SPI CS') return '#ff9f0a';
     if (type.includes('ADDR')) return '#bf5af2';
     if (type.startsWith('SPI')) return '#ff6482';
-    return idx % 2 === 0 ? '#4da6ff' : '#32ade6';
+    if (type.startsWith('CAN')) return '#ff9f0a';
+    if (type.startsWith('LIN')) return '#30d158';
+    if (type.startsWith('1W')) return '#bf5af2';
+    if (type.startsWith('I2S')) return '#64d2ff';
+    if (type.startsWith('PS2')) return '#ff6482';
+    if (type.startsWith('PWM')) return '#ffd60a';
+    if (type.startsWith('MANCHESTER')) return '#40c8e0';
+    return idx % 2 === 0 ? '#64d2ff' : '#40c8e0';
   }
 
   render() {
@@ -227,7 +239,7 @@ export class LogicView {
     if (!W || !H) return;
     if (!this._bgCache) this._buildBackground();
     if (this._bgCache) ctx.drawImage(this._bgCache, 0, 0, W, H);
-    else { ctx.fillStyle = '#0b101b'; ctx.fillRect(0, 0, W, H); }
+    else { ctx.fillStyle = '#111113'; ctx.fillRect(0, 0, W, H); }
 
     const pw = W - PAD_L - PAD_R;
     const ph = H - PAD_T - PAD_B;
@@ -245,7 +257,7 @@ export class LogicView {
       const x = Math.round(PAD_L + i * (pw / X_DIVS)) + 0.5;
       ctx.moveTo(x, PAD_T); ctx.lineTo(x, PAD_T + ph);
     }
-    ctx.strokeStyle = 'rgba(148, 178, 232, 0.10)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.075)';
     ctx.stroke();
 
     const rowH = ph / 8;
@@ -261,7 +273,7 @@ export class LogicView {
     for (let ch = 0; ch < 8; ch++) {
       const baseY = PAD_T + ch * rowH;
       // Row separator
-      ctx.strokeStyle = 'rgba(148, 178, 232, 0.05)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
       ctx.beginPath(); ctx.moveTo(PAD_L, baseY + rowH); ctx.lineTo(W - PAD_R, baseY + rowH); ctx.stroke();
 
       if (!this.enabled[ch] || !n) continue;
@@ -325,7 +337,7 @@ export class LogicView {
       const lastRight = new Array(8).fill(-Infinity);
       for (let idx = 0; idx < this.packets.length; idx++) {
         const p = this.packets[idx];
-        const ch = this._packetChannel(p.type);
+        const ch = this._packetChannel(p);
         if (ch < 0) continue;
         const x0 = PAD_L + (p.start - startIdx) * (pw / (endIdx - startIdx));
         const x1 = PAD_L + (p.end - startIdx) * (pw / (endIdx - startIdx));
@@ -371,7 +383,7 @@ export class LogicView {
     // Time ruler labels
     ctx.save();
     ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = 'rgba(190, 206, 236, 0.6)';
+    ctx.fillStyle = 'rgba(220, 224, 235, 0.54)';
     for (let i = 0; i <= X_DIVS; i++) {
       const t = startSec + i * (visible / X_DIVS);
       const x = PAD_L + i * (pw / X_DIVS);
@@ -392,7 +404,7 @@ export class LogicView {
         ctx.restore();
         ctx.fillStyle = '#7dd3fc';
         roundRect(ctx, x - 9, 3, 20, 14, 4); ctx.fill();
-        ctx.fillStyle = '#08111f'; ctx.font = '700 9px ui-monospace, monospace';
+        ctx.fillStyle = '#111113'; ctx.font = '700 9px ui-monospace, monospace';
         ctx.textAlign = 'left'; ctx.fillText(`A${i + 1}`, x - 6, 13);
       }
     }
@@ -406,14 +418,14 @@ export class LogicView {
     const ph = this.height - PAD_T - PAD_B;
     ctx.save();
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#0b111e';
+    ctx.fillStyle = '#17171a';
     ctx.fillRect(0, 0, PAD_L - 6, this.height);
     for (let ch = 0; ch < 8; ch++) {
       const y = PAD_T + ch * rowH;
       const color = LOGIC_COLORS[ch];
       ctx.fillStyle = color;
       roundRect(ctx, 10, y + 7, 24, 18, 5); ctx.fill();
-      ctx.fillStyle = '#08111f';
+      ctx.fillStyle = '#111113';
       ctx.font = '700 10px ui-monospace, monospace';
       ctx.fillText(`D${ch}`, 15, y + 19.5);
       ctx.fillStyle = this.enabled[ch] ? '#e8eefc' : 'rgba(200,210,230,0.4)';

@@ -5,6 +5,11 @@ import { measureChannel, formatSI } from '../src/js/dsp/measure.js';
 import { findEdgeTrigger, findLogicEdges } from '../src/js/dsp/trigger.js';
 import { synthPoint, synthBuffer, quantizeArb } from '../src/js/dsp/waveform.js';
 import { decodeUART, decodeI2C, decodeSPI, exportVCD } from '../src/js/dsp/decoder.js';
+import {
+  EXTENDED_DECODERS, decodePWM, decodePS2, decodeOneWire,
+  decodeLIN, decodeCAN, decodeI2S, decodeManchester,
+} from '../src/js/dsp/protocols.js';
+import { buildLogicSelfTest, decodeDefaultConfig, encodeCanFrame, encodeManchester, SELF_TEST_PATTERNS } from '../src/js/dsp/selfTest.js';
 import { SimulatorTransport } from '../src/js/transport/simulator.js';
 import { WAVEFORM } from '../src/js/protocol/constants.js';
 
@@ -93,6 +98,118 @@ test('simulator bus yields decodable UART / I2C / SPI packets', () => {
   const vcd = exportVCD(values, 2000000);
   assert.ok(vcd.includes('$timescale 1ns $end'));
   assert.ok(vcd.includes('$var wire 1 ! D0 $end'));
+});
+
+test('CAN 2.0 encoder: bit stuffing and CRC-15 destuffed vector', () => {
+  const std = encodeCanFrame({ id: 0x123, data: [0x11, 0x22] });
+  // Destuffed SOF..data field = 35 bits; CRC-15 (poly 0x4599) = 0x04B7
+  let run = 1, last = 0, stuffPending = false, crc = 0, destuffedCount = 0;
+  for (const b of std) {
+    if (stuffPending) { stuffPending = false; last = b; run = 1; continue; }
+    destuffedCount++;
+    if (destuffedCount <= 35) {
+      const mix = ((crc >> 14) & 1) ^ b;
+      crc = (crc << 1) & 0x7fff;
+      if (mix) crc ^= 0x4599;
+    }
+    if (b === last) { run++; if (run === 5) stuffPending = true; }
+    else { run = 1; last = b; }
+  }
+  assert.equal(crc, 0x04b7);
+  // No 6 consecutive identical bits from SOF through CRC delimiter (EOF/IFS are not stuffed)
+  let maxRun = 0; run = 0; last = -1;
+  for (const b of std.slice(0, 51)) { if (b === last) run++; else { run = 1; last = b; } maxRun = Math.max(maxRun, run); }
+  assert.ok(maxRun <= 5, `CAN stuffing violated: run=${maxRun}`);
+});
+
+test('extended protocol decoders decode all self-test patterns', () => {
+  const sr = 10000000, N = 32768;
+  const decoders = {
+    can: (v, s) => decodeCAN(v, s, decodeDefaultConfig('can')),
+    lin: (v, s) => decodeLIN(v, s, decodeDefaultConfig('lin')),
+    onewire: (v, s) => decodeOneWire(v, s, decodeDefaultConfig('onewire')),
+    i2s: (v, s) => decodeI2S(v, s, decodeDefaultConfig('i2s')),
+    ps2: (v, s) => decodePS2(v, s, decodeDefaultConfig('ps2')),
+    pwm: (v, s) => decodePWM(v, s, decodeDefaultConfig('pwm')),
+    manchester: (v, s) => decodeManchester(v, s, decodeDefaultConfig('manchester')),
+  };
+  assert.deepEqual(Object.keys(SELF_TEST_PATTERNS).sort(), Object.keys(decoders).sort());
+  assert.equal(Object.keys(EXTENDED_DECODERS).length, 7);
+
+  // CAN 2.0A/B: standard + extended IDs, bit destuffing, CRC-15, ACK
+  const can = decoders.can(buildLogicSelfTest('can', N, sr), sr);
+  assert.ok(can.length >= 3);
+  const std = can.find(p => p.id === 0x123 && !p.extended);
+  assert.ok(std && std.crcOk && std.data.join(',') === '17,34');
+  const ext = can.find(p => p.id === 0x18fef100 && p.extended);
+  assert.ok(ext && ext.crcOk, `extended frame missing: ${can.slice(0, 4).map(p => p.text)}`);
+  assert.equal(ext.data.join(','), '165,90,60');
+  const std2 = can.find(p => p.id === 0x321 && !p.extended);
+  assert.ok(std2 && std2.crcOk && std2.data.join(',') === '222,173,190,239');
+
+  // LIN 2.x: break, sync 0x55, PID parity, enhanced checksum
+  const lin = decoders.lin(buildLogicSelfTest('lin', N, sr), sr);
+  assert.equal(lin.length, 2);
+  assert.equal(lin[0].id, 0x12);
+  assert.equal(lin[0].pid, 0x92);
+  assert.equal(lin[0].data.join(','), '52,86');
+  assert.ok(lin[0].detail.includes('PID OK') && lin[0].detail.includes('增强校验 OK'));
+  assert.equal(lin[1].id, 0x32);
+  assert.equal(lin[1].pid, 0x32);
+  assert.equal(lin[1].data.join(','), '165,90');
+  assert.ok(lin[1].detail.includes('增强校验 OK'));
+
+  // 1-Wire: reset/presence, ROM command, function command, scratchpad data
+  const ow = decoders.onewire(buildLogicSelfTest('onewire', N, sr), sr);
+  assert.equal(ow[0].type, '1W RESET');
+  assert.ok(ow[0].detail.includes('应答脉冲'));
+  assert.ok(ow.some(p => p.type === '1W CMD' && p.data === 0xcc));
+  assert.ok(ow.some(p => p.type === '1W CMD' && p.data === 0xbe));
+  assert.ok(ow.some(p => p.type === '1W DATA' && p.data === 0x1a && p.detail.includes('暂存器字节')));
+
+  // I²S Philips: L/R assignment and signed 16-bit PCM sine samples
+  const i2s = decoders.i2s(buildLogicSelfTest('i2s', N, sr), sr);
+  assert.ok(i2s.length > 20);
+  const left = i2s.find(p => p.side === 'L' && p.sample === 1375);
+  const right = i2s.find(p => p.side === 'R' && p.sample > 0);
+  assert.ok(left && right, 'L/R stereo samples missing');
+  assert.ok(i2s.some(p => p.sample < 0), 'signed negative PCM sample missing');
+
+  // PS/2: odd parity and key name mapping
+  const ps2 = decoders.ps2(buildLogicSelfTest('ps2', N, sr), sr);
+  assert.equal(ps2.length, 3);
+  assert.equal(ps2[0].data, 0x1c);
+  assert.ok(ps2[0].text.includes('A'));
+  assert.ok(ps2.every(p => p.detail.includes('奇校验通过')));
+
+  // PWM: frequency and duty cycle across segments
+  const pwm = decoders.pwm(buildLogicSelfTest('pwm', N, sr), sr);
+  assert.ok(pwm.some(p => Math.abs(p.freqHz - 2000) < 1 && Math.abs(p.dutyPct - 25) < 0.5));
+  assert.ok(pwm.some(p => Math.abs(p.freqHz - 4000) < 1 && Math.abs(p.dutyPct - 50) < 0.5));
+  assert.ok(pwm.some(p => Math.abs(p.freqHz - 1000) < 1 && Math.abs(p.dutyPct - 75) < 0.5));
+
+  // Manchester IEEE 802.3: sync words and payload bytes
+  const man = decoders.manchester(buildLogicSelfTest('manchester', N, sr), sr);
+  assert.ok(man.length > 20);
+  assert.ok(man.some(p => p.data === 0xaa && p.text.includes('SYNC')));
+  assert.ok(man.some(p => p.data === 0xa5 && !p.text.includes('SYNC')));
+  assert.ok(man.some(p => p.data === 0x3c));
+});
+
+test('self-test patterns stay decodable at multiple capture sample rates', () => {
+  for (const sr of [2000000, 10000000, 50000000]) {
+    const N = Math.round(sr * 0.0032768);
+    const can = decodeCAN(buildLogicSelfTest('can', N, sr, 0xff), sr, decodeDefaultConfig('can'));
+    assert.ok(can.length >= 3 && can.every(p => p.crcOk), `CAN at ${sr} S/s: ${can.length} frames`);
+    const lin = decodeLIN(buildLogicSelfTest('lin', N, sr, 0xff), sr, decodeDefaultConfig('lin'));
+    assert.ok(lin.length >= 2 && lin.every(p => p.detail.includes('增强校验 OK')), `LIN at ${sr} S/s`);
+    const ps2 = decodePS2(buildLogicSelfTest('ps2', N, sr, 0xff), sr, decodeDefaultConfig('ps2'));
+    assert.ok(ps2.length >= 2, `PS/2 at ${sr} S/s`);
+  }
+  // Manchester payload encoder alternates half-bit levels
+  const bits = encodeManchester([0xaa, 0x55]);
+  assert.equal(bits.length, 32);
+  assert.equal(bits.join(''), '01100110011001101001100110011001');
 });
 
 test('performance: decimateMinMax & measureChannel on 1,000,000 samples', () => {

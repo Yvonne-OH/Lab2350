@@ -1,9 +1,9 @@
 /**
- * Lab2350 USB Protocol v1.0 — constants
+ * Lab2350 USB Protocol v1.1 — constants
  * Must stay in sync with firmware/include/lab2350_protocol.h
  */
 
-export const PROTOCOL_VERSION = 0x01;
+export const PROTOCOL_VERSION = 0x01; // Protocol v1.1 (minor in GET_INFO)
 export const FRAME_MAGIC = 0x4c423235; // "LB25"
 export const HEADER_SIZE = 16;
 export const CRC_SIZE = 4;
@@ -66,6 +66,14 @@ export const CMD = Object.freeze({
   SET_LED: 0x0404,
   // DFU
   DFU_ENTER: 0x0501,
+  // ESP32 Spectrum Analyzer
+  SPECTRUM_CONFIGURE: 0x0601,
+  SPECTRUM_START: 0x0602,
+  SPECTRUM_STOP: 0x0603,
+  SPECTRUM_GET_FRAME: 0x0604,
+  SPECTRUM_SET_MARKER: 0x0605,
+  SPECTRUM_GET_PEAKS: 0x0606,
+  SPECTRUM_SET_WATERFALL: 0x0607,
 });
 
 export const RESPONSE_FLAG = 0x8000;
@@ -75,6 +83,7 @@ export const STREAM_ID = Object.freeze({
   SCOPE: 0x9000,
   LOGIC: 0x9001,
   GEN_MONITOR: 0x9002,
+  SPECTRUM: 0x9003,
 });
 
 export const ERR = Object.freeze({
@@ -102,6 +111,7 @@ export const MODE = Object.freeze({
   LOGIC: 2,
   GEN: 3,
   COMBINED: 4,
+  SPECTRUM: 5,
 });
 
 export const TRIGGER_MODE = Object.freeze({ AUTO: 0, NORMAL: 1, SINGLE: 2 });
@@ -136,13 +146,14 @@ export const FEATURE = Object.freeze({
   PSRAM: 1 << 3,
   RLE: 1 << 4,
   DFU: 1 << 5,
+  SPECTRUM: 1 << 6,
 });
 
 export const DEFAULT_INFO = Object.freeze({
-  protocolVersion: 0x0100,
+  protocolVersion: 0x0101,
   firmwareVersion: 0x0100,
   hardwareRev: 2,
-  featureFlags: 0x3f,
+  featureFlags: 0x7f,
   psramBytes: 8 * 1024 * 1024,
   scopeMaxSps: 1000000,
   logicMaxSps: 50000000,

@@ -5,6 +5,7 @@
 import { encodeFrame, decodeFrame, FrameParser, crc32 } from '../protocol/codec.js';
 import { FLAGS, CMD, STREAM_ID, ERR, MODE, DEFAULT_INFO, WAVEFORM } from '../protocol/constants.js';
 import { PayloadWriter, PayloadReader } from '../protocol/codec.js';
+import { buildLogicSelfTest } from '../dsp/selfTest.js';
 import {
   pingResponse, setModeRequest, scopeConfigureRequest, scopeSetTriggerRequest,
   armRequest, scopeGetBlockRequest, scopeStreamStartRequest, logicConfigureRequest,
@@ -33,6 +34,7 @@ export class SimulatorTransport {
     this.connected = false;
     this.deviceSeq = 1;
     this.loopback = options.loopback ?? true;
+    this.logicPattern = options.logicPattern ?? 'mixed';
     this.latencyMs = options.latencyMs ?? 0.18;
     this.state = MODE.IDLE;
     this.uptimeStart = Date.now();
@@ -57,6 +59,13 @@ export class SimulatorTransport {
       { modType: 0, modFreqHz: 0, modDepthOrDev: 0, sweepStartHz: 0, sweepStopHz: 0, burstCycles: 0 },
       { modType: 0, modFreqHz: 0, modDepthOrDev: 0, sweepStartHz: 0, sweepStopHz: 0, burstCycles: 0 },
     ];
+    this.spectrumCfg = {
+      centerHz: 2440e6, spanHz: 100e6, rbwHz: 100e3, refLevelDbm: -20,
+      attenuationDb: 0, detector: 0, avgCount: 1, fftSize: 1024,
+      binCount: 256, running: false, waterfall: true, waterfallIntervalMs: 50,
+      markerFreqHz: 2437e6,
+    };
+    this.spectrumBins = new Float32Array(256);
     this.led = { mode: 0, brightness: 180, rgb565: 0x03e0, blinkMs: 0 };
     this.parser = new FrameParser(f => this._dispatch(f), e => {
       if (e.type === 'BAD_CRC') this.stats.crcErrors++;
@@ -368,6 +377,58 @@ export class SimulatorTransport {
         case CMD.STREAM_ABORT:
           this._ack(cmd);
           break;
+        case CMD.SPECTRUM_CONFIGURE: {
+          const r = new PayloadReader(p);
+          const c = this.spectrumCfg;
+          c.centerHz = r.u32();
+          c.spanHz = clamp(r.u32(), 1e6, 100e6);
+          c.rbwHz = clamp(r.u32(), 10000, 500000);
+          c.refLevelDbm = r.i16();
+          c.attenuationDb = r.u8();
+          c.detector = r.u8();
+          c.avgCount = clamp(r.u8(), 1, 16);
+          c.fftSize = r.u16();
+          this._ack(cmd);
+          break;
+        }
+        case CMD.SPECTRUM_START:
+          this.spectrumCfg.running = true;
+          this.state = MODE.SPECTRUM;
+          this._ack(cmd);
+          break;
+        case CMD.SPECTRUM_STOP:
+          this.spectrumCfg.running = false;
+          this._ack(cmd);
+          break;
+        case CMD.SPECTRUM_GET_FRAME: {
+          const bins = this._buildSpectrumBins();
+          this.spectrumBins = bins;
+          this._emitSpectrumFrame(bins);
+          this._ack(cmd, new PayloadWriter(6).u16(bins.length).u16(this.spectrumCfg.fftSize).u16(0).view);
+          break;
+        }
+        case CMD.SPECTRUM_SET_MARKER: {
+          const r = new PayloadReader(p);
+          const idx = r.u8();
+          const freqHz = r.u32();
+          if (idx === 0) this.spectrumCfg.markerFreqHz = freqHz;
+          this._ack(cmd);
+          break;
+        }
+        case CMD.SPECTRUM_GET_PEAKS: {
+          const peaks = this._spectrumPeaks(this.spectrumBins);
+          const w = new PayloadWriter(1 + peaks.length * 6).u8(peaks.length);
+          for (const pk of peaks) w.u32(pk.freqHz).i16(Math.round(pk.powerDbm * 100));
+          this._ack(cmd, w.view);
+          break;
+        }
+        case CMD.SPECTRUM_SET_WATERFALL: {
+          const r = new PayloadReader(p);
+          this.spectrumCfg.waterfall = r.u8() === 1;
+          this.spectrumCfg.waterfallIntervalMs = clamp(r.u16(), 20, 1000);
+          this._ack(cmd);
+          break;
+        }
         case CMD.DFU_ENTER:
           this._emitError(cmd, ERR.NOT_IMPLEMENTED, 0);
           break;
@@ -499,6 +560,9 @@ export class SimulatorTransport {
 
   /** Build a realistic 8-channel digital bus with UART / I2C / SPI traffic. */
   _buildLogicSamples(N, sampleRate, mask) {
+    if (this.logicPattern && this.logicPattern !== 'mixed') {
+      return buildLogicSelfTest(this.logicPattern, N, sampleRate, mask);
+    }
     const out = new Uint8Array(N);
     // Schedule buses sequentially so a ~3.3 ms window shows all three protocols clearly.
     const tUart = 0.12e-3;
@@ -623,11 +687,102 @@ export class SimulatorTransport {
       if (f % 16 === 15) await Promise.resolve();
     }
   }
-}
 
-// Keep imports referenced for tree-shaking clarity / future extensions
-void [pingResponse, setModeRequest, scopeConfigureRequest, scopeSetTriggerRequest,
-  armRequest, scopeGetBlockRequest, scopeStreamStartRequest, logicConfigureRequest,
-  logicSetTriggerRequest, logicGetBlockRequest, logicStreamStartRequest,
-  genConfigureRequest, genEnableRequest, genSetArbRequest, genSetModulationRequest,
-  streamAckRequest, setLedRequest, genStateResponse];
+  /** Realistic 2.4 GHz ISM RF spectrum for the ESP32 spectrum analyzer simulator. */
+  _buildSpectrumBins() {
+    const c = this.spectrumCfg;
+    const N = c.binCount;
+    const f0 = c.centerHz - c.spanHz / 2;
+    const df = c.spanHz / (N - 1);
+    const rbwMHz = c.rbwHz / 1e6;
+    const noiseBase = -96 + 10 * Math.log10(c.rbwHz / 100e3) - c.attenuationDb;
+    const t = (Date.now() - this.uptimeStart) / 1000;
+    const rng = mulberry32(0x5ec7 + Math.floor(t * 4));
+
+    const sources = [
+      { f: 2412e6, peak: -52, w: 9.5e6, flat: true },   // Wi-Fi CH1
+      { f: 2437e6, peak: -38, w: 9.5e6, flat: true },   // Wi-Fi CH6 (strongest)
+      { f: 2462e6, peak: -56, w: 9.5e6, flat: true },   // Wi-Fi CH11
+      { f: 2402e6, peak: -67, w: 1.1e6, flat: false },  // BLE adv
+      { f: 2426e6, peak: -71, w: 1.1e6, flat: false },  // BLE adv
+      { f: 2480e6, peak: -64, w: 1.1e6, flat: false },  // BLE adv
+      { f: 2445e6, peak: -33, w: Math.max(0.25e6, rbwMHz * 0.6e6), flat: false }, // CW carrier
+      { f: 2420e6, peak: -74, w: Math.max(0.3e6, rbwMHz * 0.8e6), flat: false },  // spur
+      { f: 2451e6 + Math.sin(t * 0.9) * 4e6, peak: -60 + Math.sin(t * 2.1) * 8, w: 2.2e6, flat: false }, // hopping
+    ];
+
+    const bins = new Float32Array(N);
+    const noiseLin = 10 ** (noiseBase / 10);
+    for (let i = 0; i < N; i++) {
+      const f = f0 + i * df;
+      let p = noiseLin * (0.6 + rng() * 0.8);
+      for (const s of sources) {
+        const u = (f - s.f) / s.w;
+        const shape = s.flat ? Math.exp(-0.5 * u ** 6) : Math.exp(-0.5 * u ** 2);
+        if (shape > 1e-4) p += 10 ** (s.peak / 10) * shape;
+      }
+      let dbm = 10 * Math.log10(Math.max(p, 1e-12));
+      if (c.detector === 1) {
+        // RMS detector: average neighbouring bin powers
+        let sum = 0, cnt = 0;
+        for (let k = -1; k <= 1; k++) {
+          const j = i + k;
+          if (j < 0 || j >= N) continue;
+          const ff = f0 + j * df;
+          let pp = noiseLin;
+          for (const s of sources) {
+            const u = (ff - s.f) / s.w;
+            pp += 10 ** (s.peak / 10) * (s.flat ? Math.exp(-0.5 * u ** 6) : Math.exp(-0.5 * u ** 2));
+          }
+          sum += pp; cnt++;
+        }
+        dbm = dbm * 0.35 + 10 * Math.log10(sum / cnt) * 0.65;
+      } else if (c.detector === 2) {
+        dbm -= 1.4 + rng() * 1.2; // sample detector loses transient peaks
+      }
+      bins[i] = clamp(dbm, -120, 20);
+    }
+    if (c.avgCount > 1) {
+      // Exponential averaging reduces noise variance
+      for (let i = 0; i < N; i++) bins[i] -= 2.5 * Math.log10(c.avgCount);
+    }
+    return bins;
+  }
+
+  /** Find up to 8 local maxima above noise floor + 8 dB. */
+  _spectrumPeaks(bins) {
+    const c = this.spectrumCfg;
+    if (!bins || !bins.length) return [];
+    const f0 = c.centerHz - c.spanHz / 2;
+    const df = c.spanHz / (bins.length - 1);
+    const sorted = Array.from(bins).sort((a, b) => a - b);
+    const floor = sorted[Math.floor(sorted.length * 0.25)];
+    const peaks = [];
+    for (let i = 1; i < bins.length - 1; i++) {
+      if (bins[i] > bins[i - 1] && bins[i] >= bins[i + 1] && bins[i] > floor + 8) {
+        peaks.push({ freqHz: Math.round(f0 + i * df), powerDbm: bins[i] });
+      }
+    }
+    peaks.sort((a, b) => b.powerDbm - a.powerDbm);
+    // Merge peaks within 2 MHz
+    const out = [];
+    for (const pk of peaks) {
+      if (out.some(o => Math.abs(o.freqHz - pk.freqHz) < 2e6)) continue;
+      out.push(pk);
+      if (out.length >= 8) break;
+    }
+    return out;
+  }
+
+  /** Emit one EP3 spectrum stream frame. */
+  _emitSpectrumFrame(bins) {
+    const c = this.spectrumCfg;
+    const w = new PayloadWriter(28 + bins.length * 2)
+      .u64(Date.now() - this.uptimeStart)
+      .u32(c.centerHz).u32(c.spanHz).u32(c.rbwHz)
+      .i16(c.refLevelDbm).u8(c.attenuationDb).u8(c.detector)
+      .u16(bins.length).u16(c.fftSize);
+    for (let i = 0; i < bins.length; i++) w.i16(Math.round(clamp(bins[i], -327.68, 327.67) * 100));
+    this._emitFrame(STREAM_ID.SPECTRUM, w.view, FLAGS.STREAM | FLAGS.SINGLE_FRAME);
+  }
+}

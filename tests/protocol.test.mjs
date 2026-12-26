@@ -150,7 +150,7 @@ test('structured command builders produce spec-compliant sizes', () => {
 test('end-to-end client over simulator: link, info, capabilities, ping, status', async () => {
   const client = new Lab2350Client(new SimulatorTransport());
   const info = await client.connect();
-  assert.equal(info.protocolVersion, 0x0100);
+  assert.equal(info.protocolVersion, 0x0101);
   assert.equal(info.serial, 'LAB2350-SIM0001');
   assert.equal(client.capabilities.scopeChannels, 2);
   assert.equal(client.capabilities.logicChannels, 8);
@@ -230,4 +230,56 @@ test('end-to-end generator configuration and error response', async () => {
 
 test('hexDump produces readable output', () => {
   assert.equal(hexDump(new Uint8Array([0, 1, 15, 255])), '00 01 0f ff');
+});
+
+test('ESP32 spectrum protocol: configure, stream frame decode and peak search', async () => {
+  const { Lab2350Client } = await import('../src/js/protocol/client.js');
+  const { SimulatorTransport } = await import('../src/js/transport/simulator.js');
+  const {
+    spectrumConfigureRequest, decodeSpectrumFrame, decodeSpectrumPeaks,
+    spectrumSetMarkerRequest, spectrumSetWaterfallRequest,
+  } = await import('../src/js/protocol/commands.js');
+
+  const cfg = spectrumConfigureRequest({
+    centerHz: 2440e6, spanHz: 100e6, rbwHz: 100e3,
+    refLevelDbm: -20, attenuationDb: 0, detector: 0, avgCount: 1, fftSize: 1024,
+  });
+  assert.equal(cfg.length, 20);
+  assert.equal(new DataView(cfg.buffer).getUint32(0, true), 2440e6);
+
+  const transport = new SimulatorTransport();
+  const client = new Lab2350Client(transport);
+  let frames = [];
+  client.setStreamHandler(f => {
+    if (f.cmd === STREAM_ID.SPECTRUM) frames.push(decodeSpectrumFrame(f));
+  });
+  const info = await client.connect();
+  assert.equal(info.protocolVersion, 0x0101);
+  assert.ok(info.featureFlags & 0x40);
+  await client.request(CMD.SPECTRUM_CONFIGURE, cfg);
+  await client.request(CMD.SPECTRUM_START);
+  const response = await client.request(CMD.SPECTRUM_GET_FRAME);
+  assert.equal(response.payload.length, 6);
+  assert.equal(frames.length, 1);
+  const s = frames[0];
+  assert.equal(s.binCount, 256);
+  assert.equal(s.centerHz, 2440e6);
+  assert.equal(s.spanHz, 100e6);
+  assert.ok(s.bins.every(v => v > -120 && v < 20));
+  assert.ok(s.bins.some(v => v > -50), 'Wi-Fi / CW carrier should be visible');
+  const idx = Math.floor((2437e6 - (s.centerHz - s.spanHz / 2)) / (s.spanHz / (s.binCount - 1)));
+  assert.ok(s.bins[idx] > -45, `CH6 Wi-Fi peak expected near bin ${idx}, got ${s.bins[idx]}`);
+
+  const peaksResp = await client.request(CMD.SPECTRUM_GET_PEAKS);
+  const peaks = decodeSpectrumPeaks(peaksResp.payload);
+  assert.ok(peaks.length >= 3 && peaks.length <= 8);
+  assert.ok(peaks[0].powerDbm > -45);
+  assert.ok(Math.abs(peaks[0].freqHz - 2445e6) < 5e5, 'strongest CW carrier near 2445 MHz');
+  await client.request(CMD.SPECTRUM_SET_MARKER, spectrumSetMarkerRequest(2437e6));
+  assert.equal(transport.spectrumCfg.markerFreqHz, 2437e6);
+  await client.request(CMD.SPECTRUM_SET_WATERFALL, spectrumSetWaterfallRequest(true, 50));
+  assert.equal(transport.spectrumCfg.waterfallIntervalMs, 50);
+  await client.request(CMD.SPECTRUM_STOP);
+  assert.equal(transport.spectrumCfg.running, false);
+  await client.disconnect();
 });

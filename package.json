@@ -1,7 +1,7 @@
 {
   "name": "lab2350",
-  "version": "1.0.0",
-  "description": "RP2350 三合一仪器（信号发生器 / 逻辑分析仪 / 示波器）上位机 · Apple HIG 风格 · WebUSB",
+  "version": "3.0.0",
+  "description": "RP2350 + ESP32 四仪器工作台（示波器 / 逻辑分析仪 / 频谱分析仪 / 信号发生器）上位机 · Apple Pro Instrument 风格 · WebUSB",
   "type": "module",
   "license": "MIT",
   "author": "Yvonne-OH",
@@ -9,7 +9,7 @@
     "type": "git",
     "url": "https://github.com/Yvonne-OH/Lab2350.git"
   },
-  "keywords": ["RP2350", "WebUSB", "oscilloscope", "logic-analyzer", "signal-generator", "Apple-HIG", "instrumentation"],
+  "keywords": ["RP2350", "ESP32", "WebUSB", "oscilloscope", "logic-analyzer", "spectrum-analyzer", "signal-generator", "Apple-HIG", "instrumentation"],
   "engines": {
     "node": ">=20.0.0"
   },

@@ -1,60 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#eef2ff"/></linearGradient>
-    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A84FF"/><stop offset="1" stop-color="#5E5CE6"/></linearGradient>
-    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#30D158"/><stop offset="1" stop-color="#10B981"/></linearGradient>
-    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9F0A"/><stop offset="1" stop-color="#FF6B00"/></linearGradient>
-    <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#1e293b" flood-opacity="0.08"/></filter>
-  </defs>
-  <rect width="1200" height="690" rx="24" fill="url(#bg)"/>
-  <text x="48" y="48" font-size="24" font-weight="700" fill="#0f172a">Lab2350 分层系统架构</text>
-  <text x="48" y="74" font-size="14" fill="#475569">上位机 UI / DSP · 统一二进制协议栈 · WebUSB 与内置虚拟仪器双通道 · RP2350 固件参考实现</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif">
+  <rect width="1200" height="720" rx="20" fill="#f5f5f7"/>
+  <text x="44" y="48" font-size="24" font-weight="700" fill="#1d1d1f">Lab2350 分层系统架构</text>
+  <text x="44" y="74" font-size="13.5" fill="#6e6e73">Apple Pro 仪器工作台 · Lab2350 USB Protocol v1.1 · WebUSB 与虚拟仪器双通道 · RP2350 + ESP32 协同</text>
 
   <!-- Layer 1: UI -->
-  <rect x="40" y="94" width="1120" height="116" rx="18" fill="#ffffff" stroke="#dbe4f0" filter="url(#sh)"/>
-  <text x="62" y="121" font-size="13" font-weight="700" fill="#0A84FF">① 表现层 · Apple HIG / Liquid Glass 设计</text>
-  <g font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">
-    <rect x="62" y="134" width="254" height="56" rx="12" fill="#eff6ff" stroke="#bfdbfe"/><text x="189" y="169">示波器 ScopeView</text>
-    <rect x="332" y="134" width="254" height="56" rx="12" fill="#f0fdf4" stroke="#bbf7d0"/><text x="459" y="169">逻辑分析仪 LogicView</text>
-    <rect x="602" y="134" width="254" height="56" rx="12" fill="#fff7ed" stroke="#fed7aa"/><text x="729" y="169">信号发生器 GeneratorView</text>
-    <rect x="872" y="134" width="264" height="56" rx="12" fill="#f5f3ff" stroke="#ddd6fe"/><text x="1004" y="169">协议中心 / 命令面板</text>
+  <rect x="40" y="96" width="1120" height="124" rx="14" fill="#ffffff" stroke="#d2d2d7"/>
+  <text x="60" y="122" font-size="12" font-weight="700" fill="#6e6e73" letter-spacing="0.4">① 表现层 · Apple Pro Instrument</text>
+  <g font-size="13.5" font-weight="600" fill="#1d1d1f" text-anchor="middle">
+    <rect x="60" y="136" width="204" height="62" rx="9" fill="#f5f5f7" stroke="#d2d2d7"/><text x="162" y="173">示波器 ScopeView</text>
+    <rect x="276" y="136" width="204" height="62" rx="9" fill="#f5f5f7" stroke="#d2d2d7"/><text x="378" y="173">逻辑分析仪 LogicView</text>
+    <rect x="492" y="136" width="204" height="62" rx="9" fill="#f5f5f7" stroke="#d2d2d7"/><text x="594" y="173">频谱分析仪 SpectrumView</text>
+    <rect x="708" y="136" width="204" height="62" rx="9" fill="#f5f5f7" stroke="#d2d2d7"/><text x="810" y="173">信号发生器 GeneratorView</text>
+    <rect x="924" y="136" width="216" height="62" rx="9" fill="#f5f5f7" stroke="#d2d2d7"/><text x="1032" y="173">协议中心 / 命令面板</text>
   </g>
 
-  <!-- arrows -->
-  <path d="M600 210v16" stroke="#94a3b8" stroke-width="2.5"/><path d="M594 224l6 8 6-8z" fill="#94a3b8"/>
+  <path d="M600 220v16" stroke="#aeaeb2" stroke-width="1.5"/><path d="M595 232l5 6 5-6z" fill="#aeaeb2"/>
 
   <!-- Layer 2: DSP -->
-  <rect x="40" y="234" width="1120" height="64" rx="14" fill="#ffffff" stroke="#dbe4f0" filter="url(#sh)"/>
-  <text x="62" y="272" font-size="14" font-weight="700" fill="#334155">② DSP 引擎（纯 JS 零依赖）</text>
-  <text x="292" y="272" font-size="14" fill="#475569">Min/Max 保毛刺降采样  ·  Vpp/RMS/频率/占空比/上升时间测量  ·  UART / I²C / SPI 解码  ·  VCD / CSV 导出  ·  DDS 波形合成</text>
+  <rect x="40" y="240" width="1120" height="70" rx="14" fill="#ffffff" stroke="#d2d2d7"/>
+  <text x="60" y="267" font-size="12" font-weight="700" fill="#6e6e73" letter-spacing="0.4">② DSP 与协议解码引擎（纯 JS · 零依赖）</text>
+  <text x="60" y="292" font-size="13.5" fill="#1d1d1f">Min/Max 保毛刺降采样  ·  自动测量与触发  ·  10 种逻辑协议解码（UART / I²C / SPI / CAN / LIN / 1-Wire / I²S / PS/2 / PWM / Manchester）  ·  自检图案  ·  DDS 波形合成</text>
+
+  <path d="M600 310v16" stroke="#aeaeb2" stroke-width="1.5"/><path d="M595 322l5 6 5-6z" fill="#aeaeb2"/>
 
   <!-- Layer 3: Protocol -->
-  <rect x="40" y="316" width="1120" height="112" rx="18" fill="#ffffff" stroke="#c7d7fe" stroke-width="1.6" filter="url(#sh)"/>
-  <text x="62" y="343" font-size="13" font-weight="700" fill="#5E5CE6">③ Lab2350 USB Protocol v1.0（与固件 C 头文件逐字节一致）</text>
-  <g font-size="13.5" font-weight="600" fill="#0f172a" text-anchor="middle">
-    <rect x="62" y="358" width="350" height="52" rx="10" fill="#f5f3ff"/><text x="237" y="390">Lab2350Client · Seq 关联 / 超时重试</text>
-    <rect x="428" y="358" width="350" height="52" rx="10" fill="#eef2ff"/><text x="603" y="390">FrameParser · Magic 重同步 / CRC32-IEEE</text>
-    <rect x="794" y="358" width="342" height="52" rx="10" fill="#eef2ff"/><text x="965" y="390">PayloadWriter / Reader · 小端编解码</text>
+  <rect x="40" y="330" width="1120" height="112" rx="14" fill="#ffffff" stroke="#d2d2d7"/>
+  <text x="60" y="356" font-size="12" font-weight="700" fill="#6e6e73" letter-spacing="0.4">③ Lab2350 USB Protocol v1.1（16 B 帧头 + CRC32-IEEE · 与 C 头文件逐字节一致）</text>
+  <g font-size="13" font-weight="600" fill="#1d1d1f" text-anchor="middle">
+    <rect x="60" y="370" width="350" height="54" rx="9" fill="#f5f5f7" stroke="#d2d2d7"/><text x="235" y="403">Lab2350Client · Seq 关联 / 超时重试</text>
+    <rect x="424" y="370" width="350" height="54" rx="9" fill="#f5f5f7" stroke="#d2d2d7"/><text x="599" y="403">FrameParser · Magic 重同步 / CRC 校验</text>
+    <rect x="788" y="370" width="352" height="54" rx="9" fill="#f5f5f7" stroke="#d2d2d7"/><text x="964" y="403">PayloadWriter / Reader · 小端编解码</text>
   </g>
 
+  <path d="M314 442v16" stroke="#aeaeb2" stroke-width="1.5"/><path d="M309 454l5 6 5-6z" fill="#aeaeb2"/>
+  <path d="M886 442v16" stroke="#aeaeb2" stroke-width="1.5"/><path d="M881 454l5 6 5-6z" fill="#aeaeb2"/>
+
   <!-- Layer 4: Transport -->
-  <rect x="40" y="450" width="548" height="96" rx="16" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" filter="url(#sh)"/>
-  <text x="64" y="479" font-size="13" font-weight="700" fill="#0A84FF">④a 真实硬件传输 · WebUsbTransport</text>
-  <text x="64" y="503" font-size="13" fill="#334155">WebUSB API · Chrome / Edge · VID 0x2E8A / PID 0x2350</text>
-  <text x="64" y="525" font-size="12.5" fill="#64748b">双 Bulk IN 读循环（EP1 响应 + EP2 数据流） · STALL 自动清除</text>
+  <rect x="40" y="462" width="548" height="100" rx="14" fill="#ffffff" stroke="#d2d2d7"/>
+  <rect x="60" y="480" width="3" height="64" rx="1.5" fill="#0a84ff"/>
+  <text x="76" y="490" font-size="12.5" font-weight="700" fill="#1d1d1f">④a 真实硬件传输 · WebUsbTransport</text>
+  <text x="76" y="513" font-size="12.5" fill="#6e6e73">WebUSB · VID 0x2E8A / PID 0x2350 · 三条 Bulk IN 读循环</text>
+  <text x="76" y="536" font-size="12" fill="#6e6e73">EP1 响应 · EP2 示波器/逻辑流 · EP3 ESP32 频谱流</text>
 
-  <rect x="612" y="450" width="548" height="96" rx="16" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5" filter="url(#sh)"/>
-  <text x="636" y="479" font-size="13" font-weight="700" fill="#16a34a">④b 零硬件演示传输 · SimulatorTransport</text>
-  <text x="636" y="503" font-size="13" fill="#334155">完整实现同一套二进制帧应答、错误码、CRC 校验与流帧格式</text>
-  <text x="636" y="525" font-size="12.5" fill="#64748b">内置 AWG→ADC 信号回环 · UART / I²C / SPI / PWM 混合总线模型</text>
+  <rect x="612" y="462" width="548" height="100" rx="14" fill="#ffffff" stroke="#d2d2d7"/>
+  <rect x="632" y="480" width="3" height="64" rx="1.5" fill="#30d158"/>
+  <text x="648" y="490" font-size="12.5" font-weight="700" fill="#1d1d1f">④b 零硬件演示传输 · SimulatorTransport</text>
+  <text x="648" y="513" font-size="12.5" fill="#6e6e73">完整实现同一套二进制帧应答、错误码、CRC 与流帧格式</text>
+  <text x="648" y="536" font-size="12" fill="#6e6e73">AWG→ADC 回环 · 8 种逻辑自检图案 · 2.4 GHz RF 频谱模型</text>
 
-  <!-- Layer 5: Firmware -->
-  <rect x="40" y="568" width="1120" height="96" rx="18" fill="#0f172a" filter="url(#sh)"/>
-  <text x="64" y="598" font-size="14" font-weight="700" fill="#7dd3fc">⑤ RP2350 固件侧（TinyUSB Vendor Interface · firmware/ 参考 C 实现）</text>
-  <g font-size="12.5" fill="#e2e8f0">
-    <rect x="64" y="610" width="248" height="36" rx="8" fill="#1e293b"/><text x="188" y="633" text-anchor="middle">EP0 Control · EP1 Bulk 0x01/0x81</text>
-    <rect x="326" y="610" width="236" height="36" rx="8" fill="#1e293b"/><text x="444" y="633" text-anchor="middle">EP2 Bulk IN 0x82 · 采集数据流</text>
-    <rect x="576" y="610" width="270" height="36" rx="8" fill="#1e293b"/><text x="711" y="633" text-anchor="middle">SAR ADC 1 MS/s · PIO 逻辑 50 MS/s</text>
-    <rect x="860" y="610" width="276" height="36" rx="8" fill="#1e293b"/><text x="998" y="633" text-anchor="middle">DDS 波形 / 任意波 · 硬件触发器</text>
+  <path d="M314 562v16" stroke="#aeaeb2" stroke-width="1.5"/><path d="M309 574l5 6 5-6z" fill="#aeaeb2"/>
+
+  <!-- Layer 5: Hardware -->
+  <rect x="40" y="582" width="1120" height="110" rx="14" fill="#1c1c1e"/>
+  <text x="62" y="608" font-size="12.5" font-weight="700" fill="#f5f5f7">⑤ 硬件层 · RP2350 主控 + ESP32 频谱协处理器</text>
+  <g font-size="12" fill="#d1d1d6" text-anchor="middle">
+    <rect x="62" y="622" width="232" height="50" rx="8" fill="#2c2c2e"/><text x="178" y="644" fill="#f5f5f7" font-weight="600">EP0/EP1/EP2/EP3</text><text x="178" y="661">TinyUSB Vendor Interface</text>
+    <rect x="306" y="622" width="232" height="50" rx="8" fill="#2c2c2e"/><text x="422" y="644" fill="#f5f5f7" font-weight="600">SAR ADC · PIO 逻辑</text><text x="422" y="661">1 MS/s 12-bit · 50 MS/s 8-CH</text>
+    <rect x="550" y="622" width="232" height="50" rx="8" fill="#2c2c2e"/><text x="666" y="644" fill="#f5f5f7" font-weight="600">双通道 DDS / AWG</text><text x="666" y="661">12-bit DAC · AM/FM/ARB</text>
+    <rect x="794" y="622" width="342" height="50" rx="8" fill="#2c2c2e" stroke="#0a84ff" stroke-opacity="0.5"/><text x="965" y="644" fill="#64d2ff" font-weight="600">ESP32 · 2.4 GHz ISM 频谱仪</text><text x="965" y="661">FFT → EP3 (0x9003) centi-dBm bins</text>
   </g>
 </svg>

@@ -14,7 +14,7 @@
 extern "C" {
 #endif
 
-#define LAB2350_PROTOCOL_VERSION   0x01u
+#define LAB2350_PROTOCOL_VERSION   0x01u /* v1.1, minor encoded in GET_INFO protocolVersion */
 #define LAB2350_FRAME_MAGIC        0x4C423235u /* "LB25" */
 #define LAB2350_HEADER_SIZE        16u
 #define LAB2350_CRC_SIZE           4u
@@ -75,13 +75,21 @@ typedef enum {
     LAB2350_CMD_GET_DIAGNOSTICS    = 0x0403u,
     LAB2350_CMD_SET_LED            = 0x0404u,
 
-    LAB2350_CMD_DFU_ENTER          = 0x0501u
+    LAB2350_CMD_DFU_ENTER          = 0x0501u,
+    LAB2350_CMD_SPEC_CONFIGURE     = 0x0601u,
+    LAB2350_CMD_SPEC_START         = 0x0602u,
+    LAB2350_CMD_SPEC_STOP          = 0x0603u,
+    LAB2350_CMD_SPEC_GET_FRAME     = 0x0604u,
+    LAB2350_CMD_SPEC_SET_MARKER    = 0x0605u,
+    LAB2350_CMD_SPEC_GET_PEAKS     = 0x0606u,
+    LAB2350_CMD_SPEC_SET_WATERFALL = 0x0607u
 } lab2350_cmd_t;
 
 typedef enum {
     LAB2350_STREAM_SCOPE    = 0x9000u,
     LAB2350_STREAM_LOGIC    = 0x9001u,
-    LAB2350_STREAM_GEN_MON  = 0x9002u
+    LAB2350_STREAM_GEN_MON  = 0x9002u,
+    LAB2350_STREAM_SPECTRUM = 0x9003u
 } lab2350_stream_id_t;
 
 typedef enum {
@@ -99,7 +107,7 @@ typedef enum {
     LAB2350_ERR_NOT_IMPLEMENTED  = 0x000Bu
 } lab2350_err_t;
 
-typedef enum { LAB2350_MODE_IDLE = 0, LAB2350_MODE_SCOPE, LAB2350_MODE_LOGIC, LAB2350_MODE_GEN, LAB2350_MODE_COMBINED } lab2350_mode_t;
+typedef enum { LAB2350_MODE_IDLE = 0, LAB2350_MODE_SCOPE, LAB2350_MODE_LOGIC, LAB2350_MODE_GEN, LAB2350_MODE_COMBINED, LAB2350_MODE_SPECTRUM } lab2350_mode_t;
 typedef enum { LAB2350_TRIG_AUTO = 0, LAB2350_TRIG_NORMAL, LAB2350_TRIG_SINGLE } lab2350_trig_mode_t;
 typedef enum { LAB2350_SLOPE_RISING = 0, LAB2350_SLOPE_FALLING, LAB2350_SLOPE_BOTH } lab2350_slope_t;
 typedef enum { LAB2350_ENC_RAW = 0, LAB2350_ENC_RLE16 = 1 } lab2350_logic_enc_t;
@@ -119,6 +127,7 @@ typedef enum {
 #define LAB2350_FEATURE_PSRAM  (1u << 3)
 #define LAB2350_FEATURE_RLE    (1u << 4)
 #define LAB2350_FEATURE_DFU    (1u << 5)
+#define LAB2350_FEATURE_SPECTRUM (1u << 6)
 
 /* Wire frame header (16 bytes) */
 typedef struct __attribute__((packed)) {
@@ -204,6 +213,33 @@ typedef struct __attribute__((packed)) {
     uint16_t last_seq;
     uint32_t credits, resume_seq;
 } lab2350_stream_ack_t;
+
+
+/* ESP32 spectrum analyzer (Protocol v1.1) */
+typedef struct __attribute__((packed)) {
+    uint32_t center_hz;
+    uint32_t span_hz;
+    uint32_t rbw_hz;
+    int16_t  ref_level_dbm;
+    uint8_t  attenuation_db;
+    uint8_t  detector;       /* 0=peak, 1=RMS, 2=sample */
+    uint8_t  avg_count;
+    uint16_t fft_size;
+    uint8_t  reserved;
+} lab2350_spectrum_config_t;
+
+typedef struct __attribute__((packed)) {
+    uint64_t timestamp_ns;
+    uint32_t center_hz;
+    uint32_t span_hz;
+    uint32_t rbw_hz;
+    int16_t  ref_level_dbm;
+    uint8_t  attenuation_db;
+    uint8_t  detector;
+    uint16_t bin_count;
+    uint16_t fft_size;
+    int16_t  bins[];         /* centi-dBm (dBm * 100), little-endian */
+} lab2350_spectrum_frame_t;
 
 /* Codec API */
 uint32_t lab2350_crc32(const uint8_t *data, size_t len);

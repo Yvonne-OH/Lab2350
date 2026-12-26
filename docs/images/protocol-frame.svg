@@ -1,45 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif">
-  <rect width="1200" height="260" rx="20" fill="#f8fafc"/>
-  <text x="36" y="42" font-size="20" font-weight="700" fill="#0f172a">Lab2350 帧格式（小端序 · 16 B 固定帧头 + Payload + 4 B CRC32-IEEE）</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="272" viewBox="0 0 1200 272" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif">
+  <rect width="1200" height="272" rx="20" fill="#f5f5f7"/>
+  <text x="36" y="44" font-size="20" font-weight="700" fill="#1d1d1f">Lab2350 帧格式 v1.1（小端序 · 16 B 固定帧头 + Payload + 4 B CRC32-IEEE）</text>
   <g text-anchor="middle">
-    <rect x="36" y="66" width="160" height="86" rx="10" fill="#0A84FF"/>
-    <text x="116" y="103" font-size="16" font-weight="700" fill="#fff">Magic</text>
-    <text x="116" y="127" font-size="12" fill="#dbeafe">0..3 · "LB25"</text>
-    <text x="116" y="146" font-size="11" fill="#bfdbfe">0x4C423235</text>
+    <rect x="36" y="68" width="160" height="82" rx="8" fill="#1c1c1e"/>
+    <text x="116" y="103" font-size="15" font-weight="700" fill="#ffffff">Magic</text>
+    <text x="116" y="126" font-size="11.5" fill="#aeaeb2">0..3 · "LB25"</text>
+    <text x="116" y="142" font-size="10.5" fill="#8e8e93">0x4C423235</text>
 
-    <rect x="204" y="66" width="108" height="86" rx="10" fill="#3b82f6"/>
-    <text x="258" y="103" font-size="15" font-weight="700" fill="#fff">Seq</text>
-    <text x="258" y="128" font-size="12" fill="#dbeafe">4..5 · uint16</text>
+    <rect x="204" y="68" width="108" height="82" rx="8" fill="#ffffff" stroke="#d2d2d7"/>
+    <text x="258" y="103" font-size="14" font-weight="700" fill="#1d1d1f">Seq</text>
+    <text x="258" y="127" font-size="11.5" fill="#6e6e73">4..5 · uint16</text>
 
-    <rect x="320" y="66" width="96" height="86" rx="10" fill="#60a5fa"/>
-    <text x="368" y="103" font-size="15" font-weight="700" fill="#fff">Ver</text>
-    <text x="368" y="128" font-size="12" fill="#eff6ff">6 · 0x01</text>
+    <rect x="320" y="68" width="96" height="82" rx="8" fill="#ffffff" stroke="#d2d2d7"/>
+    <text x="368" y="103" font-size="14" font-weight="700" fill="#1d1d1f">Version</text>
+    <text x="368" y="127" font-size="11.5" fill="#6e6e73">6 · 0x01</text>
 
-    <rect x="424" y="66" width="104" height="86" rx="10" fill="#6366f1"/>
-    <text x="476" y="103" font-size="15" font-weight="700" fill="#fff">Flags</text>
-    <text x="476" y="128" font-size="12" fill="#e0e7ff">7 · bitfield</text>
+    <rect x="424" y="68" width="104" height="82" rx="8" fill="#ffffff" stroke="#d2d2d7"/>
+    <text x="476" y="103" font-size="14" font-weight="700" fill="#1d1d1f">Flags</text>
+    <text x="476" y="127" font-size="11.5" fill="#6e6e73">7 · bitfield</text>
 
-    <rect x="536" y="66" width="120" height="86" rx="10" fill="#5E5CE6"/>
-    <text x="596" y="103" font-size="15" font-weight="700" fill="#fff">Cmd</text>
-    <text x="596" y="128" font-size="12" fill="#e0e7ff">8..9 · uint16</text>
+    <rect x="536" y="68" width="120" height="82" rx="8" fill="#ffffff" stroke="#d2d2d7"/>
+    <text x="596" y="103" font-size="14" font-weight="700" fill="#1d1d1f">Cmd</text>
+    <text x="596" y="127" font-size="11.5" fill="#6e6e73">8..9 · uint16</text>
 
-    <rect x="664" y="66" width="124" height="86" rx="10" fill="#7c3aed"/>
-    <text x="726" y="103" font-size="15" font-weight="700" fill="#fff">Length</text>
-    <text x="726" y="128" font-size="12" fill="#ede9fe">10..13 · uint32</text>
+    <rect x="664" y="68" width="124" height="82" rx="8" fill="#ffffff" stroke="#d2d2d7"/>
+    <text x="726" y="103" font-size="14" font-weight="700" fill="#1d1d1f">Length</text>
+    <text x="726" y="127" font-size="11.5" fill="#6e6e73">10..13 · uint32</text>
 
-    <rect x="796" y="66" width="96" height="86" rx="10" fill="#a78bfa"/>
-    <text x="844" y="103" font-size="14" font-weight="700" fill="#fff">Rsvd</text>
-    <text x="844" y="128" font-size="12" fill="#f5f3ff">14..15</text>
+    <rect x="796" y="68" width="96" height="82" rx="8" fill="#ffffff" stroke="#d2d2d7"/>
+    <text x="844" y="103" font-size="13.5" font-weight="700" fill="#1d1d1f">Reserved</text>
+    <text x="844" y="127" font-size="11.5" fill="#6e6e73">14..15</text>
 
-    <rect x="900" y="66" width="172" height="86" rx="10" fill="#10b981"/>
-    <text x="986" y="103" font-size="16" font-weight="700" fill="#fff">Payload</text>
-    <text x="986" y="128" font-size="12" fill="#d1fae5">16..16+N-1</text>
+    <rect x="900" y="68" width="172" height="82" rx="8" fill="#e5f5ff" stroke="#64d2ff"/>
+    <text x="986" y="103" font-size="15" font-weight="700" fill="#1d1d1f">Payload</text>
+    <text x="986" y="127" font-size="11.5" fill="#6e6e73">16..16+N-1</text>
 
-    <rect x="1080" y="66" width="84" height="86" rx="10" fill="#f59e0b"/>
-    <text x="1122" y="101" font-size="13" font-weight="700" fill="#fff">CRC32</text>
-    <text x="1122" y="125" font-size="11" fill="#fef3c7">尾部 4 B</text>
+    <rect x="1080" y="68" width="84" height="82" rx="8" fill="#fff4e0" stroke="#ff9f0a"/>
+    <text x="1122" y="103" font-size="13" font-weight="700" fill="#1d1d1f">CRC32</text>
+    <text x="1122" y="127" font-size="11" fill="#6e6e73">尾部 4 B</text>
   </g>
-  <text x="36" y="188" font-size="13" fill="#334155">Flags 位定义：0x01 FRAG_FIRST · 0x02 FRAG_LAST · 0x04 ACK_REQ · 0x08 ERROR · 0x10 STREAM · 0x20 TIMESTAMPED</text>
-  <text x="36" y="216" font-size="13" fill="#475569">流帧命令字：0x9000 示波器采样流 · 0x9001 逻辑分析仪流（RAW 或 RLE16 压缩） · 命令响应：Cmd | 0x8000</text>
-  <text x="36" y="242" font-size="12.5" fill="#64748b">CRC 覆盖范围：从 Magic（偏移 0）到 Payload 末尾的全部字节，多项式 0xEDB88320（与 zlib.crc32 一致）。</text>
+  <text x="36" y="186" font-size="12.5" fill="#1d1d1f">Flags 位定义：0x01 FRAG_FIRST · 0x02 FRAG_LAST · 0x04 ACK_REQ · 0x08 ERROR · 0x10 STREAM · 0x20 TIMESTAMPED · 0x40 END</text>
+  <text x="36" y="214" font-size="12.5" fill="#6e6e73">流帧命令字：0x9000 示波器 (EP2) · 0x9001 逻辑分析仪 (EP2) · 0x9002 信号源监控 (EP2) · 0x9003 ESP32 频谱 (EP3) · 响应：Cmd | 0x8000</text>
+  <text x="36" y="242" font-size="12" fill="#6e6e73">CRC 覆盖范围：从 Magic（偏移 0）到 Payload 末尾的全部字节，多项式 0xEDB88320（与 zlib.crc32 一致）。</text>
 </svg>

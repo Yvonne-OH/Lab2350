@@ -13,14 +13,14 @@ const PAD_T = 18;
 const PAD_B = 26;
 
 const COLORS = {
-  grid: 'rgba(148, 178, 232, 0.10)',
-  gridMajor: 'rgba(148, 178, 232, 0.22)',
-  axis: 'rgba(180, 205, 240, 0.28)',
-  text: 'rgba(190, 206, 236, 0.58)',
-  ch1: '#4da6ff',
-  ch2: '#ffb340',
-  trigger: '#34d399',
-  cursor: '#7dd3fc',
+  grid: 'rgba(255, 255, 255, 0.075)',
+  gridMajor: 'rgba(255, 255, 255, 0.16)',
+  axis: 'rgba(255, 255, 255, 0.24)',
+  text: 'rgba(220, 224, 235, 0.54)',
+  ch1: '#64d2ff',
+  ch2: '#ff9f0a',
+  trigger: '#30d158',
+  cursor: '#8e8e93',
 };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -138,8 +138,8 @@ export class ScopeView {
     off.width = W; off.height = H;
     const ctx = off.getContext('2d');
     const grad = ctx.createRadialGradient(W * 0.5, H * 0.42, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
-    grad.addColorStop(0, '#111a2c');
-    grad.addColorStop(1, '#080c15');
+    grad.addColorStop(0, '#17171a');
+    grad.addColorStop(1, '#101012');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     this._bgCache = off;
@@ -227,11 +227,11 @@ export class ScopeView {
     if (!W || !H) return;
     if (!this._bgCache) this._buildBackground();
     if (this._bgCache) ctx.drawImage(this._bgCache, 0, 0, W, H);
-    else { ctx.fillStyle = '#0b101b'; ctx.fillRect(0, 0, W, H); }
+    else { ctx.fillStyle = '#111113'; ctx.fillRect(0, 0, W, H); }
 
     if (this.persistence && !this.xy) {
       // Fade previous frame on main canvas softly then draw
-      ctx.fillStyle = 'rgba(10, 15, 25, 0.55)';
+      ctx.fillStyle = 'rgba(17, 17, 19, 0.55)';
       ctx.fillRect(PAD_L, PAD_T, W - PAD_L - PAD_R, H - PAD_T - PAD_B);
     }
 
@@ -278,7 +278,7 @@ export class ScopeView {
       const y = Math.round(j * dy / 5) + 0.5;
       ctx.moveTo(0, y); ctx.lineTo(pw, y);
     }
-    ctx.strokeStyle = 'rgba(148, 178, 232, 0.06)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
     ctx.stroke();
     ctx.restore();
 
@@ -302,7 +302,7 @@ export class ScopeView {
     ctx.stroke();
 
     // Border frame of graticule
-    ctx.strokeStyle = 'rgba(148, 178, 232, 0.14)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
     ctx.strokeRect(0.5, 0.5, pw - 1, ph - 1);
   }
 
@@ -376,7 +376,7 @@ export class ScopeView {
     const y = clamp(ph / 2 - this.triggerLevel * scale, 6, ph - 6);
     ctx.save();
     ctx.setLineDash([4, 5]);
-    ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+    ctx.strokeStyle = 'rgba(48, 209, 88, 0.42)';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke();
     ctx.setLineDash([]);
@@ -399,7 +399,7 @@ export class ScopeView {
       ctx.setLineDash([]);
       ctx.fillStyle = COLORS.cursor;
       ctx.beginPath(); ctx.roundRect(x - 10, 4, 22, 16, 5); ctx.fill();
-      ctx.fillStyle = '#08111f';
+      ctx.fillStyle = '#111113';
       ctx.fillText(i === 0 ? 'C1' : 'C2', x - 6, 15.5);
     }
     ctx.restore();
@@ -434,7 +434,7 @@ export class ScopeView {
       const gy = PAD_T + clamp(ph / 2 - this.offsetV[ch] * (divH / this.vdiv[ch]), 12, ph - 12);
       ctx.fillStyle = color;
       ctx.beginPath(); ctx.roundRect(4, gy - 9, 20, 18, 5); ctx.fill();
-      ctx.fillStyle = '#08111f';
+      ctx.fillStyle = '#111113';
       ctx.font = '700 10px ui-monospace, monospace';
       ctx.fillText(`${ch + 1}`, 11, gy + 3.5);
       // Arrow pointing right into graticule

@@ -311,4 +311,62 @@ export function decodeLogicFrame(frame, encoding = 0) {
   return { hwTimeNs, values, samples: values.length, encoding };
 }
 
+// ---------- ESP32 Spectrum Analyzer (Protocol v1.1) ----------
+
+/** SpectrumConfigPayload (20 B): center/span/rbw, ref level, attenuation, detector, avg, fft size. */
+export function spectrumConfigureRequest(cfg) {
+  return new PayloadWriter(20)
+    .u32(cfg.centerHz ?? 2440e6)
+    .u32(cfg.spanHz ?? 100e6)
+    .u32(cfg.rbwHz ?? 100e3)
+    .i16(cfg.refLevelDbm ?? -20)
+    .u8(cfg.attenuationDb ?? 0)
+    .u8(cfg.detector ?? 0)
+    .u8(cfg.avgCount ?? 1)
+    .u16(cfg.fftSize ?? 1024)
+    .u8(0)
+    .view;
+}
+
+export function spectrumSetMarkerRequest(freqHz, markerIndex = 0) {
+  return new PayloadWriter(5).u8(markerIndex).u32(freqHz).view;
+}
+
+export function spectrumSetWaterfallRequest(enabled = true, intervalMs = 50) {
+  return new PayloadWriter(3).u8(enabled ? 1 : 0).u16(intervalMs).view;
+}
+
+/**
+ * Decode an EP3 spectrum stream frame.
+ * Header (28 B): timestampNs u64, centerHz u32, spanHz u32, rbwHz u32,
+ * refLevelDbm i16, attenuationDb u8, detector u8, binCount u16, fftSize u16.
+ * Data: binCount × int16 centi-dBm (dBm × 100), little-endian.
+ */
+export function decodeSpectrumFrame(frame) {
+  const r = new PayloadReader(frame.payload);
+  const hwTimeNs = r.u64();
+  const centerHz = r.u32();
+  const spanHz = r.u32();
+  const rbwHz = r.u32();
+  const refLevelDbm = r.i16();
+  const attenuationDb = r.u8();
+  const detector = r.u8();
+  const binCount = r.u16();
+  const fftSize = r.u16();
+  const bins = new Float32Array(binCount);
+  for (let i = 0; i < binCount && r.remaining >= 2; i++) bins[i] = r.i16() / 100;
+  return { hwTimeNs, centerHz, spanHz, rbwHz, refLevelDbm, attenuationDb, detector, binCount, fftSize, bins };
+}
+
+/** Decode GET_PEAKS response: count u8 + N × { freqHz u32, powerCentiDbm i16 }. */
+export function decodeSpectrumPeaks(payload) {
+  const r = new PayloadReader(payload);
+  const count = Math.min(16, r.u8());
+  const peaks = [];
+  for (let i = 0; i < count && r.remaining >= 6; i++) {
+    peaks.push({ freqHz: r.u32(), powerDbm: r.i16() / 100 });
+  }
+  return peaks;
+}
+
 export { ERR, STREAM_ID };

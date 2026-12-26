@@ -1,9 +1,9 @@
 /**
  * Package release archives and compute SHA-256 checksums.
  * Outputs:
- *   dist/release/Lab2350-1.0.0-web.zip          — full web app bundle (unzip & serve on localhost)
- *   dist/release/Lab2350-1.0.0-standalone.html  — single-file offline build
- *   dist/release/Lab2350-1.0.0-firmware-ref.zip — C protocol reference + RP2350 integration skeleton + spec
+ *   dist/release/Lab2350-<version>-web.zip          — full web app bundle (unzip & serve on localhost)
+ *   dist/release/Lab2350-<version>-standalone.html  — single-file offline build
+ *   dist/release/Lab2350-<version>-firmware-ref.zip — C protocol reference + RP2350 integration skeleton + spec
  *   dist/release/SHA256SUMS.txt
  */
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';

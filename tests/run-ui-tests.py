@@ -156,6 +156,40 @@ def main():
             page.select_option("#logic-enc", "1")
             page.wait_for_timeout(600)
 
+            # Extended protocol stack: 7 new decoders + built-in self-test patterns
+            ext_checks = [
+                ("can", "0x0123", "CRC OK"),
+                ("lin", "ID 0x12", "增强校验 OK"),
+                ("onewire", "Skip ROM", "应答脉冲"),
+                ("i2s", "L:", "Philips"),
+                ("ps2", "0x1C", "奇校验通过"),
+                ("pwm", "25.0%", "高 "),
+                ("manchester", "0xAA", "IEEE 802.3"),
+            ]
+            for proto, needle, detail in ext_checks:
+                page.click(f"#decoder-type .seg-btn[data-value='{proto}']")
+                page.wait_for_timeout(500)
+                info = page.evaluate("""() => ({
+                    decoder: window.__lab2350.state.logic.decoder,
+                    pattern: window.__lab2350.state.logic.testPattern,
+                    n: window.__lab2350.state.logic.packets.length,
+                    text: window.__lab2350.state.logic.packets.map(p => (p.type || '') + ' ' + (p.text || '') + ' ' + (p.detail || '')).join('|')
+                })""")
+                ok = (info["decoder"] == proto and info["pattern"] == proto and info["n"] > 0
+                      and needle in info["text"] and detail in info["text"])
+                record(f"Extended decoder UI: {proto.upper()} self-test pattern decodes", ok,
+                       f"decoder={info['decoder']} pattern={info['pattern']} packets={info['n']} match={needle}")
+            page.select_option("#logic-pattern", "mixed")
+            page.wait_for_timeout(550)
+            back = page.evaluate("""() => ({
+                pat: window.__lab2350.state.logic.testPattern,
+                dec: window.__lab2350.state.logic.decoder,
+                txt: window.__lab2350.state.logic.packets.map(p => p.text || '').join('')
+            })""")
+            record("Self-test pattern dropdown restores mixed UART/I²C/SPI bus",
+                   back["pat"] == "mixed" and back["dec"] == "uart" and "LAB2350" in back["txt"],
+                   f"pattern={back['pat']} decoder={back['dec']}")
+
             # ---------- 4. Generator: waveform, modulation, ARB upload, presets ----------
             page.evaluate("window.__lab2350.switchView('generator')")
             page.wait_for_timeout(300)
@@ -213,6 +247,42 @@ def main():
             })()""")
             page.wait_for_timeout(300)
 
+            # ---------- 4b. ESP32 Spectrum Analyzer ----------
+            page.evaluate("window.__lab2350.switchView('spectrum')")
+            page.wait_for_timeout(300)
+            page.click("#spec-single")
+            page.wait_for_timeout(600)
+            sm = page.evaluate("window.__lab2350.spectrumView.metrics()")
+            record("Spectrum single scan yields RF peaks & noise floor",
+                   sm and sm["peakPowerDbm"] > -45 and sm["noiseFloorDbm"] < -85 and sm["snrDb"] > 40,
+                   json.dumps({k: round(v, 2) for k, v in sm.items()}) if sm else "no metrics")
+            record("Spectrum waterfall history populated",
+                   page.evaluate("window.__lab2350.spectrumView.wfRows.length") > 0)
+            record("Spectrum peak list rendered",
+                   page.locator("#peak-list .peak-tag").count() >= 3)
+            page.click("#spec-peaksearch")
+            page.wait_for_timeout(150)
+            record("Peak search moves M1 to strongest carrier",
+                   abs(page.evaluate("window.__lab2350.spectrumView.markerHz") - 2445e6) < 5e5)
+            page.select_option("#spec-span", "40")
+            page.wait_for_timeout(350)
+            record("Span control updates device config",
+                   abs(page.evaluate("window.__lab2350.client.transport.spectrumCfg.spanHz") - 40e6) < 1,
+                   f"span={page.evaluate('window.__lab2350.client.transport.spectrumCfg.spanHz')}")
+            page.select_option("#spec-span", "100")
+            page.wait_for_timeout(250)
+            page.click("#spec-waterfall")
+            wf_hidden = page.evaluate("document.getElementById('waterfall-wrap').hidden")
+            page.click("#spec-waterfall")
+            record("Waterfall toggle hides/shows spectrogram", wf_hidden is True)
+            with page.expect_download(timeout=5000) as dsp_csv:
+                page.click("#spec-export-csv")
+            record("Spectrum CSV export downloads file", dsp_csv.value.suggested_filename.endswith(".csv"), dsp_csv.value.suggested_filename)
+            with page.expect_download(timeout=5000) as dsp_png:
+                page.click("#spec-export-png")
+            record("Spectrum PNG export downloads file", dsp_png.value.suggested_filename.endswith(".png"), dsp_png.value.suggested_filename)
+            page.evaluate("window.__lab2350.stopSpectrumRun(false)")
+
             # ---------- 5. Protocol center ----------
             page.evaluate("window.__lab2350.switchView('protocol')")
             page.wait_for_timeout(300)
@@ -258,9 +328,12 @@ def main():
             page.keyboard.press("3")
             page.wait_for_timeout(150)
             v3 = page.evaluate("window.__lab2350.state.currentView")
+            page.keyboard.press("4")
+            page.wait_for_timeout(150)
+            v4 = page.evaluate("window.__lab2350.state.currentView")
             page.keyboard.press("1")
             page.wait_for_timeout(150)
-            record("Keyboard shortcuts 2/3/1 switch views", v2 == "logic" and v3 == "generator")
+            record("Keyboard shortcuts 2/3/4/1 switch views", v2 == "logic" and v3 == "spectrum" and v4 == "generator")
 
             for mode in ["light", "dark", "auto"]:
                 page.evaluate(f"window.__lab2350.setAppearance('{mode}')")

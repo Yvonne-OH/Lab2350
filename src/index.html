@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#f2f2f7" />
-  <title>Lab2350 — RP2350 三合一仪器工作台</title>
+  <meta name="theme-color" content="#1c1c1e" />
+  <title>Lab2350 — 仪器工作台</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles/tokens.css" />
   <link rel="stylesheet" href="styles/app.css" />
@@ -16,25 +16,16 @@
       <div class="toolbar-left">
         <div class="app-brand">
           <span class="app-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="28" height="28">
-              <defs><linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#0A84FF"/><stop offset="1" stop-color="#5E5CE6"/>
-              </linearGradient></defs>
-              <rect width="32" height="32" rx="8" fill="url(#brandGrad)"/>
-              <path d="M5 18h4l2.5-7 3.5 12 3-9 2.2 4H27" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg viewBox="0 0 32 32" width="26" height="26">
+              <rect width="32" height="32" rx="7" fill="#1c1c1e"/>
+              <path d="M4.5 18h4l2.5-7 3.5 12 3-9 2.2 4H27.5" fill="none" stroke="#0a84ff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </span>
           <div class="brand-text">
             <span class="brand-title">Lab2350</span>
-            <span class="brand-sub">RP2350 仪器工作台</span>
+            <span class="brand-sub">RP2350 + ESP32</span>
           </div>
         </div>
-        <nav class="segmented mode-switch" aria-label="仪器模式" role="tablist">
-          <button class="seg-btn active" data-view="scope" role="tab" aria-selected="true">示波器</button>
-          <button class="seg-btn" data-view="logic" role="tab" aria-selected="false">逻辑分析仪</button>
-          <button class="seg-btn" data-view="generator" role="tab" aria-selected="false">信号发生器</button>
-          <button class="seg-btn" data-view="protocol" role="tab" aria-selected="false">协议中心</button>
-        </nav>
       </div>
       <div class="toolbar-right">
         <button class="icon-btn" id="btn-palette" title="命令面板 (⌘K)" aria-label="打开命令面板">
@@ -71,13 +62,17 @@
               <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.2" opacity=".35"/><path d="M2 6h5v3h5v3h6M2 14h3v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               <span class="nav-label">逻辑分析仪</span><kbd>2</kbd>
             </button>
+            <button class="nav-item" data-view="spectrum">
+              <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 15h16" stroke="currentColor" stroke-width="1.2" opacity=".4"/><path d="M3 14V9m2.5 5V6m2.5 8V11m2.5 3V4m2.5 10V8m2.5 6V5.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>
+              <span class="nav-label">频谱分析仪</span><kbd>3</kbd>
+            </button>
             <button class="nav-item" data-view="generator">
               <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 10c1.8-5 3.6-5 5.3 0s3.5 5 5.3 0 3.5-5 5.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-              <span class="nav-label">信号发生器</span><kbd>3</kbd>
+              <span class="nav-label">信号发生器</span><kbd>4</kbd>
             </button>
             <button class="nav-item" data-view="protocol">
               <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M7 6 3 10l4 4M13 6l4 4-4 4M11.5 4l-3 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span class="nav-label">协议中心</span><kbd>4</kbd>
+              <span class="nav-label">协议中心</span><kbd>5</kbd>
             </button>
           </div>
 
@@ -112,7 +107,7 @@
           </div>
         </div>
         <div class="sidebar-footer">
-          <span>Lab2350 Protocol v1.0</span>
+          <span>Lab2350 Protocol v1.1</span>
           <span class="footer-dot">·</span>
           <span>WebUSB</span>
         </div>
@@ -125,7 +120,7 @@
           <div class="view-header">
             <div>
               <h1 class="large-title" id="scope-title">示波器</h1>
-              <p class="subtitle">双通道 12-bit · 最高 1 MS/s · 硬件触发与自动测量</p>
+              <p class="subtitle">RP2350 · 双通道 12-bit · 最高 1 MS/s</p>
             </div>
             <div class="header-actions">
               <button class="btn btn-secondary" id="scope-run" title="连续采集 (空格)">连续运行</button>
@@ -236,7 +231,7 @@
           <div class="view-header">
             <div>
               <h1 class="large-title" id="logic-title">逻辑分析仪</h1>
-              <p class="subtitle">8 通道 · 最高 50 MS/s · RLE 压缩 · UART / I²C / SPI 协议解码</p>
+              <p class="subtitle">RP2350 · 8 通道 · 最高 50 MS/s · 10 种常用协议解码栈与内置自检图案</p>
             </div>
             <div class="header-actions">
               <button class="btn btn-secondary" id="logic-run">连续采集</button>
@@ -274,10 +269,17 @@
 
               <div class="decoder-card">
                 <div class="decoder-head">
-                  <div class="segmented" id="decoder-type">
+                  <div class="segmented decoder-selector" id="decoder-type" role="tablist" aria-label="协议解码器">
                     <button class="seg-btn active" data-value="uart">UART</button>
                     <button class="seg-btn" data-value="i2c">I²C</button>
                     <button class="seg-btn" data-value="spi">SPI</button>
+                    <button class="seg-btn" data-value="can">CAN 2.0</button>
+                    <button class="seg-btn" data-value="lin">LIN</button>
+                    <button class="seg-btn" data-value="onewire">1-Wire</button>
+                    <button class="seg-btn" data-value="i2s">I²S</button>
+                    <button class="seg-btn" data-value="ps2">PS/2</button>
+                    <button class="seg-btn" data-value="pwm">PWM</button>
+                    <button class="seg-btn" data-value="manchester">Manchester</button>
                     <button class="seg-btn" data-value="off">关闭</button>
                   </div>
                   <div class="decoder-config" id="decoder-config"></div>
@@ -298,6 +300,7 @@
                   <div class="field-row"><label for="logic-rate">采样率</label><select id="logic-rate" class="select"><option value="100000">100 kS/s</option><option value="500000">500 kS/s</option><option value="1000000">1 MS/s</option><option value="2000000">2 MS/s</option><option value="10000000" selected>10 MS/s</option><option value="50000000">50 MS/s</option></select></div>
                   <div class="field-row"><label for="logic-depth-select">存储深度</label><select id="logic-depth-select" class="select"><option value="8192">8 kpts</option><option value="32768" selected>32 kpts</option><option value="65536">64 kpts</option><option value="262144">256 kpts</option></select></div>
                   <div class="field-row"><label for="logic-enc">传输编码</label><select id="logic-enc" class="select"><option value="1">RLE16 压缩</option><option value="0">RAW 原始</option></select></div>
+                  <div class="field-row"><label for="logic-pattern">自检图案</label><select id="logic-pattern" class="select"><option value="mixed" selected>综合总线 (UART/I²C/SPI)</option><option value="can">CAN 2.0</option><option value="lin">LIN 2.x</option><option value="onewire">1-Wire</option><option value="i2s">I²S</option><option value="ps2">PS/2</option><option value="pwm">PWM</option><option value="manchester">Manchester</option></select></div>
                 </div>
                 <div class="panel-group">
                   <div class="group-head"><span>通道标签</span><span class="group-sub">D0–D7</span></div>
@@ -314,12 +317,121 @@
           </div>
         </section>
 
+        <!-- ==================== SPECTRUM ANALYZER ==================== -->
+        <section class="view" id="view-spectrum" aria-labelledby="spectrum-title">
+          <div class="view-header">
+            <div>
+              <h1 class="large-title" id="spectrum-title">频谱分析仪</h1>
+              <p class="subtitle">ESP32 · 2.4 GHz ISM 频段 · FFT 频谱、峰值保持与瀑布图</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="spec-run">连续扫描</button>
+              <button class="btn btn-primary" id="spec-single">单次扫描</button>
+              <button class="btn btn-secondary" id="spec-stop">停止</button>
+              <button class="btn btn-icon" id="spec-export-csv" title="导出频谱 CSV" aria-label="导出频谱 CSV">
+                <svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 2.5h7l3.5 3.5v11a1 1 0 0 1-1 1h-9.5a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 10h6M7 13h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </button>
+              <button class="btn btn-icon" id="spec-export-png" title="导出频谱 PNG" aria-label="导出频谱 PNG">
+                <svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 3v9m0 0 3.2-3.2M10 12 6.8 8.8M3.5 14.5v1A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5v-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="instrument-layout">
+            <div class="instrument-main">
+              <div class="plot-card">
+                <div class="plot-toolbar">
+                  <div class="channel-legend">
+                    <span class="legend-chip ch1"><i></i>实时轨迹</span>
+                    <span class="legend-chip ch2"><i></i>峰值保持</span>
+                  </div>
+                  <div class="plot-tools">
+                    <button class="pill-btn active" id="spec-peakhold" aria-pressed="true">峰值保持</button>
+                    <button class="pill-btn active" id="spec-waterfall" aria-pressed="true">瀑布图</button>
+                    <button class="pill-btn active" id="spec-markers" aria-pressed="true">标记</button>
+                    <button class="pill-btn" id="spec-peaksearch">峰值搜索</button>
+                  </div>
+                </div>
+                <div class="canvas-wrap">
+                  <canvas id="spectrum-canvas" aria-label="频谱轨迹显示区"></canvas>
+                </div>
+                <div class="plot-statusbar">
+                  <span>中心 <b id="spec-center-readout">2.440 GHz</b></span>
+                  <span>扫宽 <b id="spec-span-readout">100 MHz</b></span>
+                  <span>RBW <b id="spec-rbw-readout">100 kHz</b></span>
+                  <span class="spacer"></span>
+                  <span class="trig-pill" id="spec-state">● 扫描中</span>
+                  <span class="mono" id="spec-cursor-readout">M1 —</span>
+                </div>
+                <div class="spectrum-metrics" id="spectrum-metrics">
+                  <div class="measure-item"><span>峰值频率</span><strong id="sp-peak-freq">—</strong></div>
+                  <div class="measure-item"><span>峰值功率</span><strong id="sp-peak-power">—</strong></div>
+                  <div class="measure-item"><span>噪声底</span><strong id="sp-noisefloor">—</strong></div>
+                  <div class="measure-item"><span>信噪比</span><strong id="sp-snr">—</strong></div>
+                  <div class="measure-item"><span>占用带宽</span><strong id="sp-obw">—</strong></div>
+                  <div class="measure-item"><span>扫描时间</span><strong id="sp-sweeptime">—</strong></div>
+                </div>
+                <div class="waterfall-wrap" id="waterfall-wrap">
+                  <span class="waterfall-label">瀑布图 · 时间 ↓</span>
+                  <canvas id="waterfall-canvas" aria-label="频谱瀑布图"></canvas>
+                </div>
+                <div class="spectrum-peaks" id="spectrum-peaks">
+                  <h2 class="headline">检测到的信号峰</h2>
+                  <div class="peak-list" id="peak-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="inspector" aria-label="频谱分析仪控制面板">
+              <div class="inspector-scroll">
+                <div class="panel-group">
+                  <div class="group-head"><span>频率</span><span class="group-sub">Frequency</span></div>
+                  <div class="field-row"><label for="spec-center">中心频率</label><div class="stepper"><input type="number" id="spec-center" value="2440" min="2400" max="2480" step="1" /><span>MHz</span></div></div>
+                  <div class="field-row"><label for="spec-span">扫宽</label><select id="spec-span" class="select">
+                    <option value="10">10 MHz</option><option value="20">20 MHz</option>
+                    <option value="40">40 MHz</option><option value="80">80 MHz</option>
+                    <option value="100" selected>100 MHz</option>
+                  </select></div>
+                  <div class="field-row"><label for="spec-rbw">分辨率带宽</label><select id="spec-rbw" class="select">
+                    <option value="10000">10 kHz</option><option value="50000">50 kHz</option>
+                    <option value="100000" selected>100 kHz</option><option value="500000">500 kHz</option>
+                  </select></div>
+                </div>
+
+                <div class="panel-group">
+                  <div class="group-head"><span>幅度</span><span class="group-sub">Amplitude</span></div>
+                  <div class="field-row"><label for="spec-ref">参考电平</label><div class="stepper"><input type="number" id="spec-ref" value="-20" min="-90" max="0" step="5" /><span>dBm</span></div></div>
+                  <div class="field-row"><label for="spec-attn">输入衰减</label><select id="spec-attn" class="select">
+                    <option value="0" selected>0 dB</option><option value="10">10 dB</option>
+                    <option value="20">20 dB</option><option value="30">30 dB</option>
+                  </select></div>
+                  <div class="field-row"><label for="spec-detector">检波方式</label><select id="spec-detector" class="select">
+                    <option value="0" selected>峰值 (Peak)</option><option value="1">均值 (RMS)</option>
+                    <option value="2">取样 (Sample)</option>
+                  </select></div>
+                  <div class="field-row"><label for="spec-avg">平均次数</label><select id="spec-avg" class="select">
+                    <option value="1" selected>1</option><option value="4">4</option>
+                    <option value="8">8</option><option value="16">16</option>
+                  </select></div>
+                </div>
+
+                <div class="panel-group">
+                  <div class="group-head"><span>标记</span><span class="group-sub">Marker</span></div>
+                  <div class="field-row"><label for="spec-marker-freq">M1 频率</label><div class="stepper"><input type="number" id="spec-marker-freq" value="2437" min="2400" max="2480" step="0.5" /><span>MHz</span></div></div>
+                  <div class="field-row"><label>M1 功率</label><div class="stepper"><input type="text" id="spec-marker-power" value="—" readonly /><span>dBm</span></div></div>
+                  <button class="btn btn-secondary" id="spec-marker-peak" style="width:100%">将 M1 移至最高峰</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
         <!-- ==================== SIGNAL GENERATOR ==================== -->
         <section class="view" id="view-generator" aria-labelledby="gen-title">
           <div class="view-header">
             <div>
               <h1 class="large-title" id="gen-title">信号发生器</h1>
-              <p class="subtitle">双通道 12-bit DDS · 9 种波形 · AM / FM / PM / 扫频 / 突发 · 任意波编辑</p>
+              <p class="subtitle">RP2350 · 双通道 12-bit DDS · 9 种波形 · 调制与任意波</p>
             </div>
             <div class="header-actions">
               <button class="btn btn-secondary" id="gen-sync">相位同步</button>
@@ -423,7 +535,7 @@
           <div class="view-header">
             <div>
               <h1 class="large-title" id="proto-title">协议中心</h1>
-              <p class="subtitle">Lab2350 USB Protocol v1.0 · 实时帧监视、设备能力与健康诊断</p>
+              <p class="subtitle">帧监视、设备能力与链路诊断</p>
             </div>
             <div class="header-actions">
               <button class="btn btn-secondary" id="proto-ping">发送 PING</button>
@@ -459,7 +571,7 @@
 
             <div class="protocol-doc-card">
               <h2 class="headline">帧结构速查</h2>
-              <p class="footnote">EP1 Bulk 控制/响应 · EP2 Bulk 采集流 · 小端序 · CRC32-IEEE</p>
+              <p class="footnote">EP1 控制 · EP2 示波器/逻辑流 · EP3 ESP32 频谱流 · CRC32-IEEE</p>
               <div class="frame-diagram">
                 <div><span>0..3</span><b>Magic 0x4C423235</b></div>
                 <div><span>4..5</span><b>Seq</b></div>
@@ -479,6 +591,7 @@
                   <tr><td class="mono">EP1 OUT</td><td>Bulk</td><td>主机命令与任意波形分片</td></tr>
                   <tr><td class="mono">EP1 IN</td><td>Bulk</td><td>命令响应与设备状态</td></tr>
                   <tr><td class="mono">EP2 IN</td><td>Bulk</td><td>示波器 / 逻辑分析仪数据流</td></tr>
+                  <tr><td class="mono">EP3 IN</td><td>Bulk</td><td>ESP32 频谱 / 瀑布图数据流</td></tr>
                 </tbody>
               </table>
               <h3 class="subhead">命令分组</h3>
@@ -490,6 +603,7 @@
                   <tr><td class="mono">0x02xx</td><td>逻辑：CONFIGURE / ARM / GET_BLOCK / RLE16</td></tr>
                   <tr><td class="mono">0x03xx</td><td>信号源：CONFIGURE / ENABLE / SET_ARB / MOD</td></tr>
                   <tr><td class="mono">0x04xx</td><td>流控与诊断：STREAM_ACK / GET_DIAGNOSTICS</td></tr>
+                  <tr><td class="mono">0x06xx</td><td>ESP32 频谱：CONFIGURE / START / PEAK / WATERFALL</td></tr>
                 </tbody>
               </table>
               <p class="footnote doc-note">完整规范见仓库 <code>docs/PROTOCOL.md</code>，固件侧参考实现见 <code>firmware/</code>。</p>

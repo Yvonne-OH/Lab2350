@@ -75,6 +75,8 @@ int main(void) {
     assert(sizeof(lab2350_mod_config_t) == 24);
     assert(sizeof(lab2350_stream_ack_t) == 10);
     assert(sizeof(lab2350_error_payload_t) == 8);
+    assert(sizeof(lab2350_spectrum_config_t) == 20);
+    assert(sizeof(lab2350_spectrum_frame_t) == 28);
     printf("PASS struct layouts\n");
 
     printf("ALL C FIRMWARE VECTORS PASSED\n");

@@ -1,8 +1,9 @@
-# Lab2350 USB 协议栈规范 v1.0
+# Lab2350 USB 协议栈规范 v1.1
 
-> 上位机（Host，运行于浏览器 / 桌面端）与 RP2350 下位机（Device）之间的完整通信协议。
+> 上位机（Host，运行于浏览器 / 桌面端）与 RP2350 主控 + ESP32 频谱协处理器（Device）之间的完整通信协议。
 > 所有多字节整数均为 **小端序（Little-Endian）**，浮点数遵循 IEEE-754 binary32。
 > 本文档与 `src/js/protocol/`（JavaScript 实现）及 `firmware/`（C 参考实现）严格一一对应，并附跨语言测试向量。
+> v1.1 新增 EP3 ESP32 频谱流与 `0x06xx` 频谱命令组，帧头与其余命令保持向后兼容。
 
 ---
 
@@ -14,7 +15,8 @@
 | 高吞吐采集 | 独立 Bulk 流端点 + 信用点流控，避免控制帧队头阻塞 |
 | 数据完整性 | 每帧 CRC32 + 单调序列号 + 块级重传 |
 | 可演进 | 6 位版本字段 + 能力协商（GET_CAPABILITIES），新增命令向后兼容 |
-| 易实现 | 固定 20 字节帧头，无变长整数，无内存对齐填充，C/JS 均可零拷贝解析 |
+| 易实现 | 固定 16 字节帧头，无变长整数，无内存对齐填充，C/JS 均可零拷贝解析 |
+| 多芯片协同 | RP2350 统一 USB 枚举，ESP32 频谱协处理器通过独立 EP3 流式上报 FFT 结果 |
 
 ---
 
@@ -26,7 +28,7 @@
 | --- | --- | --- |
 | `bcdUSB` | `0x0200` | USB 2.0，支持 High-Speed（480 Mbps）与 Full-Speed 回退 |
 | `idVendor` | `0x2E8A` | Raspberry Pi Ltd.（官方 RP2350 开发板 VID；DIY 可改） |
-| `idProduct` | `0x2350` | Lab2350 三合一仪器（WebUSB 过滤器使用此组合） |
+| `idProduct` | `0x2350` | Lab2350 四仪器平台（WebUSB 过滤器使用此组合） |
 | `bDeviceClass` | `0x00` | 类定义在接口层 |
 | `iManufacturer` | `"Lab2350"` | |
 | `iProduct` | `"Lab2350 Instrument"` | |
@@ -40,14 +42,15 @@
 | `bInterfaceClass` | `0xFF`（Vendor Specific） |
 | `bInterfaceSubClass` | `0x01` |
 | `bInterfaceProtocol` | `0x00` |
-| `bNumEndpoints` | `3` |
+| `bNumEndpoints` | `4` |
 
 | 端点 | 方向 | 类型 | HS 包长 | FS 包长 | 用途 |
 | --- | --- | --- | --- | --- | --- |
 | `EP0` | IN/OUT | Control | 64 | 64 | 标准请求 + 厂商控制请求 |
-| `EP1 OUT` | OUT | Bulk | 512 | 64 | 主机命令、任意波形分片 |
-| `EP1 IN` | IN | Bulk | 512 | 64 | 命令响应、状态、诊断 |
+| `EP1 OUT` | OUT | Bulk | 512 | 64 | 主机命令、任意波形分片、频谱配置 |
+| `EP1 IN` | IN | Bulk | 512 | 64 | 命令响应、状态、诊断、峰值列表 |
 | `EP2 IN` | IN | Bulk | 512 | 64 | 采集数据流（示波器 / 逻辑分析仪） |
+| `EP3 IN` | IN | Bulk | 512 | 64 | ESP32 频谱数据流（v1.1 新增） |
 
 > USB 高带宽端点推荐最大包长 512 B；一帧最大 1024 B 载荷（即 HS 下 2 个 USB 包 / 帧），Host 侧按 `maxPacketSize` 自动重组。
 
@@ -57,7 +60,7 @@
 
 | `bRequest` | 名称 | `wValue` | `wIndex` | 说明 |
 | --- | --- | --- | --- | --- |
-| `0x01` | `GET_PROTOCOL_VERSION` | 0 | 0 | 返回 `uint16` = `0x0100` |
+| `0x01` | `GET_PROTOCOL_VERSION` | 0 | 0 | 返回 `uint16` = `0x0101` |
 | `0x02` | `SET_INTERFACE_MODE` | mode | 0 | 独占模式切换（见 §5.2），切换时中止未完成流 |
 | `0x03` | `ABORT_ALL_TRANSFERS` | 0 | 0 | 清空 EP1/EP2 FIFO 与 DMA 描述符 |
 | `0x04` | `GET_USB_STATS` | 0 | 0 | 返回过载/丢包/USB 错误计数 |
@@ -68,7 +71,7 @@ EP0 请求用于快速、同步的硬件控制；常规业务统一走 EP1 Bulk 
 
 ## 3. 帧格式
 
-### 3.1 通用帧（EP1 IN/OUT 与 EP2 IN 共用）
+### 3.1 通用帧（EP1 IN/OUT、EP2 IN 与 EP3 IN 共用）
 
 ```
  0                   1                   2                   3
@@ -112,9 +115,9 @@ EP0 请求用于快速、同步的硬件控制；常规业务统一走 EP1 Bulk 
 | 1 | `0x02` | `FRAG_LAST` | 多帧载荷的末片 |
 | 2 | `0x04` | `ACK_REQ` | 要求接收方尽快回复 `STREAM_ACK` |
 | 3 | `0x08` | `ERROR` | 响应为错误帧，载荷为 `ErrorPayload` |
-| 4 | `0x10` | `STREAM` | 该帧属于采集数据流（EP2） |
+| 4 | `0x10` | `STREAM` | 该帧属于采集数据流（EP2 / EP3） |
 | 5 | `0x20` | `TIMESTAMPED` | 载荷前 8 字节为 `uint64 hw_time_ns`（首采样点硬件时间戳） |
-| 6 | `0x30` | — | 保留 |
+| 6 | `0x40` | `END` | 数据流末帧标记（模拟器与固件用于结束一次块传输） |
 | 7 | `0x80` | `RESERVED` | 保留，须为 0 |
 
 单帧消息同时置 `FRAG_FIRST | FRAG_LAST`（`0x03`）。
@@ -129,13 +132,14 @@ EP0 请求用于快速、同步的硬件控制；常规业务统一走 EP1 Bulk 
 
 ## 4. 命令与响应约定
 
-- 请求码：`0x0001 ~ 0x05FF`
+- 请求码：`0x0001 ~ 0x06FF`
 - 成功响应码：`请求码 | 0x8000`，`flags.ERROR = 0`
 - 失败响应码：`请求码 | 0x8000`，`flags.ERROR = 1`，载荷为 `ErrorPayload`
-- 数据流帧（仅 EP2 IN）：`cmd = 0x9000 | stream_id`，其中
-  - `0x9000` = 示波器 ADC 流
-  - `0x9001` = 逻辑分析仪流
-  - `0x9002` = 信号发生器回读/监控流
+- 数据流帧（EP2 IN / EP3 IN）：`cmd = 0x9000 | stream_id`，其中
+  - `0x9000` = 示波器 ADC 流（EP2）
+  - `0x9001` = 逻辑分析仪流（EP2）
+  - `0x9002` = 信号发生器回读/监控流（EP2）
+  - `0x9003` = ESP32 频谱 FFT 流（EP3，v1.1 新增）
 
 ### 4.1 错误载荷 `ErrorPayload`（8 B）
 
@@ -165,7 +169,7 @@ EP0 请求用于快速、同步的硬件控制；常规业务统一走 EP1 Bulk 
 | `0x0006` | `SET_TIMEBASE` | `{uint64 host_epoch_ns}` | `{uint64 hw_time_ns}` |
 | `0x0007` | `GET_CAPABILITIES` | 空 | `CapabilitiesPayload`（48 B） |
 
-`ModePayload`: `uint8 mode`（`0=IDLE, 1=SCOPE, 2=LOGIC, 3=GEN, 4=COMBINED`）, `uint8 reserved[3]`。
+`ModePayload`: `uint8 mode`（`0=IDLE, 1=SCOPE, 2=LOGIC, 3=GEN, 4=COMBINED, 5=SPECTRUM`）, `uint8 reserved[3]`。
 
 ### 5.2 示波器类（0x01xx）
 
@@ -242,6 +246,8 @@ EP0 请求用于快速、同步的硬件控制；常规业务统一走 EP1 Bulk 
 - `RAW (0)`：每采样 1 字节，bit `i` = 通道 `Di` 电平（0/1）。
 - `RLE16 (1)`：每个游程 3 字节 `[uint16 run_length (1..65535)][uint8 mask]`；末尾游程可不足 65535。适用于安静总线，压缩率通常 > 20×。
 
+主机侧逻辑解码栈完全基于上述 8 路打包电平样本，不依赖固件特定协议：支持 UART、I²C、SPI、CAN 2.0A/B（位填充 + CRC-15）、LIN 2.x（PID 奇偶 + 增强/经典校验）、1-Wire（Reset/Presence + ROM/功能命令）、I²S（Philips 标准 1 BCLK 延迟 + 有符号 PCM）、PS/2（奇校验 + 键码）、PWM（频率/占空比）、Manchester（IEEE 802.3）共 10 种协议。虚拟仪器提供对应自检图案，便于无硬件验证。
+
 ### 5.4 信号发生器类（0x03xx）
 
 | 码 | 名称 | 请求载荷 | 响应载荷 |
@@ -295,22 +301,67 @@ EP0 请求用于快速、同步的硬件控制；常规业务统一走 EP1 Bulk 
 - `credits`：主机新增可接收的数据帧数；设备每发一帧扣 1，扣至 0 暂停发送。
 - `resume_seq`：`0xFFFFFFFF` 表示无需重传；否则设备从该序号重发（要求设备保留最近一个数据块于 PSRAM）。
 
-### 5.6 固件升级预留（0x05xx）
+### 5.6 ESP32 频谱分析仪类（0x06xx，v1.1 新增）
+
+RP2350 作为 USB 主控统一枚举；ESP32 通过 UART/SPI 链路接收扫描配置，完成 2.4 GHz ISM 频段 FFT 后把功率谱经 RP2350 转发至 EP3。所有频谱命令沿用 EP1 帧格式。
+
+| 码 | 名称 | 请求载荷 | 响应载荷 |
+| --- | --- | --- | --- |
+| `0x0601` | `SPECTRUM_CONFIGURE` | `SpectrumConfigPayload`（20 B） | 空 |
+| `0x0602` | `SPECTRUM_START` | 空 | 空 |
+| `0x0603` | `SPECTRUM_STOP` | 空 | 空 |
+| `0x0604` | `SPECTRUM_GET_FRAME` | 空 | EP3 流帧 `0x9003` |
+| `0x0605` | `SPECTRUM_SET_MARKER` | `{uint8 marker_index, uint32 freq_hz}`（5 B） | 空 |
+| `0x0606` | `SPECTRUM_GET_PEAKS` | 空 | `{uint8 count, {uint32 freq_hz, int16 power_centi_dbm}[count]}` |
+| `0x0607` | `SPECTRUM_SET_WATERFALL` | `{uint8 enabled, uint16 interval_ms}`（3 B） | 空 |
+
+`SpectrumConfigPayload`（20 B，与 C `lab2350_spectrum_config_t` 严格一致）：
+
+| 偏移 | 类型 | 字段 | 说明 |
+| --- | --- | --- | --- |
+| 0 | `uint32` | `center_hz` | 中心频率，默认 `2440e6`（2.400–2.480 GHz） |
+| 4 | `uint32` | `span_hz` | 扫宽，默认 `100e6`（最大 100 MHz） |
+| 8 | `uint32` | `rbw_hz` | 分辨率带宽，默认 `100e3` |
+| 12 | `int16` | `ref_level_dbm` | 参考电平（dBm），默认 `-20` |
+| 14 | `uint8` | `attenuation_db` | 前端衰减（dB） |
+| 15 | `uint8` | `detector` | `0=PEAK, 1=RMS, 2=AVG` |
+| 16 | `uint8` | `avg_count` | 平均次数，`1..32` |
+| 17 | `uint16` | `fft_size` | FFT 点数，默认 `1024` |
+| 19 | `uint8` | `reserved` | 填 0 |
+
+**EP3 频谱流帧载荷**（`0x9003`，`SpectrumFramePayload`）：
+
+| 偏移 | 类型 | 字段 | 说明 |
+| --- | --- | --- | --- |
+| 0 | `uint64` | `timestamp_ns` | 硬件时间戳 |
+| 8 | `uint32` | `center_hz` | 本次扫描中心频率 |
+| 12 | `uint32` | `span_hz` | 本次扫描宽度 |
+| 16 | `uint32` | `rbw_hz` | 分辨率带宽 |
+| 20 | `int16` | `ref_level_dbm` | 参考电平 |
+| 22 | `uint8` | `attenuation_db` | 衰减 |
+| 23 | `uint8` | `detector` | 检波方式 |
+| 24 | `uint16` | `bin_count` | 频率 bin 数（通常 256） |
+| 26 | `uint16` | `fft_size` | FFT 点数 |
+| 28 | `int16[bin_count]` | `bins[]` | 功率谱，**centi-dBm 整数**（`dBm × 100`），`dBm = raw / 100` |
+
+bin `i` 对应频率：`f_i = center_hz - span_hz / 2 + i * span_hz / (bin_count - 1)`。C 结构体 `lab2350_spectrum_frame_t` 固定头部 28 B，与 JS `decodeSpectrumFrame()` 一致。
+
+### 5.7 固件升级预留（0x05xx）
 
 | 码 | 名称 | 说明 |
 | --- | --- | --- |
 | `0x0501` | `DFU_ENTER` | 跳转 RP2350 USB Bootloader（UF2），仅签名/授权命令可触发 |
 
-### 5.7 关键结构体布局
+### 5.8 关键结构体布局
 
 `InfoPayload`（64 B）：
 
 | 偏移 | 类型 | 字段 |
 | --- | --- | --- |
-| 0 | `uint16` | `protocol_version`（`0x0100`） |
+| 0 | `uint16` | `protocol_version`（`0x0101`） |
 | 2 | `uint16` | `firmware_version_packed`（主<<8 \| 次） |
 | 4 | `uint32` | `hardware_rev` |
-| 8 | `uint32` | `feature_flags`（bit0=scope, bit1=logic, bit2=gen, bit3=psram, bit4=rle, bit5=dfu） |
+| 8 | `uint32` | `feature_flags`（bit0=scope, bit1=logic, bit2=gen, bit3=psram, bit4=rle, bit5=dfu, bit6=spectrum） |
 | 12 | `uint32` | `psram_bytes` |
 | 16 | `uint32` | `scope_max_sps` |
 | 20 | `uint32` | `logic_max_sps` |
@@ -395,7 +446,8 @@ flowchart LR
    │                          │                          │ trigger/force
    ├──LOGIC_CONFIGURE────────► LOGIC_READY ──ARM───────► LOGIC_ARMED
    │                          │                          │
-   └──GEN_CONFIGURE──────────► GEN_ACTIVE                 │
+   ├──GEN_CONFIGURE──────────► GEN_ACTIVE                 │
+   └──SPECTRUM_CONFIGURE─────► SPECTRUM_READY ──START────► SPECTRUM_SCANNING
                                                           ▼
                                                      CAPTURED (PSRAM)
                                                           │ GET_BLOCK
@@ -455,7 +507,8 @@ CH1 电压 (rangeIdx=0, 0.5 V/div 档) = [(2048-2048)/4095*4, (1000-2048)/4095*4
 
 ## 9. 版本演进策略
 
-1. `version` 字段递增表示不兼容的帧格式变更；当前为 `0x01`。
+1. `version` 字段递增表示不兼容的帧格式变更；当前为 `0x01`（GET_INFO 中 `protocol_version = 0x0101`）。
 2. 新增命令码只追加，不复用；旧固件收到未知命令返回 `ERR_UNSUPPORTED_CMD`。
 3. 结构体末尾保留字段必须置 0；接收端按 `length` 判断是否包含新字段，允许「短载荷向前兼容」。
-4. 主机在连接时执行 `GET_INFO` + `GET_CAPABILITIES`，按能力动态启用 UI 功能（如无 RLE 则禁用压缩选项）。
+4. 主机在连接时执行 `GET_INFO` + `GET_CAPABILITIES`，按能力动态启用 UI 功能（如 `FEATURE.SPECTRUM` 决定是否启用频谱视图）。
+5. **v1.0 → v1.1 变更**：追加 EP3 端点、`0x9003` 流 ID、`0x0601..0x0607` 频谱命令、`MODE.SPECTRUM = 5`、`FEATURE.SPECTRUM = 1 << 6`；帧头、CRC 与既有全部命令载荷布局不变。

@@ -1,6 +1,6 @@
 {
-  "passed": 36,
-  "total": 36,
+  "passed": 52,
+  "total": 52,
   "results": [
     {
       "name": "Boot & auto-connect virtual instrument",
@@ -40,12 +40,12 @@
     {
       "name": "Scope CSV export downloads file",
       "ok": true,
-      "detail": "lab2350-scope-1798219835305.csv"
+      "detail": "lab2350-scope-1798312041031.csv"
     },
     {
       "name": "Scope PNG export downloads file",
       "ok": true,
-      "detail": "lab2350-scope-1798219835357.png"
+      "detail": "lab2350-scope-1798312041101.png"
     },
     {
       "name": "Scope trigger timeout handled gracefully (no crash)",
@@ -80,12 +80,52 @@
     {
       "name": "VCD export downloads valid VCD",
       "ok": true,
-      "detail": "lab2350-logic-1798219837868.vcd"
+      "detail": "lab2350-logic-1798312043426.vcd"
     },
     {
       "name": "Logic RAW encoding capture works",
       "ok": true,
       "detail": "RAW samples=32768"
+    },
+    {
+      "name": "Extended decoder UI: CAN self-test pattern decodes",
+      "ok": true,
+      "detail": "decoder=can pattern=can packets=17 match=0x0123"
+    },
+    {
+      "name": "Extended decoder UI: LIN self-test pattern decodes",
+      "ok": true,
+      "detail": "decoder=lin pattern=lin packets=2 match=ID 0x12"
+    },
+    {
+      "name": "Extended decoder UI: ONEWIRE self-test pattern decodes",
+      "ok": true,
+      "detail": "decoder=onewire pattern=onewire packets=5 match=Skip ROM"
+    },
+    {
+      "name": "Extended decoder UI: I2S self-test pattern decodes",
+      "ok": true,
+      "detail": "decoder=i2s pattern=i2s packets=51 match=L:"
+    },
+    {
+      "name": "Extended decoder UI: PS2 self-test pattern decodes",
+      "ok": true,
+      "detail": "decoder=ps2 pattern=ps2 packets=3 match=0x1C"
+    },
+    {
+      "name": "Extended decoder UI: PWM self-test pattern decodes",
+      "ok": true,
+      "detail": "decoder=pwm pattern=pwm packets=6 match=25.0%"
+    },
+    {
+      "name": "Extended decoder UI: MANCHESTER self-test pattern decodes",
+      "ok": true,
+      "detail": "decoder=manchester pattern=manchester packets=32 match=0xAA"
+    },
+    {
+      "name": "Self-test pattern dropdown restores mixed UART/I²C/SPI bus",
+      "ok": true,
+      "detail": "pattern=mixed decoder=uart"
     },
     {
       "name": "Waveform button sets device waveform to SQUARE",
@@ -118,6 +158,46 @@
       "detail": ""
     },
     {
+      "name": "Spectrum single scan yields RF peaks & noise floor",
+      "ok": true,
+      "detail": "{\"peakFreqHz\": 2444901960.78, \"peakPowerDbm\": -32.23, \"noiseFloorDbm\": -94.94, \"snrDb\": 62.71, \"obwHz\": 86666666.67, \"sweepTimeMs\": 2, \"markerDbm\": -38}"
+    },
+    {
+      "name": "Spectrum waterfall history populated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Spectrum peak list rendered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Peak search moves M1 to strongest carrier",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Span control updates device config",
+      "ok": true,
+      "detail": "span=40000000"
+    },
+    {
+      "name": "Waterfall toggle hides/shows spectrogram",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Spectrum CSV export downloads file",
+      "ok": true,
+      "detail": "lab2350-spectrum-1798312055292.csv"
+    },
+    {
+      "name": "Spectrum PNG export downloads file",
+      "ok": true,
+      "detail": "lab2350-spectrum-1798312055344.png"
+    },
+    {
       "name": "Protocol overview shows device telemetry",
       "ok": true,
       "detail": ""
@@ -125,7 +205,7 @@
     {
       "name": "Raw frame sender echoes payload via PING response",
       "ok": true,
-      "detail": " 2.5 kHz\nPING 应答 nonce=0x86C5AE7A · RTT 370 µs\n0x0003 响应：78 56 34 12 62 31 00 00"
+      "detail": " PNG 已导出\nPING 应答 nonce=0x3AEE7223 · RTT 435 µs\n0x0003 响应：78 56 34 12 c6 44 00 00"
     },
     {
       "name": "Unsupported command returns protocol error gracefully",
@@ -135,7 +215,7 @@
     {
       "name": "Console TX filter shows only TX rows",
       "ok": true,
-      "detail": "76 rows"
+      "detail": "122 rows"
     },
     {
       "name": "Command palette opens, filters & executes via keyboard",
@@ -143,7 +223,7 @@
       "detail": "xy=True"
     },
     {
-      "name": "Keyboard shortcuts 2/3/1 switch views",
+      "name": "Keyboard shortcuts 2/3/4/1 switch views",
       "ok": true,
       "detail": ""
     },
