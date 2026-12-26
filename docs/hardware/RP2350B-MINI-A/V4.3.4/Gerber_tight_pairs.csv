@@ -1,0 +1,4 @@
+﻿board,layer,gap_mm,a,b,xa,ya,xb,yb
+Mid_Core,GBL,0.120925,+5V_SYS,unassigned#65,7.275,12.354,7.275,12.4749
+Mid_Core,GBL,0.120925,+5V_SYS,unassigned#66,7.925,12.354,7.925,12.4749
+Bottom_IO,GTL,0.120233,CH1_GAIN_OUT,CH1_AC,8.47,29.55,8.5523,29.6376

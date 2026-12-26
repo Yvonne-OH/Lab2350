@@ -1,0 +1,23 @@
+{
+  "ready": {
+    "ok": true,
+    "timeout": false,
+    "startTime": 1798309808613,
+    "endTime": 1798309808625
+  },
+  "result": true,
+  "pin_diff": [],
+  "sv": true,
+  "drc": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1798309822558
+  },
+  "rats": {
+    "items": [],
+    "hasMore": false,
+    "total": 0
+  }
+}

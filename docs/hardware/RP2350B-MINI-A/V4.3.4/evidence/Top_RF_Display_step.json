@@ -1,0 +1,17 @@
+{
+  "file": "Top_RF_Display_3D.step",
+  "size_bytes": 55966644,
+  "entities": 918793,
+  "dups": 0,
+  "dangling": 0,
+  "bbox_mm": [
+    3.563,
+    -0.0373,
+    -4.95,
+    49.1827,
+    47.2546,
+    1.6937
+  ],
+  "solids": 341,
+  "invalid": []
+}

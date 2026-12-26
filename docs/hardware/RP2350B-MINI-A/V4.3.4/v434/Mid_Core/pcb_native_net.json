@@ -1,0 +1,3152 @@
+{
+  "version": "2.0.0",
+  "projectId": "602401f6994d202d29066d093c738be563e61ac79693c36bae30962e4548a366",
+  "components": {
+    "ggedefa880dfd49": {
+      "props": {
+        "Footprint": "c9ec2e6f862c22d4",
+        "Designator": "U3",
+        "LCSC Part Name": "精密可调限流电源分配开关",
+        "Supplier Part": "C55266",
+        "Manufacturer": "TI(德州仪器)",
+        "Manufacturer Part": "TPS2553DBVR",
+        "Supplier Footprint": "SOT-23-6",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://www.ti.com/cn/lit/ds/symlink/tps2553.pdf",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "18da8f6c14a34920b3e136b5c401a119",
+        "3D Model Title": "SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95",
+        "3D Model Transform": "110.73671,114.173,0,180,0,0,0.001,-0.003,0",
+        "Type": "高侧开关",
+        "Number of Channels": "1",
+        "Control Input Logic": "高电平有效",
+        "Voltage - Supply": "2.5V~6.5V",
+        "Maximum Continuous Current": "1.5A",
+        "RDS(on)": "85mΩ",
+        "Features": "短路保护；过流保护；集成电荷泵；反向电压保护；软启动；锁存保护；过温保护；过压保护；欠压锁定",
+        "Operating Temperature\t-": "-40℃~+150℃",
+        "Name": "TPS2553DBVR",
+        "Description": "类型:高侧开关;通道数:1;输入控制逻辑:高电平有效;工作电压:2.5V~6.5V;最大连续电流:1.5A;导通电阻:85mΩ;",
+        "Value": "TPS2553DBVR",
+        "Unique ID": "ggedefa880dfd49",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I13",
+        "DeviceName": "TPS2553DBVR",
+        "FootprintName": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+        "Device": "dd2fdfb80a698097",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "MOD_5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "LOAD_EN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "ILIM",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "LIM_OUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge777f1ab72517": {
+      "props": {
+        "Footprint": "8adf3d8f1bf40389",
+        "Designator": "R6",
+        "LCSC Part Name": "厚膜电阻 43kΩ ±1%",
+        "Supplier Part": "C23172",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF4302T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF4302T5E/23899.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "fc143cca1e79419f9cd78b61e9279f08",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "厚膜电阻",
+        "Value": "43kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "43kΩ",
+        "Description": "电阻类型:厚膜电阻;阻值:43kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge777f1ab72517",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I14",
+        "DeviceName": "43kΩ",
+        "FootprintName": "R0603",
+        "Device": "09e902ae7134b939",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ILIM",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge733a57a9ec84": {
+      "props": {
+        "Footprint": "f3ce57bc1308bc99",
+        "Designator": "R7",
+        "LCSC Part Name": "厚膜电阻 5.1kΩ ±1%",
+        "Supplier Part": "C23186",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF5101T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF5101T5E/23913.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "fc143cca1e79419f9cd78b61e9279f08",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "厚膜电阻",
+        "Value": "5.1kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "5.1kΩ",
+        "Description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge733a57a9ec84",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I15",
+        "DeviceName": "0603WAF5101T5E",
+        "FootprintName": "R0603",
+        "Device": "83fde94df12d3596",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "EN_HOLD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "LOAD_EN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge8d10b606b391": {
+      "props": {
+        "Footprint": "433d0947e37332db",
+        "Designator": "R8",
+        "LCSC Part Name": "厚膜电阻 10kΩ ±1% 100mW",
+        "Supplier Part": "C25804",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1002T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "fc143cca1e79419f9cd78b61e9279f08",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "10kΩ",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge8d10b606b391",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I16",
+        "DeviceName": "0603WAF1002T5E",
+        "FootprintName": "R0603",
+        "Device": "06d60ca7b50a7c8f",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LOAD_EN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge9b40f6e5e9b2": {
+      "props": {
+        "Footprint": "433d0947e37332db",
+        "Designator": "R9",
+        "LCSC Part Name": "厚膜电阻 10kΩ ±1% 100mW",
+        "Supplier Part": "C25804",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1002T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "fc143cca1e79419f9cd78b61e9279f08",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "10kΩ",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge9b40f6e5e9b2",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I17",
+        "DeviceName": "0603WAF1002T5E",
+        "FootprintName": "R0603",
+        "Device": "06d60ca7b50a7c8f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "NAND_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "+3V3_MOD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge64804ae929ff": {
+      "props": {
+        "Footprint": "294603168cdc8670",
+        "Designator": "C5",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C14663",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0603KRX7R9BB104",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "ac125912035d415993ca9572d50418b1",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge64804ae929ff",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I18",
+        "DeviceName": "CC0603KRX7R9BB104",
+        "FootprintName": "C0603",
+        "Device": "178f8fa19bf1dae6",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "MOD_5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge316d35e2d080": {
+      "props": {
+        "Footprint": "294603168cdc8670",
+        "Designator": "C6",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C14663",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0603KRX7R9BB104",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "ac125912035d415993ca9572d50418b1",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge316d35e2d080",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I19",
+        "DeviceName": "CC0603KRX7R9BB104",
+        "FootprintName": "C0603",
+        "Device": "178f8fa19bf1dae6",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LOAD_EN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge61eaf357676b": {
+      "props": {
+        "Footprint": "4dbdb8c9ef1a2cd4",
+        "Designator": "U4",
+        "LCSC Part Name": "三态输出D型锁存器",
+        "Supplier Part": "C132097",
+        "Manufacturer": "TI(德州仪器)",
+        "Manufacturer Part": "SN74LVC1G373DCKR",
+        "Supplier Footprint": "SC-70-6(SOT-363)",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://www.ti.com/cn/lit/ds/symlink/sn74lvc1g373.pdf",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "7779600a2eb94c6fae04993c10cd58cb",
+        "3D Model Title": "SC-70-6_L2.0-W1.3-H1.0-P0.65",
+        "3D Model Transform": "82.677,78.74,0,0,0,0,0,0,0",
+        "Logic Type": "D型锁存器",
+        "Output Type": "三态",
+        "Voltage - Supply": "1.65V~5.5V",
+        "Number of Channels": "1",
+        "Current - Output High(IOH)": "32mA",
+        "Current - Output Low(IOL)": "32mA",
+        "Propagation Delay": "1ns",
+        "Series": "74LVC",
+        "Operating Temperature": "-40℃~+125℃",
+        "Setup Time": "1.5ns",
+        "Hold Time": "1.5ns",
+        "Quiescent Current (Iq)": "10uA",
+        "Name": "SN74LVC1G373DCKR",
+        "Description": "逻辑类型:D型锁存器;工作电压:1.65V~5.5V;通道数:1;传播延迟(tpd):1ns;",
+        "Unique ID": "gge61eaf357676b",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I20",
+        "Value": "SN74LVC1G373DCKR",
+        "DeviceName": "SN74LVC1G373DCKR",
+        "FootprintName": "SC-70-6_L2.0-W1.3-P0.65-LS2.1-BR",
+        "Device": "021c16ed0fd34c9c",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "NAND_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "NAND_SCK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "EN_HOLD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "+3V3_MOD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge51c0f4f95cc3": {
+      "props": {
+        "Footprint": "f3ce57bc1308bc99",
+        "Designator": "R10",
+        "LCSC Part Name": "厚膜电阻 5.1kΩ ±1%",
+        "Supplier Part": "C23186",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF5101T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF5101T5E/23913.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "fc143cca1e79419f9cd78b61e9279f08",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "厚膜电阻",
+        "Value": "5.1kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "5.1kΩ",
+        "Description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge51c0f4f95cc3",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I21",
+        "DeviceName": "0603WAF5101T5E",
+        "FootprintName": "R0603",
+        "Device": "83fde94df12d3596",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "NAND_SCK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge6ab9559c536c": {
+      "props": {
+        "Footprint": "294603168cdc8670",
+        "Designator": "C7",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C14663",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0603KRX7R9BB104",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "ac125912035d415993ca9572d50418b1",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge6ab9559c536c",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I22",
+        "DeviceName": "CC0603KRX7R9BB104",
+        "FootprintName": "C0603",
+        "Device": "178f8fa19bf1dae6",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "+3V3_MOD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge467f312356b6": {
+      "props": {
+        "Footprint": "3ed8af049f0316ed",
+        "Designator": "U5",
+        "LCSC Part Name": "5.5-V, 1.5-A 79-mΩ, 低静态电流理想二极管，带输入极性保护",
+        "Supplier Part": "C2869734",
+        "Manufacturer": "TI(德州仪器)",
+        "Manufacturer Part": "LM66100DCKR",
+        "Supplier Footprint": "SC-70-6",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://www.ti.com/cn/lit/ds/symlink/lm66100.pdf",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "f94192922c2c45638905c20accdb682a",
+        "3D Model Title": "SC-70-6_L2.0-W1.3-P0.65-LS2.1-BL",
+        "3D Model Transform": "78.74,82.677,0,0,0,0,0,0,0",
+        "Input Voltage (Vin)": "1.5V~5.5V",
+        "Reverse Breakdown Voltage": "-",
+        "Continuous Current (Imax)": "1.5A",
+        "FET Type": "内置FET",
+        "Number of Channels": "1",
+        "Gate Drive Voltage": "-",
+        "Voltage - Forward(Vf)": "-",
+        "RDS(on)": "95mΩ",
+        "Quiescent Current": "150nA",
+        "Operating Temperature": "-40℃~+125℃",
+        "Peak Output Current(Source)": "-",
+        "Peak Output Current(Sink)": "-",
+        "Features": "带使能；反向极性保护；反向电流阻断",
+        "Name": "LM66100DCKR",
+        "Description": "LM66100 具有集成式 FET 的 1.5V 至 5.5V、1.5A、0.5μA IQ 理想二极管",
+        "Value": "LM66100DCKR",
+        "Unique ID": "gge467f312356b6",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I23",
+        "DeviceName": "LM66100DCKR",
+        "FootprintName": "SC-70-6_L2.0-W1.3-P0.65-LS2.1-BL",
+        "Device": "335447135ca5b398",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LIM_OUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "+5V_SYS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "+5V_SYS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ggedf7d812c0141": {
+      "props": {
+        "Footprint": "2495f782a94dc26b",
+        "Designator": "C1",
+        "LCSC Part Name": "10uF ±10% 10V",
+        "Supplier Part": "C19702",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL10A106KP8NNNC",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL10A106KP8NNNC/20411.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "ac125912035d415993ca9572d50418b1|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "Value": "10uF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "10V",
+        "Temperature Coefficient": "X5R",
+        "Name": "10uF",
+        "Description": "容值:10uF;精度:±10%;额定电压:10V;温度系数:X5R;",
+        "Unique ID": "ggedf7d812c0141",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I9",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "Voltage - Supply": "2.7V~5.5V",
+        "Interface": "-",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Operating Temperature": "-40℃~+85℃",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Clock Frequency": "-",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "DeviceName": "CL10A106KP8NNNC",
+        "FootprintName": "C0603",
+        "Device": "7887a1c905d23d04",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "+3V3_MOD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge3fc8fa5d85ac": {
+      "props": {
+        "Footprint": "2495f782a94dc26b",
+        "Designator": "C2",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C14663",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0603KRX7R9BB104",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "ac125912035d415993ca9572d50418b1|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge3fc8fa5d85ac",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I10",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "Voltage - Supply": "2.7V~5.5V",
+        "Interface": "-",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Operating Temperature": "-40℃~+85℃",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Clock Frequency": "-",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "DeviceName": "CC0603KRX7R9BB104",
+        "FootprintName": "C0603",
+        "Device": "4d6bea7cad2076c4",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "+3V3_MOD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge3901b886bccb": {
+      "props": {
+        "Footprint": "2495f782a94dc26b",
+        "Designator": "C3",
+        "LCSC Part Name": "100nF ±10% 50V",
+        "Supplier Part": "C14663",
+        "Manufacturer": "YAGEO(国巨)",
+        "Manufacturer Part": "CC0603KRX7R9BB104",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CC0603KRX7R9BB104/15331.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "ac125912035d415993ca9572d50418b1|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "50V",
+        "Temperature Coefficient": "X7R",
+        "Name": "100nF",
+        "Description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "Unique ID": "gge3901b886bccb",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I11",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "Voltage - Supply": "2.7V~5.5V",
+        "Interface": "-",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Operating Temperature": "-40℃~+85℃",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Clock Frequency": "-",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "DeviceName": "CC0603KRX7R9BB104",
+        "FootprintName": "C0603",
+        "Device": "4d6bea7cad2076c4",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "+3V3_MOD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ggea05b58b57bc2": {
+      "props": {
+        "Footprint": "2495f782a94dc26b",
+        "Designator": "C4",
+        "LCSC Part Name": "10uF ±10% 10V",
+        "Supplier Part": "C19702",
+        "Manufacturer": "SAMSUNG(三星)",
+        "Manufacturer Part": "CL10A106KP8NNNC",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/CL10A106KP8NNNC/20411.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "ac125912035d415993ca9572d50418b1|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "C0603_L1.6-W0.8-H0.8",
+        "3D Model Transform": "62.992,31.496,0,0,0,0,0,0,0",
+        "Value": "10uF",
+        "Tolerance": "±10%",
+        "Voltage Rating": "10V",
+        "Temperature Coefficient": "X5R",
+        "Name": "10uF",
+        "Description": "容值:10uF;精度:±10%;额定电压:10V;温度系数:X5R;",
+        "Unique ID": "ggea05b58b57bc2",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I12",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "Voltage - Supply": "2.7V~5.5V",
+        "Interface": "-",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Operating Temperature": "-40℃~+85℃",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Clock Frequency": "-",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "DeviceName": "CL10A106KP8NNNC",
+        "FootprintName": "C0603",
+        "Device": "7887a1c905d23d04",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LIM_OUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ggedefdd11e4d5d": {
+      "props": {
+        "Footprint": "056bc37b8b21c0b1",
+        "Designator": "J1",
+        "LCSC Part Name": "J.PMST127220480143",
+        "Supplier Part": "C9900030172",
+        "Manufacturer": "",
+        "Manufacturer Part": "J.PMST127220480143",
+        "Supplier Footprint": "2X20PIN,1.27mm塑高4.3mm贴片双排排母",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "f66cef60bb9c411f89cf23a51de97292|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "HDR-SMD_40P-P1.27-V-F-R2-C20-LS5.0",
+        "3D Model Transform": "1015.74608,196.85,0,0,0,0,0,0,-15.748",
+        "Name": "C9900030172",
+        "Description": "",
+        "Unique ID": "ggedefdd11e4d5d",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I2",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "Voltage - Supply": "2.7V~5.5V",
+        "Interface": "-",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Operating Temperature": "-40℃~+85℃",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Clock Frequency": "-",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "Value": "C9900030172",
+        "DeviceName": "J.PMST127220480143",
+        "FootprintName": "HDR-SMD_40P-P1.27-V-F-R2-C20-LS5.0",
+        "Device": "dfbade2a9abf1a92",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "+5V_SYS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "+5V_SYS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "ADC_D1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "ADC_D0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "ADC_D3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "ADC_D2",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "9": {
+          "name": "",
+          "number": "9",
+          "net": "ADC_D5",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "10": {
+          "name": "",
+          "number": "10",
+          "net": "ADC_D4",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "11": {
+          "name": "",
+          "number": "11",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "12": {
+          "name": "",
+          "number": "12",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "13": {
+          "name": "",
+          "number": "13",
+          "net": "ADC_D7",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "14": {
+          "name": "",
+          "number": "14",
+          "net": "ADC_D6",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "15": {
+          "name": "",
+          "number": "15",
+          "net": "ADC_OE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "16": {
+          "name": "",
+          "number": "16",
+          "net": "ADC_CLK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "17": {
+          "name": "",
+          "number": "17",
+          "net": "ADC2_OTR",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "18": {
+          "name": "",
+          "number": "18",
+          "net": "ADC1_OTR",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "19": {
+          "name": "",
+          "number": "19",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "20": {
+          "name": "",
+          "number": "20",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "21": {
+          "name": "",
+          "number": "21",
+          "net": "DAC_D1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "22": {
+          "name": "",
+          "number": "22",
+          "net": "DAC_D0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "23": {
+          "name": "",
+          "number": "23",
+          "net": "DAC_D3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "24": {
+          "name": "",
+          "number": "24",
+          "net": "DAC_D2",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "25": {
+          "name": "",
+          "number": "25",
+          "net": "DAC_D5",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "26": {
+          "name": "",
+          "number": "26",
+          "net": "DAC_D4",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "27": {
+          "name": "",
+          "number": "27",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "28": {
+          "name": "",
+          "number": "28",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "29": {
+          "name": "",
+          "number": "29",
+          "net": "DAC_D7",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "30": {
+          "name": "",
+          "number": "30",
+          "net": "DAC_D6",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "31": {
+          "name": "",
+          "number": "31",
+          "net": "AFE_ACDC",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "32": {
+          "name": "",
+          "number": "32",
+          "net": "DAC_CLK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "33": {
+          "name": "",
+          "number": "33",
+          "net": "AFE_GAIN2",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "34": {
+          "name": "",
+          "number": "34",
+          "net": "AFE_GAIN1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "35": {
+          "name": "",
+          "number": "35",
+          "net": "TRIG_OUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "36": {
+          "name": "",
+          "number": "36",
+          "net": "TRIG_IN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "37": {
+          "name": "",
+          "number": "37",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "38": {
+          "name": "",
+          "number": "38",
+          "net": "CORE_RUN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "39": {
+          "name": "",
+          "number": "39",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "40": {
+          "name": "",
+          "number": "40",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ggee66351cc4c6f": {
+      "props": {
+        "Footprint": "073700e9f4318a10",
+        "Designator": "J2",
+        "LCSC Part Name": "2x10P 间距:1.27mm 方针 立贴",
+        "Supplier Part": "C59981",
+        "Manufacturer": "BOOMELE(博穆精密)",
+        "Manufacturer Part": "1.27-2*10P立贴针",
+        "Supplier Footprint": "SMD,P=1.27mm",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/1.27-2*10P%25E7%25AB%258B%25E8%25B4%25B4%25E9%2592%2588/61033.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "27d5c9d6b48849a49dcd806d1c00ed87|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "HDR1.27-M-LS-2X10P",
+        "3D Model Transform": "499.999,216.535,0,0,0,0,0,1,0",
+        "Pin Structure": "2x10P",
+        "Pitch": "1.27mm",
+        "Row Spacing": "1.27mm",
+        "Circluar Pins/Square Pins": "方针",
+        "Mounting Type": "立贴",
+        "Number of Rows": "双排",
+        "Number of Pins": "20P",
+        "Current Rating": "3A",
+        "Voltage Rating (Max)": "-",
+        "Length of Mating Pin": "3mm",
+        "Insulation Height": "1.5mm",
+        "Length of End Connection Pin": "-",
+        "Contact Material": "-",
+        "Contact Plating": "-",
+        "Operating Temperature": "-55℃~+105℃",
+        "Color": "黑色",
+        "Name": "C59981",
+        "Description": "插针结构:2x10P;间距:1.27mm;行距:1.27mm;圆针/方针:方针;安装方式:立贴;排数:双排;总PIN位数:20P;额定电流:3A;额定电压:-;配合针长度:3mm;塑高:1.5mm;端接针长度:-;触头材质:-;触头镀层:-;工作温度:-55℃~+105℃;颜色:黑色;",
+        "Unique ID": "ggee66351cc4c6f",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I3",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "Voltage - Supply": "2.7V~5.5V",
+        "Interface": "-",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Clock Frequency": "-",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "Value": "C59981",
+        "DeviceName": "1.27-2*10P立贴针",
+        "FootprintName": "HDR-SMD_20P-P1.27-V-M-R2-C10-S1.27-LS5.5-1",
+        "Device": "ec035a9d33693865",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "+5V_ESP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "ESP_SPI_SCK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "ESP_SPI_MOSI",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "ESP_SPI_MISO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "ESP_SPI_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "ESP_RDY",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "9": {
+          "name": "",
+          "number": "9",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "10": {
+          "name": "",
+          "number": "10",
+          "net": "ESP_U0RX",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "11": {
+          "name": "",
+          "number": "11",
+          "net": "ESP_U0TX",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "12": {
+          "name": "",
+          "number": "12",
+          "net": "ESP_BOOT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "13": {
+          "name": "",
+          "number": "13",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "14": {
+          "name": "",
+          "number": "14",
+          "net": "+5V_ESP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "15": {
+          "name": "",
+          "number": "15",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "16": {
+          "name": "",
+          "number": "16",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "17": {
+          "name": "",
+          "number": "17",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "18": {
+          "name": "",
+          "number": "18",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "19": {
+          "name": "",
+          "number": "19",
+          "net": "STAT_A",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "20": {
+          "name": "",
+          "number": "20",
+          "net": "STAT_K",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ggeddf838a39149": {
+      "props": {
+        "Footprint": "056bc37b8b21c0b1",
+        "Designator": "J3",
+        "LCSC Part Name": "J.PMST127220480143",
+        "Supplier Part": "C9900030172",
+        "Manufacturer": "",
+        "Manufacturer Part": "J.PMST127220480143",
+        "Supplier Footprint": "2X20PIN,1.27mm塑高4.3mm贴片双排排母",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "f66cef60bb9c411f89cf23a51de97292|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "HDR-SMD_40P-P1.27-V-F-R2-C20-LS5.0",
+        "3D Model Transform": "1015.74608,196.85,0,0,0,0,0,0,-15.748",
+        "Name": "C9900030172",
+        "Description": "",
+        "Unique ID": "ggeddf838a39149",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I4",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "Voltage - Supply": "2.7V~5.5V",
+        "Interface": "-",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Operating Temperature": "-40℃~+85℃",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Clock Frequency": "-",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "Value": "C9900030172",
+        "DeviceName": "J.PMST127220480143",
+        "FootprintName": "HDR-SMD_40P-P1.27-V-F-R2-C20-LS5.0",
+        "Device": "dfbade2a9abf1a92",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "+5V_ESP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "+5V_ESP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "ESP_U0TX",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "ESP_U0RX",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "ESP_BOOT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "LA_CH1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "LA_CH0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "9": {
+          "name": "",
+          "number": "9",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "10": {
+          "name": "",
+          "number": "10",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "11": {
+          "name": "",
+          "number": "11",
+          "net": "LA_CH3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "12": {
+          "name": "",
+          "number": "12",
+          "net": "LA_CH2",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "13": {
+          "name": "",
+          "number": "13",
+          "net": "LA_CH5",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "14": {
+          "name": "",
+          "number": "14",
+          "net": "LA_CH4",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "15": {
+          "name": "",
+          "number": "15",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "16": {
+          "name": "",
+          "number": "16",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "17": {
+          "name": "",
+          "number": "17",
+          "net": "LA_CH7",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "18": {
+          "name": "",
+          "number": "18",
+          "net": "LA_CH6",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "19": {
+          "name": "",
+          "number": "19",
+          "net": "LA_CH9",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "20": {
+          "name": "",
+          "number": "20",
+          "net": "LA_CH8",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "21": {
+          "name": "",
+          "number": "21",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "22": {
+          "name": "",
+          "number": "22",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "23": {
+          "name": "",
+          "number": "23",
+          "net": "LA_CH11",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "24": {
+          "name": "",
+          "number": "24",
+          "net": "LA_CH10",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "25": {
+          "name": "",
+          "number": "25",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "26": {
+          "name": "",
+          "number": "26",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "27": {
+          "name": "",
+          "number": "27",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "28": {
+          "name": "",
+          "number": "28",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "29": {
+          "name": "",
+          "number": "29",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "30": {
+          "name": "",
+          "number": "30",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "31": {
+          "name": "",
+          "number": "31",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "32": {
+          "name": "",
+          "number": "32",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "33": {
+          "name": "",
+          "number": "33",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "34": {
+          "name": "",
+          "number": "34",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "35": {
+          "name": "",
+          "number": "35",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "36": {
+          "name": "",
+          "number": "36",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "37": {
+          "name": "",
+          "number": "37",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "38": {
+          "name": "",
+          "number": "38",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "39": {
+          "name": "",
+          "number": "39",
+          "net": "STAT_K",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "40": {
+          "name": "",
+          "number": "40",
+          "net": "STAT_A",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ggea4c449743da4": {
+      "props": {
+        "Footprint": "b0059e3e59af8929",
+        "Designator": "R1",
+        "LCSC Part Name": "厚膜电阻 10kΩ ±1% 100mW",
+        "Supplier Part": "C25804",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1002T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "fc143cca1e79419f9cd78b61e9279f08|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "10kΩ",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "Unique ID": "ggea4c449743da4",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I6",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "Voltage - Supply": "2.7V~5.5V",
+        "Interface": "-",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Clock Frequency": "-",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "DeviceName": "0603WAF1002T5E",
+        "FootprintName": "R0603",
+        "Device": "1ac6ddf29e3ce093",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CORE_RUN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "+3V3_MOD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge8fbc27df47a8": {
+      "props": {
+        "Footprint": "b0059e3e59af8929",
+        "Designator": "R2",
+        "LCSC Part Name": "厚膜电阻 10kΩ ±1% 100mW",
+        "Supplier Part": "C25804",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1002T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "fc143cca1e79419f9cd78b61e9279f08|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "10kΩ",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge8fbc27df47a8",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I7",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "Voltage - Supply": "2.7V~5.5V",
+        "Interface": "-",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Clock Frequency": "-",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "DeviceName": "0603WAF1002T5E",
+        "FootprintName": "R0603",
+        "Device": "1ac6ddf29e3ce093",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "NAND_WP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "+3V3_MOD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge726a3d458a10": {
+      "props": {
+        "Footprint": "b0059e3e59af8929",
+        "Designator": "R3",
+        "LCSC Part Name": "厚膜电阻 10kΩ ±1% 100mW",
+        "Supplier Part": "C25804",
+        "Manufacturer": "UNI-ROYAL(厚声)",
+        "Manufacturer Part": "0603WAF1002T5E",
+        "Supplier Footprint": "0603",
+        "JLCPCB Part Class": "Basic Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0603WAF1002T5E/26547.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "fc143cca1e79419f9cd78b61e9279f08|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Type": "厚膜电阻",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Temperature Coefficient": "±100ppm/℃",
+        "Operating Temperature": "-55℃~+155℃",
+        "Name": "10kΩ",
+        "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "Unique ID": "gge726a3d458a10",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I8",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "Voltage - Supply": "2.7V~5.5V",
+        "Interface": "-",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Clock Frequency": "-",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "DeviceName": "0603WAF1002T5E",
+        "FootprintName": "R0603",
+        "Device": "1ac6ddf29e3ce093",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "NAND_HOLD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "+3V3_MOD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ggea2f052a9a2c2": {
+      "props": {
+        "Footprint": "ff2b783349afc788",
+        "Designator": "U1",
+        "LCSC Part Name": "完整8位、32 MSPS AD",
+        "Supplier Part": "RP2350B-MINI-A",
+        "Manufacturer": "SpotPear",
+        "Manufacturer Part": "RP2350B-MINI-A",
+        "Supplier Footprint": "SSOP-28-208mil",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/AD9280ARSZ/682996.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model Title": "R0603",
+        "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+        "Value": "RP2350B-MINI-A",
+        "Name": "RP2350B-MINI-A",
+        "Description": "分辨率(位):8;采样率:32MHz;工作电压:2.7V~5.5V;接口类型:-;",
+        "Unique ID": "ggea2f052a9a2c2",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I1",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "Voltage - Supply": "2.7V~5.5V",
+        "Interface": "-",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Operating Temperature": "-40℃~+85℃",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Clock Frequency": "-",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "DeviceName": "RP2350B-MINI-A",
+        "FootprintName": "RP2350B-MINI-A-58P",
+        "Device": "b79dce084aaf015b",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ADC_D0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "ADC_D1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "ADC_D2",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "ADC_D3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "ADC_D4",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "ADC_D5",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "ADC_D6",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "ADC_D7",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "9": {
+          "name": "",
+          "number": "9",
+          "net": "DAC_D0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "10": {
+          "name": "",
+          "number": "10",
+          "net": "DAC_D1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "11": {
+          "name": "",
+          "number": "11",
+          "net": "DAC_D2",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "12": {
+          "name": "",
+          "number": "12",
+          "net": "DAC_D3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "13": {
+          "name": "",
+          "number": "13",
+          "net": "DAC_D4",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "14": {
+          "name": "",
+          "number": "14",
+          "net": "DAC_D5",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "15": {
+          "name": "",
+          "number": "15",
+          "net": "DAC_D6",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "16": {
+          "name": "",
+          "number": "16",
+          "net": "DAC_D7",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "17": {
+          "name": "",
+          "number": "17",
+          "net": "ADC_CLK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "18": {
+          "name": "",
+          "number": "18",
+          "net": "ADC_OE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "19": {
+          "name": "",
+          "number": "19",
+          "net": "DAC_CLK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "20": {
+          "name": "",
+          "number": "20",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "21": {
+          "name": "",
+          "number": "21",
+          "net": "LA_CH1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "22": {
+          "name": "",
+          "number": "22",
+          "net": "LA_CH2",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "23": {
+          "name": "",
+          "number": "23",
+          "net": "LA_CH3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "24": {
+          "name": "",
+          "number": "24",
+          "net": "LA_CH4",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "25": {
+          "name": "",
+          "number": "25",
+          "net": "LA_CH5",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "26": {
+          "name": "",
+          "number": "26",
+          "net": "LA_CH0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "27": {
+          "name": "",
+          "number": "27",
+          "net": "LA_CH6",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "28": {
+          "name": "",
+          "number": "28",
+          "net": "LA_CH7",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "29": {
+          "name": "",
+          "number": "29",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "30": {
+          "name": "",
+          "number": "30",
+          "net": "CORE_RUN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "31": {
+          "name": "",
+          "number": "31",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "32": {
+          "name": "",
+          "number": "32",
+          "net": "LA_CH8",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "33": {
+          "name": "",
+          "number": "33",
+          "net": "LA_CH9",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "34": {
+          "name": "",
+          "number": "34",
+          "net": "LA_CH10",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "35": {
+          "name": "",
+          "number": "35",
+          "net": "LA_CH11",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "36": {
+          "name": "",
+          "number": "36",
+          "net": "NAND_MISO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "37": {
+          "name": "",
+          "number": "37",
+          "net": "NAND_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "38": {
+          "name": "",
+          "number": "38",
+          "net": "NAND_SCK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "39": {
+          "name": "",
+          "number": "39",
+          "net": "NAND_MOSI",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "40": {
+          "name": "",
+          "number": "40",
+          "net": "AFE_GAIN1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "41": {
+          "name": "",
+          "number": "41",
+          "net": "AFE_GAIN2",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "42": {
+          "name": "",
+          "number": "42",
+          "net": "TRIG_IN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "43": {
+          "name": "",
+          "number": "43",
+          "net": "AFE_ACDC",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "44": {
+          "name": "",
+          "number": "44",
+          "net": "ADC1_OTR",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "45": {
+          "name": "",
+          "number": "45",
+          "net": "ESP_RDY",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "46": {
+          "name": "",
+          "number": "46",
+          "net": "ADC2_OTR",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "47": {
+          "name": "",
+          "number": "47",
+          "net": "TRIG_OUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "48": {
+          "name": "",
+          "number": "48",
+          "net": "ESP_SPI_MISO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "49": {
+          "name": "",
+          "number": "49",
+          "net": "ESP_SPI_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "50": {
+          "name": "",
+          "number": "50",
+          "net": "ESP_SPI_SCK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "51": {
+          "name": "",
+          "number": "51",
+          "net": "ESP_SPI_MOSI",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "52": {
+          "name": "",
+          "number": "52",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "53": {
+          "name": "",
+          "number": "53",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "54": {
+          "name": "",
+          "number": "54",
+          "net": "+3V3_MOD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "55": {
+          "name": "",
+          "number": "55",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "56": {
+          "name": "",
+          "number": "56",
+          "net": "MOD_5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "57": {
+          "name": "",
+          "number": "57",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "58": {
+          "name": "",
+          "number": "58",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ggea8d18753d666": {
+      "props": {
+        "Footprint": "85362577bd594c94",
+        "Designator": "U2",
+        "LCSC Part Name": "3V 2G-BIT SLC QSPI NAND闪存，支持双/四SPI、缓冲读取和顺序读取",
+        "Supplier Part": "C17395635",
+        "Manufacturer": "Winbond(华邦)",
+        "Manufacturer Part": "W25N02KVZEIU",
+        "Supplier Footprint": "WSON-8(6x8)",
+        "JLCPCB Part Class": "Extended Part",
+        "Datasheet": "https://item.szlcsc.com/datasheet/W25N02KVZEIU/18524812.html",
+        "Supplier": "LCSC",
+        "Add into BOM": "yes",
+        "3D Model": "bb4a4c71315f41a9a976228f99a64e6f|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "WSON-8_L8.0-W6.0-P1.27-BL-EP",
+        "3D Model Transform": "315.7474,236.22,0,90,0,0,0,0,0",
+        "Memory Size": "2Gbit",
+        "Interface": "SPI",
+        "Clock Frequency": "104MHz",
+        "Voltage - Supply": "2.7V~3.6V",
+        "Write Cycle Time(tWC)": "-",
+        "Page Program time (TPP)": "700us",
+        "Block Erase Time(tBE)": "2ms",
+        "Data Retention - TDR (Year)": "10年",
+        "Operating Temperature": "-40℃~+85℃",
+        "Standby Supply Current": "10uA",
+        "Program / Erase Cycles": "6万次",
+        "Name": "W25N02KVZEIU",
+        "Description": "存储容量:2Gbit;时钟频率(fc):104MHz;工作电压:2.7V~3.6V;",
+        "Unique ID": "ggea8d18753d666",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "$1I5",
+        "Resolution(Bits)": "8",
+        "Sampling Rate": "32MHz",
+        "number of channels": "1",
+        "differential input": "是",
+        "Integral non - linearity": "0.3LSB",
+        "Signal-to-Noise Ratio": "48dB",
+        "Clock/Oscillator": "外置",
+        "Voltage Reference": "内置",
+        "Voltage Reference Drift": "-",
+        "Programmable Gain": "-",
+        "Temperature Sensors": "-",
+        "ADC architecture": "Pipeline",
+        "Data rate": "-",
+        "Quiescent Current (Iq)": "-",
+        "Full-Scale Range(FSR)": "-",
+        "Value": "W25N02KVZEIU",
+        "DeviceName": "W25N02KVZEIU",
+        "FootprintName": "WSON-8_L8.0-W6.0-P1.27-BL-EP",
+        "Device": "1abc4438dbc2a58e",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "NAND_CS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "NAND_MISO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "NAND_WP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "NAND_MOSI",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "NAND_SCK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "NAND_HOLD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "+3V3_MOD",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "9": {
+          "name": "",
+          "number": "9",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    }
+  },
+  "designRule": {
+    "trackPhysics": {
+      "copperThickness1oz": {
+        "name": "copperThickness1oz",
+        "isDefault": true,
+        "unit": "mm",
+        "strokeValue": {
+          "1": {
+            "default": 0.254,
+            "min": 0.127,
+            "max": 2.54
+          }
+        }
+      },
+      "copperThickness2oz": {
+        "name": "copperThickness2oz",
+        "isDefault": false,
+        "unit": "mm",
+        "strokeValue": {
+          "1": {
+            "default": 0.254,
+            "min": 0.20299934,
+            "max": 2.54
+          }
+        }
+      }
+    },
+    "netRule": {
+      "LIM_OUT": {
+        "net": "LIM_OUT",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ILIM": {
+        "net": "ILIM",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LOAD_EN": {
+        "net": "LOAD_EN",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "EN_HOLD": {
+        "net": "EN_HOLD",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_D0": {
+        "net": "ADC_D0",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_D1": {
+        "net": "ADC_D1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "GND": {
+        "net": "GND",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_D2": {
+        "net": "ADC_D2",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_D3": {
+        "net": "ADC_D3",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CORE_RUN": {
+        "net": "CORE_RUN",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "+3V3_MOD": {
+        "net": "+3V3_MOD",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "MOD_5V": {
+        "net": "MOD_5V",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "NAND_CS": {
+        "net": "NAND_CS",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "NAND_WP": {
+        "net": "NAND_WP",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "NAND_MISO": {
+        "net": "NAND_MISO",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "NAND_HOLD": {
+        "net": "NAND_HOLD",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "NAND_MOSI": {
+        "net": "NAND_MOSI",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "NAND_SCK": {
+        "net": "NAND_SCK",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "+5V_SYS": {
+        "net": "+5V_SYS",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_D5": {
+        "net": "ADC_D5",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_D4": {
+        "net": "ADC_D4",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_D7": {
+        "net": "ADC_D7",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_D6": {
+        "net": "ADC_D6",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_OE": {
+        "net": "ADC_OE",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_CLK": {
+        "net": "ADC_CLK",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC2_OTR": {
+        "net": "ADC2_OTR",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC1_OTR": {
+        "net": "ADC1_OTR",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DAC_D1": {
+        "net": "DAC_D1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DAC_D0": {
+        "net": "DAC_D0",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DAC_D3": {
+        "net": "DAC_D3",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DAC_D2": {
+        "net": "DAC_D2",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DAC_D5": {
+        "net": "DAC_D5",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DAC_D4": {
+        "net": "DAC_D4",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DAC_D7": {
+        "net": "DAC_D7",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DAC_D6": {
+        "net": "DAC_D6",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "AFE_ACDC": {
+        "net": "AFE_ACDC",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DAC_CLK": {
+        "net": "DAC_CLK",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "AFE_GAIN2": {
+        "net": "AFE_GAIN2",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "AFE_GAIN1": {
+        "net": "AFE_GAIN1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TRIG_OUT": {
+        "net": "TRIG_OUT",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TRIG_IN": {
+        "net": "TRIG_IN",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "+5V_ESP": {
+        "net": "+5V_ESP",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ESP_SPI_SCK": {
+        "net": "ESP_SPI_SCK",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ESP_SPI_MOSI": {
+        "net": "ESP_SPI_MOSI",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ESP_SPI_MISO": {
+        "net": "ESP_SPI_MISO",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ESP_SPI_CS": {
+        "net": "ESP_SPI_CS",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ESP_RDY": {
+        "net": "ESP_RDY",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ESP_U0RX": {
+        "net": "ESP_U0RX",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ESP_U0TX": {
+        "net": "ESP_U0TX",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ESP_BOOT": {
+        "net": "ESP_BOOT",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH1": {
+        "net": "LA_CH1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH0": {
+        "net": "LA_CH0",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH3": {
+        "net": "LA_CH3",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH2": {
+        "net": "LA_CH2",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH5": {
+        "net": "LA_CH5",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH4": {
+        "net": "LA_CH4",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH7": {
+        "net": "LA_CH7",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH6": {
+        "net": "LA_CH6",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH9": {
+        "net": "LA_CH9",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH8": {
+        "net": "LA_CH8",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH11": {
+        "net": "LA_CH11",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LA_CH10": {
+        "net": "LA_CH10",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "STAT_A": {
+        "net": "STAT_A",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "STAT_K": {
+        "net": "STAT_K",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "USB_DP_CORE": {
+        "net": "USB_DP_CORE",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "USB_DM_CORE": {
+        "net": "USB_DM_CORE",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "MOD_USB_DP": {
+        "net": "MOD_USB_DP",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "MOD_USB_DM": {
+        "net": "MOD_USB_DM",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      }
+    }
+  },
+  "netClass": {},
+  "equalLengthNetGroup": {},
+  "differentialPair": {},
+  "differentialPairGroups": {}
+}

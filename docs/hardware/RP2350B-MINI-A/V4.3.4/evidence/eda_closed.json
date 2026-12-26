@@ -1,0 +1,6 @@
+{
+  "date": "2026-12-27T02:43:51.561205+08:00",
+  "sessions": [],
+  "processes": [],
+  "match": "ps -A -o pid=,comm= | grep -iE \"lceda-pro|嘉立创EDA\""
+}

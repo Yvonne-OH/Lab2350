@@ -1,0 +1,17 @@
+{
+  "file": "Bottom_IO_3D.step",
+  "size_bytes": 38226633,
+  "entities": 587979,
+  "dups": 0,
+  "dangling": 0,
+  "bbox_mm": [
+    4.0127,
+    -0.0373,
+    -1.3063,
+    45.9874,
+    71.9874,
+    8.5937
+  ],
+  "solids": 618,
+  "invalid": []
+}

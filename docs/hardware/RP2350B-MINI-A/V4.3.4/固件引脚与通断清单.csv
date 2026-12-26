@@ -1,0 +1,20 @@
+﻿U1脚,功能,网络,原理图_板内与跨板同名端点,实物验证
+1,5V,+5V_ESP,Top.C1.1(1) / Top.C2.1(1) / Top.J1.1(1) / Top.J1.13(13) / Mid.J2.2(2) / Mid.J2.14(14) / Mid.J3.1(1) / Mid.J3.2(2) / Bottom.U29.3(CE#) / Bottom.U29.6(VOUT) / Bottom.J4.1(1) / Bottom.J4.2(2),未测
+2,GND,GND,三板 GND,未测
+3,3V3_OUT,+3V3_ESP,Top.R9.1(1) / Top.C3.1(1) / Top.C4.1(1) / Top.C5.1(1) / Top.J2.2(2) / Top.R1.2(2) / Top.R2.2(2) / Top.R3.2(2) / Top.R4.2(2) / Top.R5.2(2) / Top.R6.2(2) / Top.R7.2(2) / Top.R8.2(2) / Top.U2.16(VDD),未测
+4,IO0,ESP_RDY,Top.J1.7(7) / Top.R5.1(1) / Mid.J2.8(8) / Mid.U1.45(GP41),未测
+5,IO1,ESP_SPI_CS,Top.J1.8(8) / Top.R4.1(1) / Mid.J2.7(7) / Mid.U1.49(GP45),未测
+6,IO2,TFT_DC,Top.J2.6(6),未测
+7,IO3,TFT_RES,Top.J2.5(5) / Top.R3.1(1),未测
+8,IO4,ESP_SPI_SCK,Top.J1.4(4) / Mid.J2.3(3) / Mid.U1.50(GP46),未测
+9,IO5,ESP_SPI_MOSI,Top.J1.3(3) / Mid.J2.4(4) / Mid.U1.51(GP47),未测
+10,IO6,ESP_SPI_MISO,Top.J1.5(5) / Mid.J2.6(6) / Mid.U1.48(GP44),未测
+11,IO7,NC,,未测
+12,IO8,TFT_CS,Top.J2.7(7) / Top.R2.1(1),未测
+13,IO9,TFT_SCK,Top.J2.3(3) / Top.R7.1(1) / Top.U2.14(SCL),未测
+14,IO10,TFT_MOSI,Top.J2.4(4) / Top.R8.1(1) / Top.U2.15(SDA),未测
+15,USB_D+,NC,,未测
+16,USB_D-,NC,,未测
+17,RX_12,ESP_U0RX,Top.J1.9(9) / Mid.J2.10(10) / Mid.J3.4(4) / Bottom.J4.3(3),未测
+18,TX_11,ESP_U0TX,Top.J1.12(12) / Mid.J2.11(11) / Mid.J3.3(3) / Bottom.J4.4(4),未测
+19,P4_IO28,ESP_BOOT,Top.J1.11(11) / Top.R1.1(1) / Mid.J2.12(12) / Mid.J3.6(6) / Bottom.SW3.1(1) / Bottom.J4.5(5),未测

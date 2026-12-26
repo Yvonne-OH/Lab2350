@@ -1,0 +1,17 @@
+{
+  "file": "Mid_Core_3D.step",
+  "size_bytes": 51512012,
+  "entities": 797128,
+  "dups": 0,
+  "dangling": 0,
+  "bbox_mm": [
+    4.0127,
+    -0.0373,
+    -4.5,
+    45.9874,
+    45.9874,
+    6.8187
+  ],
+  "solids": 108,
+  "invalid": []
+}

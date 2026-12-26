@@ -1,0 +1,34 @@
+[
+  {
+    "width": 1440,
+    "images": 29,
+    "totals": [
+      "¥207.50 单套净值",
+      "¥232.71 单套净值",
+      "¥362.83 单套净值"
+    ],
+    "headers": 14,
+    "amount": "58 行 · 166 件 · ¥207.50",
+    "errors": [],
+    "filters": true,
+    "zoom": true,
+    "pricing": true,
+    "offline": true
+  },
+  {
+    "width": 390,
+    "images": 29,
+    "totals": [
+      "¥207.50 单套净值",
+      "¥232.71 单套净值",
+      "¥362.83 单套净值"
+    ],
+    "headers": 14,
+    "amount": "58 行 · 166 件 · ¥207.50",
+    "errors": [],
+    "filters": true,
+    "zoom": true,
+    "pricing": true,
+    "offline": true
+  }
+]

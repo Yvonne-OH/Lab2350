@@ -1,0 +1,4 @@
+﻿board,refs,pins,rats,DRC,ERC,arcs,hard_open,hard_via,hard_pad,hard_junction
+Top_RF_Display,20,107,0,0,16,77,0,3,0,0
+Mid_Core,23,215,0,0,10,303,0,8,0,1
+Bottom_IO,123,505,0,0,45,655,0,34,0,3

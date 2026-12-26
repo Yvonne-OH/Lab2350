@@ -1,0 +1,70 @@
+[
+  {
+    "file": "Top_RF_Display_3D.step",
+    "size_bytes": 55966644,
+    "entities": 918793,
+    "dups": 0,
+    "dangling": 0,
+    "bbox_mm": [
+      3.563,
+      -0.0373,
+      -4.95,
+      49.1827,
+      47.2546,
+      1.6937
+    ],
+    "solids": 341,
+    "invalid": []
+  },
+  {
+    "file": "Mid_Core_3D.step",
+    "size_bytes": 51512012,
+    "entities": 797128,
+    "dups": 0,
+    "dangling": 0,
+    "bbox_mm": [
+      4.0127,
+      -0.0373,
+      -4.5,
+      45.9874,
+      45.9874,
+      6.8187
+    ],
+    "solids": 108,
+    "invalid": []
+  },
+  {
+    "file": "Bottom_IO_3D.step",
+    "size_bytes": 38226633,
+    "entities": 587979,
+    "dups": 0,
+    "dangling": 0,
+    "bbox_mm": [
+      4.0127,
+      -0.0373,
+      -1.3063,
+      45.9874,
+      71.9874,
+      8.5937
+    ],
+    "solids": 618,
+    "invalid": []
+  },
+  {
+    "file": "RP2350B_V4.3.4_Full_Assembly_3D.step",
+    "size_bytes": 264798108,
+    "entities": 4025382,
+    "dups": 0,
+    "dangling": 0,
+    "bbox_mm": [
+      3.563,
+      -0.0373,
+      -1.3063,
+      49.1827,
+      71.9874,
+      22.9311
+    ],
+    "solids": 1090,
+    "invalid": []
+  }
+]

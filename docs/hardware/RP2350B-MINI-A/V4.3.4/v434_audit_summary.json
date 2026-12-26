@@ -1,0 +1,62 @@
+{
+  "Top_RF_Display": {
+    "named_nets": 23,
+    "shorts": 0,
+    "opens": 0,
+    "min_mh_cu_mm": 2.909,
+    "gko_bounds": [
+      3.873,
+      -0.177,
+      46.127,
+      46.127
+    ],
+    "rf_cutout_cu_mm2": 0.0,
+    "comps": 20,
+    "pins": 107,
+    "tracks": 207,
+    "arcs": 77,
+    "vias": 56,
+    "rats": 0,
+    "drc": 0
+  },
+  "Mid_Core": {
+    "named_nets": 64,
+    "shorts": 0,
+    "opens": 0,
+    "min_mh_cu_mm": 2.909,
+    "gko_bounds": [
+      3.873,
+      -0.177,
+      46.127,
+      46.127
+    ],
+    "rf_cutout_cu_mm2": 0.0,
+    "comps": 23,
+    "pins": 215,
+    "tracks": 649,
+    "arcs": 303,
+    "vias": 168,
+    "rats": 0,
+    "drc": 0
+  },
+  "Bottom_IO": {
+    "named_nets": 120,
+    "shorts": 0,
+    "opens": 0,
+    "min_mh_cu_mm": 2.909,
+    "gko_bounds": [
+      3.873,
+      -0.177,
+      46.127,
+      72.127
+    ],
+    "rf_cutout_cu_mm2": 0.0,
+    "comps": 123,
+    "pins": 505,
+    "tracks": 1437,
+    "arcs": 655,
+    "vias": 371,
+    "rats": 0,
+    "drc": 0
+  }
+}

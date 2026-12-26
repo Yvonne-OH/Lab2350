@@ -1,0 +1,7 @@
+﻿board,side,mask_overlap_mm2,mask_gap_mm,rf_cutout_overlap_mm2
+Top_RF_Display,front,0.0,999.0,0.0
+Top_RF_Display,back,0.0,0.0533,0.0
+Mid_Core,front,0.0,0.0572,0.0
+Mid_Core,back,0.0,0.0533,0.0
+Bottom_IO,front,0.0,0.142,0.0
+Bottom_IO,back,0.0,0.4101,0.0

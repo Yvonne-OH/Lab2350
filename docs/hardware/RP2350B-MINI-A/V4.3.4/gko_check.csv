@@ -1,0 +1,4 @@
+﻿board,xmin,xmax,ymin,ymax,objects
+Top_RF_Display,3.873,46.127,-0.177,46.127,24
+Mid_Core,3.873,46.127,-0.177,46.127,8
+Bottom_IO,3.873,46.127,-0.177,72.127,8
