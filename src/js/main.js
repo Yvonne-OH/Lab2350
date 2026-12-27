@@ -21,7 +21,7 @@ import {
   decodeLIN, decodeCAN, decodeI2S, decodeManchester,
 } from './dsp/protocols.js';
 import { SELF_TEST_PATTERNS, decodeDefaultConfig } from './dsp/selfTest.js';
-import { formatSI, formatVoltage } from './dsp/measure.js';
+import { formatSI, formatVoltage, measureChannel } from './dsp/measure.js';
 import { ScopeView } from './views/scope.js';
 import { LogicView, LOGIC_COLORS } from './views/logic.js';
 import { GeneratorView } from './views/generator.js';
@@ -169,6 +169,12 @@ function setBarOf(id, t) {
   if (bar) bar.style.setProperty('--w', `${(clamp(t, 0, 1) * 100).toFixed(1)}%`);
 }
 
+/** Set a gauge-strip / VU bar width (0..1). */
+function setBarW(barId, t) {
+  const bar = $(barId);
+  if (bar) bar.style.setProperty('--w', `${(clamp(t, 0, 1) * 100).toFixed(1)}%`);
+}
+
 function bindSegmented(container, onChange) {
   container.addEventListener('click', e => {
     const btn = e.target.closest('.seg-btn');
@@ -216,6 +222,7 @@ const spectrumView = new SpectrumView($('spectrum-canvas'), $('waterfall-canvas'
     const sp = state.spectrum;
     sp.centerHz = cfg.centerHz; sp.spanHz = cfg.spanHz; sp.rbwHz = cfg.rbwHz;
     $('spec-center').value = String(Math.round(cfg.centerHz / 1e6));
+    syncKnob($('spec-center'));
     $('spec-span').value = String(Math.round(cfg.spanHz / 1e6));
     $('spec-rbw').value = String(cfg.rbwHz);
     syncSelectGroup('spec-span');
@@ -226,6 +233,7 @@ const spectrumView = new SpectrumView($('spectrum-canvas'), $('waterfall-canvas'
   onMarkerChange: hz => {
     state.spectrum.markerHz = hz;
     $('spec-marker-freq').value = String((hz / 1e6).toFixed(1));
+    syncKnob($('spec-marker-freq'));
     updateSpectrumReadouts();
     pushSpectrumConfig();
   },
@@ -277,6 +285,77 @@ function refreshMeasurementStrip() {
   for (const [id, val] of Object.entries(map)) {
     $(id).textContent = val;
     setBarOf(id, bars[id] ?? 0);
+  }
+  if (scopeView.xy) updateXYReadouts();
+}
+
+/** Lissajous analysis: fundamental of each axis, Y:X ratio and phase difference. */
+function updateXYReadouts() {
+  const a = scopeView.data[0], b = scopeView.data[1];
+  const sr = scopeView.sampleRate;
+  if (!a || !b || !a.length || !b.length) {
+    $('xy-freq-x').textContent = '—'; $('xy-freq-y').textContent = '—';
+    $('xy-ratio').textContent = '—'; $('xy-phase').textContent = '—';
+    for (const id of ['xy-bar-x', 'xy-bar-y', 'xy-bar-ratio', 'xy-bar-phase']) setBarW(id, 0);
+    for (const id of ['xy-led-x', 'xy-led-y', 'xy-led-ratio', 'xy-led-phase']) $(id).className = 'led idle';
+    return;
+  }
+  const mx = measureChannel(a, sr), my = measureChannel(b, sr);
+  const fx = mx?.frequency || null, fy = my?.frequency || null;
+
+  // X axis (CH1)
+  if (fx) {
+    $('xy-freq-x').textContent = formatSI(fx, 'Hz', 3);
+    setBarW('xy-bar-x', clamp((Math.log10(fx) - 1) / 5, 0, 1));
+    $('xy-led-x').className = 'led on';
+  } else {
+    $('xy-freq-x').textContent = '—'; setBarW('xy-bar-x', 0); $('xy-led-x').className = 'led idle';
+  }
+  // Y axis (CH2)
+  if (fy) {
+    $('xy-freq-y').textContent = formatSI(fy, 'Hz', 3);
+    setBarW('xy-bar-y', clamp((Math.log10(fy) - 1) / 5, 0, 1));
+    $('xy-led-y').className = 'led on';
+  } else {
+    $('xy-freq-y').textContent = '—'; setBarW('xy-bar-y', 0); $('xy-led-y').className = 'led idle';
+  }
+
+  // Frequency ratio Y : X
+  if (fx && fy) {
+    const ratio = fy / fx;
+    const locked = Math.abs(ratio - Math.round(ratio)) / Math.max(1, ratio) < 0.03;
+    $('xy-ratio').textContent = `${ratio.toFixed(2)} : 1`;
+    setBarW('xy-bar-ratio', clamp(ratio / 4, 0, 1));
+    $('xy-led-ratio').className = `led ${locked ? 'on' : 'warn'}`;
+  } else {
+    $('xy-ratio').textContent = '—'; setBarW('xy-bar-ratio', 0); $('xy-led-ratio').className = 'led idle';
+  }
+
+  // Phase difference: only meaningful when both axes share the same fundamental
+  const sameFreq = fx && fy && Math.abs(fx - fy) / Math.max(fx, fy) < 0.03;
+  if (sameFreq) {
+    const f = (fx + fy) / 2, w = (2 * Math.PI * f) / sr;
+    const n = Math.min(a.length, b.length);
+    let ma = 0, mb = 0;
+    for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; }
+    ma /= n; mb /= n;
+    let xc = 0, xs = 0, yc = 0, ys = 0;
+    for (let i = 0; i < n; i++) {
+      const c = Math.cos(w * i), s = Math.sin(w * i);
+      const av = a[i] - ma, bv = b[i] - mb;
+      xc += av * c; xs += av * s; yc += bv * c; ys += bv * s;
+    }
+    let dphi = (Math.atan2(ys, yc) - Math.atan2(xs, xc)) * 180 / Math.PI;
+    while (dphi > 180) dphi -= 360;
+    while (dphi < -180) dphi += 360;
+    $('xy-phase').textContent = `${dphi >= 0 ? '+' : ''}${dphi.toFixed(1)}°`;
+    const phaseFrac = (dphi + 180) / 360;
+    setBarW('xy-bar-phase', phaseFrac);
+    $('xy-led-phase').className = `led ${Math.abs(Math.abs(dphi) - 90) < 8 ? 'on' : 'warn'}`;
+  } else {
+    $('xy-phase').textContent = '非同频';
+    setBarW('xy-bar-phase', 0);
+    $('xy-led-phase').className = 'led idle';
   }
 }
 
@@ -551,7 +630,30 @@ function updateSpectrumReadouts() {
   setBarOf('sp-sweeptime', m.sweepTimeMs / 500);
   $('spec-marker-power').value = m.markerDbm == null ? '—' : m.markerDbm.toFixed(1);
   $('spec-cursor-readout').textContent = `M1 ${formatSI(sp.markerHz, 'Hz', 3)} · ${m.markerDbm == null ? '—' : m.markerDbm.toFixed(1) + ' dBm'}`;
+  // Gauge strip: headroom below reference, averaging, attenuation
+  const refDbm = Number(sp.refLevelDbm ?? -20);
+  const margin = m.peakPowerDbm - refDbm;
+  setBarW('spec-bar-level', (m.peakPowerDbm - (refDbm - 60)) / 60);
+  $('spec-level-margin').textContent = `${margin >= 0 ? '+' : ''}${margin.toFixed(1)} dB`;
+  $('spec-led-level').className = `led ${margin > -1 ? 'err' : margin > -8 ? 'warn' : 'on'}`;
+  const avgN = Number(sp.avgCount || 1);
+  setBarW('spec-bar-avg', avgN / 16);
+  $('spec-avg-gauge').textContent = `${avgN}×`;
+  $('spec-led-avg').className = `led ${avgN > 1 ? 'on' : 'idle'}`;
+  const attnDb = Number(sp.attenuationDb || 0);
+  setBarW('spec-bar-attn', attnDb / 30);
+  $('spec-attn-gauge').textContent = `${attnDb} dB`;
+  $('spec-led-attn').className = `led ${attnDb > 0 ? 'warn' : 'idle'}`;
   renderPeakList();
+}
+
+function setSpectrumSweepUI(running) {
+  const bar = $('spec-bar-sweep');
+  if (bar) bar.classList.toggle('is-live', running);
+  const led = $('spec-led-sweep');
+  if (led) led.className = `led ${running ? 'on' : 'warn'}`;
+  const pct = $('spec-sweep-pct');
+  if (pct) pct.textContent = running ? '扫描中' : '100%';
 }
 
 function renderPeakList() {
@@ -599,6 +701,7 @@ function startSpectrumRun(toastUser = true) {
   btn.textContent = '扫描中';
   btn.classList.add('running');
   setPill($('spec-state'), '扫描中', 'ok');
+  setSpectrumSweepUI(true);
   const loop = async () => {
     if (!state.spectrum.running || token !== state.spectrum.loopToken) return;
     if (state.currentView === 'spectrum') {
@@ -620,6 +723,7 @@ function stopSpectrumRun(toastUser = true) {
   btn.textContent = '连续扫描';
   btn.classList.remove('running');
   setPill($('spec-state'), '已停止', 'stopped');
+  setSpectrumSweepUI(false);
   if (state.client?.connected) state.client.sendRaw(CMD.SPECTRUM_STOP).catch(() => {});
   if (toastUser) toast('频谱扫描已停止');
 }
@@ -655,7 +759,7 @@ function exportSpectrumPng() {
 function runLogicDecoder() {
   const L = state.logic;
   const v = L.values;
-  if (!v.length) { L.packets = []; return []; }
+  if (!v.length) { L.packets = []; updateLogicGauges(); return []; }
   let pkts = [];
   switch (L.decoder) {
     case 'uart': pkts = decodeUART(v, L.sampleRate, { channel: L.uart.channel, baud: L.uart.baud }); break;
@@ -674,7 +778,54 @@ function runLogicDecoder() {
   logicView.setPackets(pkts);
   $('logic-packet-count').textContent = `${pkts.length} 个解码包`;
   renderPacketTable(pkts);
+  updateLogicGauges();
   return pkts;
+}
+
+/** Refresh logic analyzer activity LEDs, micro meters and the gauge strip. */
+function updateLogicGauges() {
+  const L = state.logic, v = L.values, n = v.length;
+  let active = 0;
+  for (let ch = 0; ch < 8; ch++) {
+    let edges = 0;
+    if (n > 1) {
+      const bit = 1 << ch;
+      let prev = (v[0] & bit) !== 0;
+      for (let i = 1; i < n; i++) {
+        const cur = (v[i] & bit) !== 0;
+        if (cur !== prev) { edges++; prev = cur; }
+      }
+    }
+    const on = edges > 0;
+    if (on) active++;
+    const led = $(`logic-led-d${ch}`);
+    if (led) led.className = `led ch-led ${on ? 'on' : 'idle'}`;
+    const act = $(`logic-act-d${ch}`);
+    if (act) act.style.setProperty('--w', `${(clamp(Math.sqrt(edges / Math.max(1, n)) * 6, 0, 1) * 100).toFixed(1)}%`);
+    const row = led?.closest('.channel-name-row');
+    if (row) row.title = `D${ch} · ${on ? `${edges} 次翻转` : '无跳变'}`;
+  }
+  setBarW('logic-bar-active', active / 8);
+  $('logic-active-channels').textContent = `${active} / 8`;
+  $('logic-led-active').className = `led ${active ? 'on' : 'idle'}`;
+
+  const fill = Math.min(1, n / Math.max(1, L.recordLength));
+  setBarW('logic-bar-buffer', fill);
+  $('logic-buffer-pct').textContent = `${Math.round(fill * 100)}%`;
+  $('logic-led-buffer').className = `led ${fill > 0.98 ? 'on' : fill > 0 ? 'warn' : 'idle'}`;
+
+  let runs = 0;
+  for (let i = 0; i < n; i++) if (i === 0 || v[i] !== v[i - 1]) runs++;
+  const encoded = L.encoding === 1 ? runs * 3 : n;
+  const saved = n ? Math.max(0, 1 - encoded / n) : 0;
+  setBarW('logic-bar-compress', L.encoding === 1 ? saved : 0);
+  $('logic-compress-ratio').textContent = L.encoding === 1 ? `节省 ${Math.round(saved * 100)}%` : 'RAW';
+  $('logic-led-compress').className = `led ${L.encoding === 1 ? (saved > 0.3 ? 'on' : 'warn') : 'idle'}`;
+
+  const pk = L.packets.length;
+  setBarW('logic-bar-packets', Math.min(1, pk / 32));
+  $('logic-packet-gauge').textContent = String(pk);
+  $('logic-led-packets').className = `led ${pk ? 'on' : 'idle'}`;
 }
 
 function packetTypeColor(p) {
@@ -857,7 +1008,7 @@ async function captureLogicOnce() {
     await state.client.request(CMD.LOGIC_CONFIGURE, logicConfigureRequest({
       sampleRate: L.sampleRate, recordLength: L.recordLength, channelMask: 0xff,
       encoding: L.encoding, triggerMode: L.triggerMode, pattern: L.pattern, mask: L.mask,
-      preTriggerSamples: Math.floor(L.recordLength * 0.1),
+      preTriggerSamples: Math.floor(L.recordLength * (clamp(Number($('logic-pretrigger')?.value || 10), 0, 90) / 100)),
     }), { timeout: 3000, retry: 0 });
     await state.client.request(CMD.LOGIC_ARM, armRequest(500), { timeout: 2000, retry: 0 });
     const chunks = [];
@@ -983,12 +1134,42 @@ function updateGenLegends() {
     if (val) val.textContent = `${c.amplitudeVpp.toFixed(2)} Vpp`;
     const led = $(`vu-led-ch${n}`);
     if (led) led.className = `led ${c.enabled ? 'on' : 'idle'}`;
+    bar?.closest('.gauge-cell')?.classList.toggle('is-dim', !c.enabled);
     $(`gen-legend-ch${n}`)?.closest('.legend-chip')?.classList.toggle('off', !c.enabled);
   }
+  updateGenGauges();
   genView.channels = state.gen.channels.map(c => ({ ...c }));
   genView.mods = state.gen.mods.map(m => ({ ...m }));
   genView.spanSec = state.gen.spanSec;
   genView.render();
+}
+
+/** Generator gauge strip: duty cycle + modulation depth/level beside the VU meters. */
+function updateGenGauges() {
+  const ch = state.gen.selected;
+  const c = state.gen.channels[ch], m = state.gen.mods[ch];
+  const dutyOn = c.waveform === WAVEFORM.SQUARE;
+  const dutyPct = clamp(c.duty * 100, 0, 100);
+  setBarW('gen-bar-duty', dutyPct / 100);
+  $('gen-duty-gauge').textContent = `${Math.round(dutyPct)}%`;
+  $('gen-led-duty').className = `led ${dutyOn ? 'on' : 'idle'}`;
+  $('gen-duty-gauge').closest('.gauge-cell').classList.toggle('is-dim', !dutyOn);
+
+  let modFrac = 0, modText = '关闭';
+  let modLed = 'idle';
+  switch (m.modType) {
+    case 1: modFrac = m.modDepthOrDev; modText = `${Math.round(clamp(modFrac, 0, 1) * 100)}%`; break;
+    case 2: modFrac = Math.abs(m.modDepthOrDev) / 5000; modText = `±${formatSI(Math.abs(m.modDepthOrDev), 'Hz', 2)}`; break;
+    case 3: modFrac = Math.abs(m.modDepthOrDev) / Math.PI; modText = `${Number(m.modDepthOrDev).toFixed(2)} rad`; break;
+    case 4: modFrac = Math.max(0, m.sweepStopHz - c.frequencyHz) / Math.max(1, m.sweepStopHz); modText = `至 ${formatSI(m.sweepStopHz, 'Hz', 2)}`; break;
+    case 5: modFrac = (m.burstCycles || 8) / 32; modText = `${m.burstCycles || 8} 次`; break;
+    default: break;
+  }
+  if (m.modType !== 0) modLed = 'warn';
+  setBarW('gen-bar-mod', modFrac);
+  $('gen-mod-gauge').textContent = modText;
+  $('gen-led-mod').className = `led ${modLed}`;
+  $('gen-mod-gauge').closest('.gauge-cell').classList.toggle('is-dim', m.modType === 0);
 }
 
 function loadGenChannelToInspector(ch) {
@@ -1027,12 +1208,14 @@ function refreshModVisibility() {
   $('gen-mod-params').style.opacity = disabled ? '0.4' : '1';
   depthInput.disabled = disabled;
   $('gen-mod-freq').disabled = disabled;
+  $('gen-mod-freq').closest('.knob')?.classList.toggle('is-disabled', disabled);
   if (type === 1) { label.textContent = '调制深度'; unit.textContent = '0–1'; }
   else if (type === 2) { label.textContent = '频率偏移'; unit.textContent = 'Hz'; if (Number(depthInput.value) < 5) depthInput.value = '500'; }
   else if (type === 3) { label.textContent = '相位偏移'; unit.textContent = 'rad'; if (Number(depthInput.value) > 5) depthInput.value = '1'; }
   else if (type === 5) { label.textContent = '突发周期'; unit.textContent = '次'; }
   else { label.textContent = '调制深度'; unit.textContent = '0–1'; }
   state.gen.mods[state.gen.selected].modDepthOrDev = Number(depthInput.value);
+  updateGenGauges();
 }
 
 async function uploadArbToChannel(ch = 0) {
@@ -1327,7 +1510,12 @@ function toggleScopeXY() {
   scopeView.xy = !scopeView.xy;
   $('scope-xy').classList.toggle('active', scopeView.xy);
   $('scope-xy').setAttribute('aria-pressed', String(scopeView.xy));
+  $('xy-gauges').hidden = !scopeView.xy;
+  $('scope-hint').textContent = scopeView.xy
+    ? 'XY 李萨如：X = CH1 · Y = CH2 · 双击自适应 · 按 X 退出'
+    : '滚轮缩放时基 · 拖拽平移 · 双击自适应';
   scopeView.render();
+  if (scopeView.xy) updateXYReadouts();
 }
 
 async function sendPing() {
@@ -1501,6 +1689,11 @@ function bindUI() {
   $('logic-depth-select').addEventListener('change', e => { state.logic.recordLength = Number(e.target.value); captureLogicOnce(); });
   $('logic-enc').addEventListener('change', () => captureLogicOnce());
   $('logic-trig-mode').addEventListener('change', () => captureLogicOnce());
+  $('logic-pretrigger').addEventListener('input', e => {
+    state.logic.preTriggerPct = Number(e.target.value);
+    $('logic-pretrigger-val').textContent = `${e.target.value}%`;
+  });
+  $('logic-pretrigger').addEventListener('change', () => captureLogicOnce());
   bindSegmented($('decoder-type'), v => {
     const L = state.logic;
     if (state.transport?.kind === 'simulator') {
@@ -1522,7 +1715,7 @@ function bindUI() {
   state.logic.channelNames.forEach((nm, i) => {
     const row = document.createElement('div');
     row.className = 'channel-name-row';
-    row.innerHTML = `<span style="color:${LOGIC_COLORS[i]}">D${i}</span>`;
+    row.innerHTML = `<i class="led ch-led idle" id="logic-led-d${i}" style="--led:${LOGIC_COLORS[i]}" aria-hidden="true"></i><span style="color:${LOGIC_COLORS[i]}">D${i}</span>`;
     const inp = document.createElement('input');
     inp.type = 'text'; inp.value = nm; inp.maxLength = 12;
     inp.setAttribute('aria-label', `D${i} 通道标签`);
@@ -1531,6 +1724,13 @@ function bindUI() {
       logicView.setChannelNames(state.logic.channelNames);
     });
     row.appendChild(inp);
+    const act = document.createElement('i');
+    act.className = 'ch-activity';
+    act.id = `logic-act-d${i}`;
+    act.setAttribute('aria-hidden', 'true');
+    act.style.setProperty('--ch-color', LOGIC_COLORS[i]);
+    act.innerHTML = '<em></em>';
+    row.appendChild(act);
     nameHost.appendChild(row);
   });
 
@@ -1720,6 +1920,7 @@ function bindUI() {
     if (peaks.length) {
       spectrumView.setMarker(peaks[0].freqHz);
       $('spec-marker-freq').value = String((peaks[0].freqHz / 1e6).toFixed(1));
+      syncKnob($('spec-marker-freq'));
       updateSpectrumReadouts();
       toast(`已定位最高峰 ${formatSI(peaks[0].freqHz, 'Hz', 3)}`, 'success', 1800);
     } else toast('当前频段未检测到显著信号峰');
@@ -1778,6 +1979,7 @@ function bindUI() {
     state.spectrum.markerHz = peaks[0].freqHz;
     spectrumView.setMarker(peaks[0].freqHz);
     $('spec-marker-freq').value = String((peaks[0].freqHz / 1e6).toFixed(1));
+    syncKnob($('spec-marker-freq'));
     updateSpectrumReadouts();
     pushSpectrumConfig();
   });
@@ -1805,6 +2007,7 @@ function bindUI() {
     else if (e.key === ' ') { e.preventDefault(); toggleScopeRun(); }
     else if (e.key === 't' || e.key === 'T') { switchView('scope'); stopScopeRun(false); captureScopeOnce(); }
     else if (e.key === 'a' || e.key === 'A') { scopeView.autofit(); updateScopeLegends(); refreshMeasurementStrip(); }
+    else if (e.key === 'x' || e.key === 'X') { switchView('scope'); toggleScopeXY(); }
     else if (e.key === 'c' || e.key === 'C') toggleScopeCursors();
   });
 
@@ -1879,7 +2082,8 @@ async function boot() {
     captureScopeOnce, captureLogicOnce, captureSpectrumOnce, runLogicDecoder, selectLogicDecoder, selectLogicPattern,
     pushScopeConfig, stopScopeRun, startScopeRun, loadGenChannelToInspector,
     pushGenChannel, pushGenAll, uploadArbToChannel, pushSpectrumConfig, startSpectrumRun, stopSpectrumRun,
-    openPalette: showCommandPalette, sendPing, toast, setPill,
+    openPalette: showCommandPalette, sendPing, toast, setPill, syncAllKnobs,
+    updateLogicGauges, updateGenGauges, toggleScopeXY, updateXYReadouts,
   };
   window.dispatchEvent(new CustomEvent('lab2350-ready'));
 }

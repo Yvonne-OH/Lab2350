@@ -164,6 +164,29 @@
                 </div>
               </div>
 
+              <div class="gauge-strip xy-gauges" id="xy-gauges" aria-label="XY 李萨如测量" hidden>
+                <div class="gauge-cell">
+                  <span class="gauge-label"><i class="led idle" id="xy-led-x" aria-hidden="true"></i>X 轴 · CH1 频率</span>
+                  <span class="gauge-value mono" id="xy-freq-x">—</span>
+                  <i class="gauge-bar" id="xy-bar-x" data-tone="blue" aria-hidden="true"></i>
+                </div>
+                <div class="gauge-cell">
+                  <span class="gauge-label"><i class="led idle" id="xy-led-y" aria-hidden="true"></i>Y 轴 · CH2 频率</span>
+                  <span class="gauge-value mono" id="xy-freq-y">—</span>
+                  <i class="gauge-bar" id="xy-bar-y" data-tone="orange" aria-hidden="true"></i>
+                </div>
+                <div class="gauge-cell">
+                  <span class="gauge-label"><i class="led idle" id="xy-led-ratio" aria-hidden="true"></i>频率比 Y : X</span>
+                  <span class="gauge-value mono" id="xy-ratio">—</span>
+                  <i class="gauge-bar" id="xy-bar-ratio" data-tone="purple" aria-hidden="true"></i>
+                </div>
+                <div class="gauge-cell">
+                  <span class="gauge-label"><i class="led idle" id="xy-led-phase" aria-hidden="true"></i>相位差 Δφ</span>
+                  <span class="gauge-value mono" id="xy-phase">—</span>
+                  <i class="gauge-bar" id="xy-bar-phase" data-tone="green" aria-hidden="true"></i>
+                </div>
+              </div>
+
               <div class="measure-strip" id="measure-strip" aria-label="自动测量">
                 <div class="measure-item"><span>Vpp</span><strong id="m-vpp">—</strong><i class="m-bar" aria-hidden="true"></i></div>
                 <div class="measure-item"><span>Vmax</span><strong id="m-vmax">—</strong><i class="m-bar" aria-hidden="true"></i></div>
@@ -187,7 +210,10 @@
                       <label class="toggle-row"><input type="checkbox" id="scope-ch1-en" checked /><span class="switch" aria-hidden="true"></span></label>
                     </div>
                     <div class="field-row"><label for="scope-ch1-vdiv">V/div</label><select id="scope-ch1-vdiv" class="select"><option value="0" data-short="0.5">0.5 V</option><option value="1" selected data-short="1">1 V</option><option value="2" data-short="2">2 V</option><option value="3" data-short="5">5 V</option></select></div>
-                    <div class="field-row"><label for="scope-ch1-offset">偏移</label><div class="stepper"><input type="number" id="scope-ch1-offset" value="0" step="0.1" min="-5" max="5" /><span>V</span></div></div>
+                    <div class="field-row knob-field compact">
+                      <label for="scope-ch1-offset">偏移</label>
+                      <div class="knob" data-knob="scope-ch1-offset" data-unit="V"><input type="number" id="scope-ch1-offset" value="0" step="0.05" min="-5" max="5" /><output id="scope-ch1-offset-val">0.00 V</output></div>
+                    </div>
                     <div class="field-row"><label for="scope-ch1-coupling">耦合</label><select id="scope-ch1-coupling" class="select"><option>DC</option><option>AC</option></select></div>
                     <div class="field-row"><label for="scope-ch1-probe">探头</label><select id="scope-ch1-probe" class="select"><option value="1">1×</option><option value="10">10×</option></select></div>
                   </div>
@@ -197,7 +223,10 @@
                       <label class="toggle-row"><input type="checkbox" id="scope-ch2-en" checked /><span class="switch" aria-hidden="true"></span></label>
                     </div>
                     <div class="field-row"><label for="scope-ch2-vdiv">V/div</label><select id="scope-ch2-vdiv" class="select"><option value="0" data-short="0.5">0.5 V</option><option value="1" selected data-short="1">1 V</option><option value="2" data-short="2">2 V</option><option value="3" data-short="5">5 V</option></select></div>
-                    <div class="field-row"><label for="scope-ch2-offset">偏移</label><div class="stepper"><input type="number" id="scope-ch2-offset" value="0" step="0.1" min="-5" max="5" /><span>V</span></div></div>
+                    <div class="field-row knob-field compact">
+                      <label for="scope-ch2-offset">偏移</label>
+                      <div class="knob" data-knob="scope-ch2-offset" data-unit="V"><input type="number" id="scope-ch2-offset" value="0" step="0.05" min="-5" max="5" /><output id="scope-ch2-offset-val">0.00 V</output></div>
+                    </div>
                     <div class="field-row"><label for="scope-ch2-coupling">耦合</label><select id="scope-ch2-coupling" class="select"><option>DC</option><option>AC</option></select></div>
                     <div class="field-row"><label for="scope-ch2-probe">探头</label><select id="scope-ch2-probe" class="select"><option value="1">1×</option><option value="10">10×</option></select></div>
                   </div>
@@ -222,7 +251,10 @@
                   <div class="group-head"><span>采集</span><span class="group-sub">Acquisition</span></div>
                   <div class="field-row"><label for="scope-rate">采样率</label><select id="scope-rate" class="select"><option value="10000" data-short="10k">10 kS/s</option><option value="50000" data-short="50k">50 kS/s</option><option value="100000" data-short="100k">100 kS/s</option><option value="500000" data-short="500k">500 kS/s</option><option value="1000000" selected data-short="1M">1 MS/s</option></select></div>
                   <div class="field-row"><label for="scope-depth">记录长度</label><select id="scope-depth" class="select"><option value="2048" data-short="2k">2 kpts</option><option value="4096" data-short="4k">4 kpts</option><option value="10000" selected data-short="10k">10 kpts</option><option value="32768" data-short="32k">32 kpts</option><option value="131072" data-short="128k">128 kpts</option></select></div>
-                  <div class="field-row slider-field"><label for="scope-holdoff">释抑</label><input type="range" id="scope-holdoff" min="0" max="100" step="1" value="0" /><output id="scope-holdoff-val">0 µs</output></div>
+                  <div class="field-row knob-field compact">
+                    <label for="scope-holdoff">释抑</label>
+                    <div class="knob" data-knob="scope-holdoff" data-unit="µs"><input type="range" id="scope-holdoff" min="0" max="100" step="1" value="0" /><output id="scope-holdoff-val">0 µs</output></div>
+                  </div>
                 </div>
               </div>
             </aside>
@@ -268,6 +300,28 @@
                   <span class="spacer"></span>
                   <span id="logic-state" class="trig-pill stopped"><i class="led warn" aria-hidden="true"></i><span class="pill-text">待机</span></span>
                   <span id="logic-cursor-readout" class="mono">—</span>
+                </div>
+                <div class="gauge-strip logic-gauges" id="logic-gauges" aria-label="逻辑采集仪表">
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led idle" id="logic-led-active" aria-hidden="true"></i>活动通道</span>
+                    <span class="gauge-value mono" id="logic-active-channels">0 / 8</span>
+                    <i class="gauge-bar" id="logic-bar-active" data-tone="blue" aria-hidden="true"></i>
+                  </div>
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led idle" id="logic-led-buffer" aria-hidden="true"></i>采集缓冲</span>
+                    <span class="gauge-value mono" id="logic-buffer-pct">0%</span>
+                    <i class="gauge-bar" id="logic-bar-buffer" data-tone="green" aria-hidden="true"></i>
+                  </div>
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led idle" id="logic-led-compress" aria-hidden="true"></i>RLE 压缩</span>
+                    <span class="gauge-value mono" id="logic-compress-ratio">—</span>
+                    <i class="gauge-bar" id="logic-bar-compress" data-tone="orange" aria-hidden="true"></i>
+                  </div>
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led idle" id="logic-led-packets" aria-hidden="true"></i>解码包</span>
+                    <span class="gauge-value mono" id="logic-packet-gauge">0</span>
+                    <i class="gauge-bar" id="logic-bar-packets" data-tone="purple" aria-hidden="true"></i>
+                  </div>
                 </div>
               </div>
 
@@ -315,6 +369,10 @@
                   <div class="field-row"><label for="logic-trig-mode">模式</label><select id="logic-trig-mode" class="select"><option value="0">自动</option><option value="1">常规</option><option value="2">单次</option></select></div>
                   <div class="field-row"><label for="logic-trig-pattern">模式值</label><div class="stepper"><input type="text" id="logic-trig-pattern" value="0x00" /><span>HEX</span></div></div>
                   <div class="field-row"><label for="logic-trig-mask">屏蔽字</label><div class="stepper"><input type="text" id="logic-trig-mask" value="0x00" /><span>HEX</span></div></div>
+                  <div class="field-row knob-field">
+                    <label for="logic-pretrigger">预触发</label>
+                    <div class="knob" data-knob="logic-pretrigger" data-unit="%"><input type="range" id="logic-pretrigger" min="0" max="90" step="5" value="10" /><output id="logic-pretrigger-val">10%</output></div>
+                  </div>
                 </div>
               </div>
             </aside>
@@ -375,6 +433,28 @@
                   <div class="measure-item"><span>占用带宽</span><strong id="sp-obw">—</strong><i class="m-bar" aria-hidden="true"></i></div>
                   <div class="measure-item"><span>扫描时间</span><strong id="sp-sweeptime">—</strong><i class="m-bar" aria-hidden="true"></i></div>
                 </div>
+                <div class="gauge-strip spectrum-gauges" id="spectrum-gauges" aria-label="频谱扫描仪表">
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led on" id="spec-led-sweep" aria-hidden="true"></i>扫描进度</span>
+                    <span class="gauge-value mono" id="spec-sweep-pct">100%</span>
+                    <i class="gauge-bar sweep" id="spec-bar-sweep" data-tone="green" aria-hidden="true"></i>
+                  </div>
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led idle" id="spec-led-level" aria-hidden="true"></i>峰值 vs 参考</span>
+                    <span class="gauge-value mono" id="spec-level-margin">—</span>
+                    <i class="gauge-bar" id="spec-bar-level" data-tone="orange" aria-hidden="true"></i>
+                  </div>
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led idle" id="spec-led-avg" aria-hidden="true"></i>平均次数</span>
+                    <span class="gauge-value mono" id="spec-avg-gauge">1×</span>
+                    <i class="gauge-bar" id="spec-bar-avg" data-tone="blue" aria-hidden="true"></i>
+                  </div>
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led idle" id="spec-led-attn" aria-hidden="true"></i>输入衰减</span>
+                    <span class="gauge-value mono" id="spec-attn-gauge">0 dB</span>
+                    <i class="gauge-bar" id="spec-bar-attn" data-tone="purple" aria-hidden="true"></i>
+                  </div>
+                </div>
                 <div class="waterfall-wrap" id="waterfall-wrap">
                   <span class="waterfall-label">瀑布图 · 时间 ↓</span>
                   <canvas id="waterfall-canvas" aria-label="频谱瀑布图"></canvas>
@@ -390,7 +470,10 @@
               <div class="inspector-scroll">
                 <div class="panel-group">
                   <div class="group-head"><span>频率</span><span class="group-sub">Frequency</span></div>
-                  <div class="field-row"><label for="spec-center">中心频率</label><div class="stepper"><input type="number" id="spec-center" value="2440" min="2400" max="2480" step="1" /><span>MHz</span></div></div>
+                  <div class="field-row knob-field">
+                    <label for="spec-center">中心频率</label>
+                    <div class="knob" data-knob="spec-center" data-unit="MHz"><input type="number" id="spec-center" value="2440" min="2400" max="2480" step="1" /><output id="spec-center-val">2440 MHz</output></div>
+                  </div>
                   <div class="field-row"><label for="spec-span">扫宽</label><select id="spec-span" class="select">
                     <option value="10" data-short="10M">10 MHz</option><option value="20" data-short="20M">20 MHz</option>
                     <option value="40" data-short="40M">40 MHz</option><option value="80" data-short="80M">80 MHz</option>
@@ -424,7 +507,10 @@
 
                 <div class="panel-group">
                   <div class="group-head"><span>标记</span><span class="group-sub">Marker</span></div>
-                  <div class="field-row"><label for="spec-marker-freq">M1 频率</label><div class="stepper"><input type="number" id="spec-marker-freq" value="2437" min="2400" max="2480" step="0.5" /><span>MHz</span></div></div>
+                  <div class="field-row knob-field">
+                    <label for="spec-marker-freq">M1 频率</label>
+                    <div class="knob" data-knob="spec-marker-freq" data-unit="MHz"><input type="number" id="spec-marker-freq" value="2437" min="2400" max="2480" step="0.5" /><output id="spec-marker-freq-val">2437.0 MHz</output></div>
+                  </div>
                   <div class="field-row"><label>M1 功率</label><div class="stepper"><input type="text" id="spec-marker-power" value="—" readonly /><span>dBm</span></div></div>
                   <button class="btn btn-secondary" id="spec-marker-peak" style="width:100%">将 M1 移至最高峰</button>
                 </div>
@@ -471,6 +557,28 @@
                   <span class="spacer"></span>
                   <span class="mono" id="gen-phase-readout">相位 0°</span>
                 </div>
+                <div class="gauge-strip generator-gauges" id="generator-gauges" aria-label="信号发生器输出仪表">
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led on" id="vu-led-ch1" aria-hidden="true"></i>CH1 电平</span>
+                    <span class="gauge-value mono" id="vu-val-ch1">3.00 Vpp</span>
+                    <i class="gauge-bar" id="vu-bar-ch1" data-tone="blue" aria-hidden="true"></i>
+                  </div>
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led idle" id="vu-led-ch2" aria-hidden="true"></i>CH2 电平</span>
+                    <span class="gauge-value mono" id="vu-val-ch2">2.00 Vpp</span>
+                    <i class="gauge-bar" id="vu-bar-ch2" data-tone="orange" aria-hidden="true"></i>
+                  </div>
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led idle" id="gen-led-mod" aria-hidden="true"></i>调制深度</span>
+                    <span class="gauge-value mono" id="gen-mod-gauge">—</span>
+                    <i class="gauge-bar" id="gen-bar-mod" data-tone="orange" aria-hidden="true"></i>
+                  </div>
+                  <div class="gauge-cell">
+                    <span class="gauge-label"><i class="led idle" id="gen-led-duty" aria-hidden="true"></i>占空比</span>
+                    <span class="gauge-value mono" id="gen-duty-gauge">50%</span>
+                    <i class="gauge-bar" id="gen-bar-duty" data-tone="green" aria-hidden="true"></i>
+                  </div>
+                </div>
               </div>
 
               <div class="arb-card">
@@ -498,10 +606,6 @@
                     <button class="seg-btn" data-value="1">CH2</button>
                   </div>
                   <label class="toggle-row output-toggle"><span>启用本通道输出</span><input type="checkbox" id="gen-output-en" checked /><span class="switch" aria-hidden="true"></span></label>
-                  <div class="vu-panel" aria-label="输出电平表">
-                    <div class="vu-row ch1"><span class="led on" id="vu-led-ch1" aria-hidden="true"></span><span class="vu-name">CH1</span><span class="vu-track"><i id="vu-bar-ch1"></i></span><span class="vu-val mono" id="vu-val-ch1">3.00 Vpp</span></div>
-                    <div class="vu-row ch2"><span class="led idle" id="vu-led-ch2" aria-hidden="true"></span><span class="vu-name">CH2</span><span class="vu-track"><i id="vu-bar-ch2"></i></span><span class="vu-val mono" id="vu-val-ch2">2.00 Vpp</span></div>
-                  </div>
                 </div>
 
                 <div class="panel-group">
@@ -545,9 +649,15 @@
                   <div class="group-head"><span>调制</span><span class="group-sub">Modulation</span></div>
                   <div class="field-row"><label for="gen-mod-type">类型</label><select id="gen-mod-type" class="select"><option value="0" data-short="无">无调制</option><option value="1" data-short="AM">AM 调幅</option><option value="2" data-short="FM">FM 调频</option><option value="3" data-short="PM">PM 调相</option><option value="4" data-short="扫频">扫频</option><option value="5" data-short="突发">突发</option></select></div>
                   <div id="gen-mod-params">
-                    <div class="field-row"><label for="gen-mod-freq">调制频率</label><div class="stepper"><input type="number" id="gen-mod-freq" value="100" min="0.001" step="1" /><span>Hz</span></div></div>
+                    <div class="field-row knob-field">
+                      <label for="gen-mod-freq">调制频率</label>
+                      <div class="knob" data-knob="gen-mod-freq" data-unit="Hz"><input type="number" id="gen-mod-freq" value="100" min="0.1" max="100000" step="1" /><output id="gen-mod-freq-val">100 Hz</output></div>
+                    </div>
                     <div class="field-row"><label for="gen-mod-depth" id="gen-mod-depth-label">调制深度</label><div class="stepper"><input type="number" id="gen-mod-depth" value="0.5" min="0" max="1" step="0.05" /><span id="gen-mod-depth-unit">%</span></div></div>
-                    <div class="field-row" id="gen-sweep-row" hidden><label for="gen-sweep-stop">终止频率</label><div class="stepper"><input type="number" id="gen-sweep-stop" value="10000" step="100" /><span>Hz</span></div></div>
+                    <div class="field-row knob-field" id="gen-sweep-row" hidden>
+                      <label for="gen-sweep-stop">终止频率</label>
+                      <div class="knob" data-knob="gen-sweep-stop" data-unit="Hz"><input type="number" id="gen-sweep-stop" value="10000" min="10" max="1000000" step="100" /><output id="gen-sweep-stop-val">10000 Hz</output></div>
+                    </div>
                   </div>
                 </div>
               </div>

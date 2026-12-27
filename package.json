@@ -1,6 +1,6 @@
 {
   "name": "lab2350",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "RP2350 + ESP32 四仪器工作台（示波器 / 逻辑分析仪 / 频谱分析仪 / 信号发生器）上位机 · Apple Pro Instrument 风格 · WebUSB",
   "type": "module",
   "license": "MIT",

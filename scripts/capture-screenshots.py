@@ -48,6 +48,24 @@ def main():
         page.screenshot(path=str(OUT / "scope-light.png"))
         page.evaluate("window.__lab2350.setAppearance('dark')")
 
+        # 2b. Oscilloscope XY Lissajous (CH1 sine X, CH2 sine Y 90° phase shift)
+        page.evaluate("""(async () => {
+          const L = window.__lab2350;
+          L.stopScopeRun(false);
+          const g0 = L.state.gen.channels[0], g1 = L.state.gen.channels[1];
+          g0.frequencyHz = 1000; g0.amplitudeVpp = 3; g0.waveform = 0; g0.phaseDeg = 0; g0.enabled = true;
+          g1.frequencyHz = 1000; g1.amplitudeVpp = 2.4; g1.waveform = 0; g1.phaseDeg = 90; g1.enabled = true;
+          await L.pushGenAll();
+          await L.captureScopeOnce();
+          L.switchView('scope');
+          if (!L.scopeView.xy) L.toggleScopeXY();
+          L.updateXYReadouts();
+        })()""")
+        page.wait_for_timeout(250)
+        clean_toasts(page)
+        page.screenshot(path=str(OUT / "scope-xy-dark.png"))
+        page.evaluate("if (window.__lab2350.scopeView.xy) window.__lab2350.toggleScopeXY()")
+
         # 3. Logic analyzer — UART mixed bus
         page.evaluate("window.__lab2350.switchView('logic')")
         page.wait_for_timeout(350)
@@ -100,6 +118,8 @@ def main():
           document.getElementById('gen-mod-freq').value = '180';
           document.getElementById('gen-mod-depth').value = '0.85';
           L.state.gen.mods[0].modFreqHz = 180; L.state.gen.mods[0].modDepthOrDev = 0.85;
+          L.syncAllKnobs();
+          L.updateGenGauges();
           L.state.gen.spanSec = 0.01;
           L.genView.spanSec = 0.01;
           document.querySelector('[data-gen-span="0.01"]').click();

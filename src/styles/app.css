@@ -622,6 +622,151 @@ input[type="number"], input[type="text"] { outline: none; }
 /* ── Rotary knobs ────────────────────────────────────────────────────────── */
 .knob {
   position: relative; display: inline-flex; flex-direction: column;
+  align-items: center; gap: 5px; outline: none;
+  padding: 3px 7px 5px; border-radius: 12px;
+  transition: background 0.18s ease;
+}
+.knob svg {
+  display: block; width: 78px; height: 78px; overflow: visible;
+  touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none;
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.25), filter 0.18s ease;
+}
+.knob-proxy {
+  position: absolute; width: 1px; height: 1px; opacity: 0;
+  margin: 0; padding: 0; border: 0; pointer-events: none;
+}
+.knob-halo {
+  fill: var(--blue-soft); opacity: 0; pointer-events: none;
+  transform-box: fill-box; transform-origin: center; transform: scale(0.82);
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.knob-track { fill: none; stroke: var(--track-bg); stroke-width: 5; stroke-linecap: round; }
+.knob-arc { fill: none; stroke: var(--blue); stroke-width: 5; stroke-linecap: round; transition: filter 0.16s ease, stroke-width 0.16s ease; }
+.knob-tick { stroke: var(--label-tertiary); stroke-width: 1.4; stroke-linecap: round; transition: stroke 0.16s ease; }
+.knob-tick.major { stroke: var(--label-secondary); stroke-width: 1.9; }
+.knob-ring { fill: var(--bg-secondary); stroke: var(--control-border); stroke-width: 1; transition: stroke 0.16s ease, fill 0.16s ease, stroke-width 0.16s ease; }
+.knob-body {
+  fill: var(--bg-elevated); stroke: var(--control-border); stroke-width: 1;
+  filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.22));
+  transition: stroke 0.16s ease;
+}
+.knob-cap { fill: var(--bg-secondary); stroke: var(--card-border); stroke-width: 1; transition: fill 0.16s ease, stroke 0.16s ease; }
+.knob-pin { fill: var(--label-tertiary); transition: fill 0.16s ease; }
+.knob-pointer { stroke: var(--label); stroke-width: 3; stroke-linecap: round; transition: stroke 0.16s ease, filter 0.16s ease; }
+.knob-pointer-tip { fill: var(--label); transition: fill 0.16s ease, filter 0.16s ease; }
+.knob output, .knob .knob-readout {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+  font-variant-numeric: tabular-nums; color: var(--label); line-height: 1.25; white-space: nowrap;
+  padding: 2px 7px; border-radius: 6px; background: var(--control-bg);
+  border: 1px solid transparent;
+  transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.knob:hover svg { filter: brightness(1.08); }
+.knob:hover .knob-ring { stroke: var(--label-tertiary); }
+.knob:focus-visible { box-shadow: var(--focus-ring); }
+.knob.dragging svg { cursor: grabbing; }
+
+/* Active state — unmistakable blue highlight for click, drag, wheel and keys */
+.knob.active { background: var(--blue-soft); }
+.knob.active svg, .knob.dragging svg {
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 10px rgba(0, 122, 255, 0.55));
+}
+.knob.active .knob-halo, .knob.dragging .knob-halo { opacity: 1; transform: scale(1); }
+.knob.active .knob-arc, .knob.dragging .knob-arc {
+  stroke-width: 6.5;
+  filter: drop-shadow(0 0 6px var(--blue)) drop-shadow(0 0 2px var(--blue));
+}
+.knob.active .knob-ring, .knob.dragging .knob-ring {
+  stroke: var(--blue); fill: var(--blue-soft); stroke-width: 2;
+}
+.knob.active .knob-body, .knob.dragging .knob-body { stroke: var(--blue); }
+.knob.active .knob-cap, .knob.dragging .knob-cap { fill: var(--bg-tertiary); stroke: var(--blue); }
+.knob.active .knob-tick, .knob.dragging .knob-tick { stroke: var(--label-secondary); }
+.knob.active .knob-tick.major, .knob.dragging .knob-tick.major { stroke: var(--blue); }
+.knob.active .knob-pin, .knob.dragging .knob-pin { fill: var(--blue); }
+.knob.active .knob-pointer, .knob.dragging .knob-pointer {
+  stroke: var(--blue); stroke-width: 3.6; filter: drop-shadow(0 0 4px var(--blue));
+}
+.knob.active .knob-pointer-tip, .knob.dragging .knob-pointer-tip {
+  fill: var(--blue); filter: drop-shadow(0 0 4px var(--blue));
+}
+.knob.active output, .knob.active .knob-readout,
+.knob.dragging output, .knob.dragging .knob-readout {
+  color: var(--blue); background: var(--blue-soft); border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.14);
+}
+.knob.bump svg { animation: knob-bump 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.knob.is-disabled { opacity: 0.36; pointer-events: none; filter: saturate(0.4); }
+
+@keyframes knob-bump {
+  0% { transform: scale(1.02); }
+  55% { transform: scale(1.1); }
+  100% { transform: scale(1.07); }
+}
+
+.knob-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ============================================================================
+ * Instrument controls — rotary knobs, button-group selectors, meters, LEDs
+ * ============================================================================ */
+
+@keyframes led-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes led-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.18; } }
+
+/* ── Status LEDs ─────────────────────────────────────────────────────────── */
+.led {
+  width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%;
+  display: inline-block; background: var(--label-tertiary); vertical-align: middle;
+}
+.led.on { background: var(--green); box-shadow: 0 0 6px var(--green), 0 0 2px var(--green); animation: led-breathe 2.6s ease-in-out infinite; }
+.led.warn { background: var(--orange); box-shadow: 0 0 5px var(--orange); }
+.led.err { background: var(--red); box-shadow: 0 0 6px var(--red); animation: led-blink 1s steps(2, start) infinite; }
+.led.idle { background: var(--label-tertiary); box-shadow: none; animation: none; }
+
+.connection-pill.connected .status-dot { background: var(--green); box-shadow: 0 0 6px var(--green), 0 0 2px var(--green); animation: led-breathe 2.6s ease-in-out infinite; }
+.connection-pill.error .status-dot { background: var(--red); box-shadow: 0 0 6px var(--red); animation: led-blink 1.1s steps(2, start) infinite; }
+
+.trig-pill { display: inline-flex; align-items: center; gap: 5px; }
+.trig-pill.err { background: var(--red-soft); color: var(--red); }
+.trig-pill .pill-text { font-variant-numeric: tabular-nums; }
+
+/* Run buttons carry a live LED dot */
+.btn { display: inline-flex; align-items: center; justify-content: center; }
+.btn.running::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; box-shadow: 0 0 6px currentColor;
+  margin-right: 6px; animation: led-breathe 1.8s ease-in-out infinite;
+}
+.btn-secondary.running { background: var(--green-soft); color: var(--green); border-color: rgba(52, 199, 89, 0.34); }
+
+/* ── Mini progress bars (sidebar stats & measurement strip) ──────────────── */
+.stat-bar {
+  display: block; height: 3px; border-radius: 2px; margin-top: 5px;
+  background: var(--track-bg); overflow: hidden;
+}
+.stat-bar::before {
+  content: ""; display: block; height: 100%; width: var(--w, 0%);
+  background: var(--blue); border-radius: 2px; transition: width 0.4s var(--ease-ui);
+}
+.stat-bar.err::before { background: var(--red); }
+.stat-label .led { width: 6px; height: 6px; flex-basis: 6px; margin-left: 3px; }
+
+.measure-item { position: relative; }
+.m-bar {
+  display: block; height: 3px; border-radius: 2px; margin-top: 5px;
+  background: var(--track-bg); overflow: hidden;
+}
+.m-bar::before {
+  content: ""; display: block; height: 100%; width: var(--w, 0%);
+  background: var(--blue); border-radius: 2px; transition: width 0.35s var(--ease-ui);
+}
+.spectrum-metrics .m-bar::before { background: var(--orange); }
+
+/* ── Rotary knobs ────────────────────────────────────────────────────────── */
+.knob {
+  position: relative; display: inline-flex; flex-direction: column;
   align-items: center; gap: 4px; outline: none;
 }
 .knob svg {
@@ -654,11 +799,18 @@ input[type="number"], input[type="text"] { outline: none; }
   gap: 8px; margin-top: 2px;
 }
 .knob-cell {
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
-  padding: 9px 6px 8px; min-width: 0;
-  background: var(--bg-primary); border: 1px solid var(--card-border); border-radius: 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 4px 7px; min-width: 0;
+  background: var(--bg-primary); border: 1px solid var(--card-border); border-radius: 10px;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
-.knob-name { font-size: 10.5px; color: var(--label-secondary); }
+.knob-cell.active {
+  border-color: var(--blue); background: var(--blue-soft);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.14);
+}
+.knob-cell.active .knob-name { color: var(--blue); font-weight: 600; }
+.knob-grid .knob svg { width: 70px; height: 70px; }
+.knob-name { font-size: 10.5px; color: var(--label-secondary); transition: color 0.16s ease; }
 
 .field-row.knob-field {
   flex-direction: column; align-items: center; gap: 6px;
@@ -667,6 +819,14 @@ input[type="number"], input[type="text"] { outline: none; }
 .field-row.knob-field > label {
   flex: none; width: auto; font-size: 10.5px; color: var(--label-secondary);
 }
+.field-row.knob-field .knob svg { width: 64px; height: 64px; }
+.field-row.knob-field.compact {
+  flex-direction: row; justify-content: space-between; align-items: center;
+  gap: 8px; margin-bottom: 2px; padding: 2px 0;
+}
+.field-row.knob-field.compact > label { flex: 0 0 52px; width: 52px; font-size: 11px; }
+.field-row.knob-field.compact .knob { flex-direction: row; gap: 8px; padding: 2px 4px; }
+.field-row.knob-field.compact .knob svg { width: 54px; height: 54px; }
 
 /* ── Select → segmented button group ─────────────────────────────────────── */
 .select-proxy { display: none; }
@@ -702,3 +862,81 @@ input[type="number"], input[type="text"] { outline: none; }
 .legend-chip.ch2 i { box-shadow: 0 0 5px var(--trace-2); }
 .legend-chip.off { opacity: 0.55; }
 .legend-chip.off i { background: var(--label-tertiary); box-shadow: none; }
+
+/* ── Instrument gauge strip (logic / spectrum / generator) ──────────────── */
+@keyframes gauge-sweep {
+  0% { background-position: 140% 0; }
+  100% { background-position: -140% 0; }
+}
+.gauge-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--separator); background: var(--bg-primary);
+}
+.gauge-cell {
+  padding: 8px 12px 9px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  border-right: 1px solid var(--separator);
+}
+.gauge-cell:last-child { border-right: 0; }
+.gauge-label {
+  display: flex; align-items: center; gap: 5px; min-width: 0;
+  font-size: 10px; color: var(--label-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gauge-label .led { width: 6px; height: 6px; flex-basis: 6px; }
+.gauge-value {
+  font-size: 12px; font-weight: 650; color: var(--label);
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gauge-bar {
+  display: block; height: 4px; border-radius: 2px; margin-top: 1px;
+  background: var(--track-bg); overflow: hidden; position: relative;
+}
+.gauge-bar::before {
+  content: ""; display: block; height: 100%; width: var(--w, 0%); border-radius: 2px;
+  background: var(--blue); transition: width 0.3s var(--ease-ui), background 0.2s ease;
+}
+.gauge-bar[data-tone="green"]::before { background: var(--green); }
+.gauge-bar[data-tone="orange"]::before { background: var(--orange); }
+.gauge-bar[data-tone="purple"]::before { background: var(--purple); }
+.gauge-bar.sweep::before { width: 100%; background: var(--green); }
+.gauge-bar.sweep.is-live::before {
+  background-image: linear-gradient(90deg, var(--green) 0%, var(--green) 38%, rgba(255, 255, 255, 0.92) 50%, var(--green) 62%, var(--green) 100%);
+  background-size: 220% 100%; background-repeat: no-repeat;
+  animation: gauge-sweep 1.05s linear infinite;
+}
+
+/* dim a gauge cell when its subsystem is inactive */
+.gauge-cell.is-dim .gauge-value { color: var(--label-tertiary); }
+
+/* ── Logic channel activity LED + micro meter ───────────────────────────── */
+.channel-name-row > .led { width: 6px; height: 6px; flex: 0 0 6px; }
+.led.ch-led.on { background: var(--led, var(--green)); box-shadow: 0 0 6px var(--led, var(--green)), 0 0 2px var(--led, var(--green)); animation: led-breathe 2.6s ease-in-out infinite; }
+.led.ch-led.idle { background: var(--label-tertiary); box-shadow: none; animation: none; opacity: 0.55; }
+.ch-activity {
+  flex: 0 0 26px; height: 4px; border-radius: 2px; background: var(--track-bg);
+  overflow: hidden; display: block;
+}
+.ch-activity em {
+  display: block; height: 100%; width: var(--w, 0%); border-radius: 2px;
+  background: var(--ch-color, var(--blue)); transition: width 0.25s var(--ease-ui);
+}
+
+/* Pill toggles carry a tiny LED when active */
+.pill-btn { display: inline-flex; align-items: center; gap: 5px; }
+.pill-btn.active::before {
+  content: ""; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--blue); box-shadow: 0 0 5px var(--blue);
+}
+
+/* Responsive: collapse gauge strips on narrow screens */
+@media (max-width: 1180px) {
+  .gauge-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gauge-cell:nth-child(2) { border-right: 0; }
+  .gauge-cell:nth-child(-n+2) { border-bottom: 1px solid var(--separator); }
+}
+@media (max-width: 960px) {
+  .gauge-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gauge-cell:nth-child(2) { border-right: 1px solid var(--separator); }
+  .gauge-cell:nth-child(-n+2) { border-bottom: 0; }
+}
+
+.gauge-strip[hidden] { display: none; }

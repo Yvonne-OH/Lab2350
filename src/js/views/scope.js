@@ -229,8 +229,8 @@ export class ScopeView {
     if (this._bgCache) ctx.drawImage(this._bgCache, 0, 0, W, H);
     else { ctx.fillStyle = '#111113'; ctx.fillRect(0, 0, W, H); }
 
-    if (this.persistence && !this.xy) {
-      // Fade previous frame on main canvas softly then draw
+    if (this.persistence) {
+      // Fade previous frame on main canvas softly then draw (also carries XY trails)
       ctx.fillStyle = 'rgba(17, 17, 19, 0.55)';
       ctx.fillRect(PAD_L, PAD_T, W - PAD_L - PAD_R, H - PAD_T - PAD_B);
     }
@@ -352,22 +352,65 @@ export class ScopeView {
   }
 
   _drawXY(ctx, pw, ph, startSec, visible) {
+    const cx = pw / 2, cy = ph / 2;
+
+    // XY graticule: axis cross-hair + 25/50/75 % concentric ellipses
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.beginPath();
+    ctx.moveTo(cx, 0); ctx.lineTo(cx, ph);
+    ctx.moveTo(0, cy); ctx.lineTo(pw, cy);
+    ctx.stroke();
+    ctx.setLineDash([3, 5]);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+    for (const k of [1, 2, 3]) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, (pw / 2) * (k / 4), (ph / 2) * (k / 4), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    // Axis tick marks along both axes
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    for (let i = 1; i < X_DIVS; i++) {
+      const x = (pw / X_DIVS) * i;
+      if (i === X_DIVS / 2) continue;
+      ctx.beginPath(); ctx.moveTo(x, cy - 3); ctx.lineTo(x, cy + 3); ctx.stroke();
+    }
+    for (let i = 1; i < Y_DIVS; i++) {
+      const y = (ph / Y_DIVS) * i;
+      if (i === Y_DIVS / 2) continue;
+      ctx.beginPath(); ctx.moveTo(cx - 3, y); ctx.lineTo(cx + 3, y); ctx.stroke();
+    }
+    ctx.restore();
+
     const a = this.data[0], b = this.data[1];
-    if (!a || !b) return;
+    if (!a || !b || !a.length || !b.length) return;
     const s0 = clamp(Math.floor(startSec * this.sampleRate), 0, Math.min(a.length, b.length) - 1);
     const s1 = clamp(Math.ceil((startSec + visible) * this.sampleRate), s0 + 1, Math.min(a.length, b.length));
-    const step = Math.max(1, Math.floor((s1 - s0) / 12000));
-    const scaleX = (ph / Y_DIVS) / this.vdiv[0];
-    const scaleY = (pw / X_DIVS) / this.vdiv[1];
+    const step = Math.max(1, Math.floor((s1 - s0) / 24000));
+    const scaleX = (pw / X_DIVS) / Math.max(1e-9, this.vdiv[0]);
+    const scaleY = (ph / Y_DIVS) / Math.max(1e-9, this.vdiv[1]);
+
+    let lx = cx, ly = cy;
+    ctx.save();
     ctx.beginPath();
     for (let i = s0; i < s1; i += step) {
-      const x = pw / 2 + a[i] * scaleY;
-      const y = ph / 2 - b[i] * scaleX;
+      const x = cx + a[i] * scaleX;
+      const y = cy - b[i] * scaleY;
       if (i === s0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      lx = x; ly = y;
     }
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     ctx.strokeStyle = COLORS.ch1;
-    ctx.globalAlpha = 0.25; ctx.lineWidth = 5; ctx.stroke();
-    ctx.globalAlpha = 1; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.globalAlpha = 0.14; ctx.lineWidth = 8; ctx.stroke();
+    ctx.globalAlpha = 0.32; ctx.lineWidth = 3.6; ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineWidth = 1.7; ctx.stroke();
+    // Latest sample marker (Y-axis colour) so the trace direction is readable
+    ctx.fillStyle = COLORS.ch2;
+    ctx.beginPath(); ctx.arc(lx, ly, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
 
   _drawTrigger(ctx, pw, ph) {
@@ -406,6 +449,20 @@ export class ScopeView {
   }
 
   _drawAxisLabels(ctx, pw, ph, startSec, visible) {
+    if (this.xy) {
+      ctx.save();
+      ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = COLORS.text;
+      ctx.textAlign = 'left';
+      ctx.fillText(`X · CH1  ${this.vdiv[0].toFixed(2)} V/div`, 2, ph + 17);
+      ctx.textAlign = 'right';
+      ctx.fillText(`Y · CH2  ${this.vdiv[1].toFixed(2)} V/div`, pw - 2, ph + 17);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = COLORS.trigger;
+      ctx.fillText('LISSAJOUS  X–Y', pw / 2, ph + 17);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillStyle = COLORS.text;
