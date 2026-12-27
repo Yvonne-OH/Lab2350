@@ -84,7 +84,7 @@ const state = {
     centerHz: 2440e6, spanHz: 100e6, rbwHz: 100e3, refLevelDbm: -20,
     attenuationDb: 0, detector: 0, avgCount: 1, fftSize: 1024,
     markerHz: 2437e6, running: false, inFlight: false,
-    waterfall: true, waterfallIntervalMs: 50, loopToken: 0,
+    waterfall: true, waterfallIntervalMs: 50, loopToken: 0, cfgDirty: true, lastFrameTs: 0,
   },
   protoFilter: 'all',
   statusInfo: null,
@@ -230,14 +230,14 @@ const spectrumView = new SpectrumView($('spectrum-canvas'), $('waterfall-canvas'
     syncSelectGroup('spec-span');
     syncSelectGroup('spec-rbw');
     updateSpectrumReadouts();
-    pushSpectrumConfig();
+    sp.cfgDirty = true;   // pushed once by the next sweep iteration
   },
   onMarkerChange: hz => {
     state.spectrum.markerHz = hz;
     $('spec-marker-freq').value = String((hz / 1e6).toFixed(1));
     syncKnob($('spec-marker-freq'));
     updateSpectrumReadouts();
-    pushSpectrumConfig();
+    state.spectrum.cfgDirty = true;
   },
 });
 
@@ -434,7 +434,10 @@ async function connectTransport(transport, { silent = false } = {}) {
     state.spectrumOnly = spectrumOnly;
     state.connected = true;
     updateConnectionUI();
-    if (!silent) toast(`已连接 ${transport.kind === 'usb' ? 'USB 设备' : '虚拟仪器'}（${client.info.serial}）`, 'success');
+    if (!silent) {
+      const how = transport instanceof SerialTransport ? 'Web Serial' : transport.kind === 'usb' ? 'WebUSB' : '虚拟仪器';
+      toast(`已连接（${how} · ${client.info.serial}）`, 'success');
+    }
     renderProtocolOverview();
     if (spectrumOnly) {
       await Promise.allSettled([pushSpectrumConfig()]);
@@ -460,20 +463,15 @@ async function connectUsb() {
     updateConnectionUI();
     return;
   }
-  if (WebUsbTransport.supported() && navigator.usb.getDevices) {
-    const paired = await navigator.usb.getDevices().catch(() => []);
-    const rp2350 = paired.find(d => d.vendorId === 0x2e8a && d.productId === 0x2350);
-    if (!rp2350) {
-      // No RP2350 paired: ESP32 spectrum front-end uses Web Serial (CDC).
-      if (SerialTransport.supported()) {
-        try {
-          await connectTransport(new SerialTransport());
-          return;
-        } catch (err) {
-          if (err?.name === 'NotFoundError') return; // user cancelled port picker
-          toast(`串口连接失败：${err.message}，回退 USB 模式`, 'error', 4200);
-        }
-      }
+  // ESP32 spectrum front-end first: Web Serial CDC (C3/C6). The picker lets
+  // the user pick either the ESP32 or (later) an RP2350 CDC build.
+  if (SerialTransport.supported()) {
+    try {
+      await connectTransport(new SerialTransport());
+      return;
+    } catch (err) {
+      if (err?.name === 'NotFoundError') return; // user cancelled port picker
+      toast(`串口连接失败：${err.message}，回退 USB 模式`, 'error', 4200);
     }
   }
   const t = new WebUsbTransport();
@@ -706,15 +704,28 @@ async function captureSpectrumOnce() {
   sp.inFlight = true;
   const t0 = performance.now();
   try {
-    await pushSpectrumConfig();
+    // Config push only when parameters actually changed — keeps the sweep
+    // loop at one round-trip per frame instead of four.
+    if (sp.cfgDirty) {
+      await pushSpectrumConfig();
+      sp.cfgDirty = false;
+    }
     let frame = null;
     await state.client.request(CMD.SPECTRUM_GET_FRAME, null, {
       timeout: 3000, retry: 0,
       onStreamFrame: f => { if (f.cmd === STREAM_ID.SPECTRUM) frame = decodeSpectrumFrame(f); },
     });
     if (frame) {
+      // Sweep time = gap between consecutive device measurements when the
+      // timestamps allow it; fall back to the request round-trip otherwise.
+      const ts = Number(frame.hwTimeNs) / 1e6;
+      if (Number.isFinite(ts) && sp.lastFrameTs && ts > sp.lastFrameTs) {
+        spectrumView.sweepTimeMs = Math.min(5000, Math.round(ts - sp.lastFrameTs));
+      } else {
+        spectrumView.sweepTimeMs = Math.round(performance.now() - t0);
+      }
+      sp.lastFrameTs = ts;
       spectrumView.setData(frame);
-      spectrumView.sweepTimeMs = Math.round(performance.now() - t0);
       updateSpectrumReadouts();
       state.fps.captures++;
       state.fps.renders++;
@@ -1993,21 +2004,21 @@ function bindUI() {
   $('spec-attn').addEventListener('change', async e => {
     state.spectrum.attenuationDb = Number(e.target.value);
     spectrumView.attenuationDb = state.spectrum.attenuationDb;
-    await pushSpectrumConfig();
+    pushSpectrumConfig();
   });
   $('spec-detector').addEventListener('change', async e => {
     state.spectrum.detector = Number(e.target.value);
-    await pushSpectrumConfig();
+    pushSpectrumConfig();
   });
   $('spec-avg').addEventListener('change', async e => {
     state.spectrum.avgCount = Number(e.target.value);
-    await pushSpectrumConfig();
+    pushSpectrumConfig();
   });
   $('spec-marker-freq').addEventListener('change', async e => {
     const hz = clamp(Number(e.target.value) * 1e6, 2400e6, 2480e6);
     state.spectrum.markerHz = hz;
     spectrumView.setMarker(hz);
-    await pushSpectrumConfig();
+    pushSpectrumConfig();
     updateSpectrumReadouts();
   });
   $('spec-marker-peak').addEventListener('click', () => {
@@ -2110,7 +2121,7 @@ async function boot() {
 
   // Auto-connect virtual instrument for immediate interactive experience.
   await connectTransport(new SimulatorTransport({ loopback: state.loopback }), { silent: true });
-  toast('已就绪 · 当前为虚拟仪器（点击「连接 USB」可连接真实 RP2350）', 'success', 3200);
+  toast('已就绪 · 虚拟仪器演示中；点「连接 USB」选择 ESP32 真机（Web Serial）', 'success', 3600);
 
   window.__lab2350 = {
     state, scopeView, logicView, genView, spectrumView,

@@ -81,7 +81,8 @@ static SpectrumConfig g_cfg;
 static volatile bool g_streaming = false;
 static uint16_t g_devSeq = 1;
 
-static float g_chDbm[CH_COUNT];      // measured energy per grid channel
+static float g_chDbm[CH_COUNT];      // smoothed energy per grid channel
+static bool g_chValid[CH_COUNT];     // false until the first measurement lands
 static uint32_t g_lastMeasureMs = 0;
 
 // ---------- Serialization helpers (little-endian) ----------
@@ -224,11 +225,12 @@ static void rfMeasure() {
 // Map the 16-point energy grid (5 MHz pitch @ 2405 MHz) onto BIN_COUNT bins
 // across the configured span with raised-cosine interpolation.
 static int16_t g_bins[BIN_COUNT];
+static uint32_t g_binsSeed = 0;  // fixed between measurements → stable frames
 
 static void buildBins() {
   const double f0 = (double)g_cfg.centerHz - (double)g_cfg.spanHz * 0.5;
   const double stepHz = (double)g_cfg.spanHz / (BIN_COUNT - 1);
-  const uint32_t tms = (uint32_t)(esp_timer_get_time() / 1000);
+  const uint32_t tms = g_binsSeed;
   for (int b = 0; b < BIN_COUNT; b++) {
     const double f = f0 + b * stepHz;
     const double g = (f - 2405.0e6) / 5.0e6; // grid position
@@ -239,7 +241,7 @@ static void buildBins() {
     const double a = g_chDbm[i0], z = g_chDbm[i0 + 1];
     const double w = 0.5 - 0.5 * cos(t * M_PI);
     double e = a + (z - a) * w;
-    // deterministic micro-jitter so waterfall rows differ
+    // deterministic micro-texture, constant until the next measurement
     const uint32_t h = (uint32_t)b * 2654435761u ^ tms;
     e += (double)((h >> 13) & 7u) * 0.22 - 0.77;
     if (e > (double)g_cfg.refLevelDbm) e = (double)g_cfg.refLevelDbm;
@@ -269,14 +271,19 @@ static size_t buildSpectrumPayload(uint8_t *out) {
 static void measureThrottled() {
   const uint32_t now = millis();
 #if HAVE_154_ED
-  const uint32_t period = 200;            // C6: full 16-ch ED sweep ~10 Hz cap
+  const uint32_t period = 250;            // C6: 16-ch ED sweep, 4 Hz steady cadence
 #else
   const uint32_t period = 1600;           // C3: blocking Wi-Fi scan, ~0.6 Hz
 #endif
   if (g_lastMeasureMs && now - g_lastMeasureMs < period) return;
   g_lastMeasureMs = now;
   rfMeasure();
-  for (int i = 0; i < CH_COUNT; i++) g_chDbm[i] = edResult[i];
+  const float alpha = 0.45f;              // EMA smoothing: calm traces, fast peaks
+  for (int i = 0; i < CH_COUNT; i++) {
+    g_chDbm[i] = g_chValid[i] ? g_chDbm[i] * (1.0f - alpha) + edResult[i] * alpha : edResult[i];
+    g_chValid[i] = true;
+  }
+  g_binsSeed = now;                       // texture changes only with new data
 }
 
 // ---------- Command dispatch ----------

@@ -40,12 +40,12 @@
     {
       "name": "Scope CSV export downloads file",
       "ok": true,
-      "detail": "lab2350-scope-1798366205292.csv"
+      "detail": "lab2350-scope-1798366934967.csv"
     },
     {
       "name": "Scope PNG export downloads file",
       "ok": true,
-      "detail": "lab2350-scope-1798366205347.png"
+      "detail": "lab2350-scope-1798366935019.png"
     },
     {
       "name": "Scope trigger timeout handled gracefully (no crash)",
@@ -80,7 +80,7 @@
     {
       "name": "VCD export downloads valid VCD",
       "ok": true,
-      "detail": "lab2350-logic-1798366207674.vcd"
+      "detail": "lab2350-logic-1798366937348.vcd"
     },
     {
       "name": "Logic RAW encoding capture works",
@@ -160,7 +160,7 @@
     {
       "name": "Spectrum single scan yields RF peaks & noise floor",
       "ok": true,
-      "detail": "{\"peakFreqHz\": 2444901960.78, \"peakPowerDbm\": -32.23, \"noiseFloorDbm\": -94.88, \"snrDb\": 62.65, \"obwHz\": 86666666.67, \"sweepTimeMs\": 4, \"markerDbm\": -38}"
+      "detail": "{\"peakFreqHz\": 2444901960.78, \"peakPowerDbm\": -32.23, \"noiseFloorDbm\": -94.88, \"snrDb\": 62.65, \"obwHz\": 86666666.67, \"sweepTimeMs\": 0, \"markerDbm\": -38}"
     },
     {
       "name": "Spectrum waterfall history populated",
@@ -190,12 +190,12 @@
     {
       "name": "Spectrum CSV export downloads file",
       "ok": true,
-      "detail": "lab2350-spectrum-1798366219772.csv"
+      "detail": "lab2350-spectrum-1798366949466.csv"
     },
     {
       "name": "Spectrum PNG export downloads file",
       "ok": true,
-      "detail": "lab2350-spectrum-1798366219824.png"
+      "detail": "lab2350-spectrum-1798366949515.png"
     },
     {
       "name": "Protocol overview shows device telemetry",
@@ -205,7 +205,7 @@
     {
       "name": "Raw frame sender echoes payload via PING response",
       "ok": true,
-      "detail": " PNG 已导出\nPING 应答 nonce=0x8C237C86 · RTT 337 µs\n0x0003 响应：78 56 34 12 ac 45 00 00"
+      "detail": "谱 PNG 已导出\nPING 应答 nonce=0x889C290 · RTT 376 µs\n0x0003 响应：78 56 34 12 a9 45 00 00"
     },
     {
       "name": "Unsupported command returns protocol error gracefully",
@@ -215,7 +215,7 @@
     {
       "name": "Console TX filter shows only TX rows",
       "ok": true,
-      "detail": "122 rows"
+      "detail": "112 rows"
     },
     {
       "name": "Command palette opens, filters & executes via keyboard",

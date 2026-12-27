@@ -166,6 +166,30 @@ export class SpectrumView {
     return PAD_T + ((this.refLevelDbm - dbm) / 80) * ph;
   }
 
+  /**
+   * Display-level Catmull-Rom smoothing: densifies a trace array into a
+   * C1-continuous point list (dBm values) without shifting peaks.
+   */
+  _smoothTrace(arr, perSeg = 6) {
+    const n = arr.length;
+    if (n < 3) return arr;
+    const out = new Float32Array((n - 1) * perSeg + 1);
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = arr[Math.max(0, i - 1)];
+      const p1 = arr[i];
+      const p2 = arr[i + 1];
+      const p3 = arr[Math.min(n - 1, i + 2)];
+      for (let k = 0; k < perSeg; k++) {
+        const t = k / perSeg;
+        const t2 = t * t, t3 = t2 * t;
+        out[i * perSeg + k] =
+          0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+      }
+    }
+    out[out.length - 1] = arr[n - 1];
+    return out;
+  }
+
   setData(frame) {
     const bins = frame.bins;
     this.bins = bins;
@@ -261,55 +285,71 @@ export class SpectrumView {
 
     const n = this.bins.length;
     if (n > 1) {
-      // Restrained area fill under live trace
+      // Smoothed traces (Catmull-Rom over the raw bins; peaks stay honest).
+      const liveS = this._smoothTrace(this.bins, 6);
+      const liveStep = (n - 1) / (liveS.length - 1);
+      const peakHoldS = this.showPeakHold ? this._smoothTrace(this.peakHold, 6) : null;
+
+      // Restrained area fill under the live trace
       ctx.save();
       ctx.beginPath();
       ctx.rect(PAD_L, PAD_T, pw, ph);
       ctx.clip();
       ctx.beginPath();
-      for (let x = 0; x <= pw; x += 1) {
-        const idx = clamp(Math.round(((PAD_L + x - PAD_L) / pw) * (n - 1)), 0, n - 1);
-        const binFreq = f0 + idx * (this.spanHz / (n - 1));
+      const m = liveS.length;
+      for (let x = 0; x < m; x++) {
+        const binPos = x * liveStep;
+        const binFreq = f0 + binPos * (this.spanHz / (n - 1));
         const px = this._freqToX(binFreq, pw) - PAD_L;
-        const py = this._dbmToY(this.bins[idx], ph) - PAD_T;
+        const py = this._dbmToY(liveS[x], ph) - PAD_T;
         if (x === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.lineTo(pw, ph);
       ctx.lineTo(0, ph);
       ctx.closePath();
       const fill = ctx.createLinearGradient(0, 0, 0, ph);
-      fill.addColorStop(0, 'rgba(100, 210, 255, 0.14)');
-      fill.addColorStop(1, 'rgba(100, 210, 255, 0.008)');
+      fill.addColorStop(0, 'rgba(100, 210, 255, 0.16)');
+      fill.addColorStop(0.55, 'rgba(100, 210, 255, 0.05)');
+      fill.addColorStop(1, 'rgba(100, 210, 255, 0.006)');
       ctx.fillStyle = fill;
       ctx.fill();
 
-      // Peak-hold trace (thin amber)
-      if (this.showPeakHold) {
+      // Peak-hold trace (thin amber, dashed)
+      if (peakHoldS) {
         ctx.beginPath();
-        for (let x = 0; x <= pw; x += 1) {
-          const idx = clamp(Math.round((x / pw) * (n - 1)), 0, n - 1);
-          const y = this._dbmToY(this.peakHold[idx], ph) - PAD_T;
-          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        const mm = peakHoldS.length;
+        const pkStep = (n - 1) / (mm - 1);
+        for (let x = 0; x < mm; x++) {
+          const binFreq = f0 + x * pkStep * (this.spanHz / (n - 1));
+          const px = this._freqToX(binFreq, pw) - PAD_L;
+          const py = this._dbmToY(peakHoldS[x], ph) - PAD_T;
+          if (x === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
-        ctx.strokeStyle = 'rgba(255, 159, 10, 0.72)';
+        ctx.strokeStyle = 'rgba(255, 176, 64, 0.55)';
         ctx.lineWidth = 1;
-        ctx.setLineDash([3, 3]);
+        ctx.setLineDash([4, 4]);
         ctx.stroke();
         ctx.setLineDash([]);
       }
 
-      // Live trace (crisp cyan)
+      // Live trace: soft glow pass + crisp core, round joins for silk feel
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      for (let x = 0; x <= pw; x += 1) {
-        const idx = clamp(Math.round((x / pw) * (n - 1)), 0, n - 1);
-        const y = this._dbmToY(this.bins[idx], ph) - PAD_T;
-        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      for (let x = 0; x < m; x++) {
+        const binFreq = f0 + x * liveStep * (this.spanHz / (n - 1));
+        const px = this._freqToX(binFreq, pw) - PAD_L;
+        const py = this._dbmToY(liveS[x], ph) - PAD_T;
+        if (x === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
-      ctx.strokeStyle = 'rgba(100, 210, 255, 0.22)';
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(100, 210, 255, 0.16)';
+      ctx.lineWidth = 6;
       ctx.stroke();
-      ctx.strokeStyle = '#64d2ff';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(100, 210, 255, 0.32)';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.strokeStyle = '#7ddcff';
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
       // Peak tags
