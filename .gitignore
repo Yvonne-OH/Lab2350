@@ -6,3 +6,5 @@ __pycache__/
 .venv/
 screenshots/
 *.miora
+
+firmware/**/build/

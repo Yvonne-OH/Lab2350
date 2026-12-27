@@ -14,6 +14,7 @@ import {
 } from './protocol/commands.js';
 import { hexDump, PayloadWriter } from './protocol/codec.js';
 import { WebUsbTransport } from './transport/usb.js';
+import { SerialTransport } from './transport/serial.js';
 import { SimulatorTransport } from './transport/simulator.js';
 import { decodeUART, decodeI2C, decodeSPI, exportVCD } from './dsp/decoder.js';
 import {
@@ -43,6 +44,7 @@ const state = {
   client: null,
   transport: null,
   connected: false,
+  spectrumOnly: false,
   scope: {
     sampleRate: 1000000, recordLength: 10000, channelMask: 3,
     rangeIdx: [1, 1], coupling: [0, 0], probe10x: [false, false],
@@ -369,7 +371,9 @@ function updateConnectionUI() {
     const kind = state.transport?.kind === 'usb' ? 'USB' : 'SIM';
     pill.classList.add('connected'); pill.classList.remove('error');
     dotLabel.textContent = kind === 'USB' ? 'USB 已连接' : '虚拟仪器在线';
-    $('device-name').textContent = state.transport?.kind === 'usb' ? (state.transport?.device?.productName || 'Lab2350 USB 设备') : 'Lab2350 虚拟仪器';
+    $('device-name').textContent = state.transport?.kind === 'usb'
+      ? (state.transport?.device?.productName || state.transport?.label || 'Lab2350 USB 设备')
+      : 'Lab2350 虚拟仪器';
     badge.textContent = kind;
     badge.classList.add('ok');
     $('device-meta').textContent = `SN ${state.client.info.serial} · FW v${((state.client.info.firmwareVersion >> 8) & 0xff)}.${(state.client.info.firmwareVersion & 0xff).toString().padStart(2, '0')}`;
@@ -382,7 +386,7 @@ function updateConnectionUI() {
     dotLabel.textContent = '未连接';
     $('device-name').textContent = '等待连接';
     badge.textContent = '—'; badge.classList.remove('ok');
-    $('device-meta').textContent = 'VID 2E8A · PID 2350';
+    $('device-meta').textContent = 'RP2350 WebUSB · ESP32 Web Serial';
     $('btn-connect').textContent = '连接 USB';
     $('btn-connect').classList.remove('btn-secondary');
     $('btn-connect').classList.add('btn-primary');
@@ -418,10 +422,25 @@ async function connectTransport(transport, { silent = false } = {}) {
       transport.loopback = state.loopback;
       transport.logicPattern = state.logic.testPattern;
     }
+    // Spectrum-only front-ends (ESP32 over Web Serial) report zero scope/logic
+    // capabilities — skip instrument loops that the device cannot serve.
+    const spectrumOnly = !!client.capabilities
+      && !client.capabilities.scopeChannels
+      && !client.capabilities.logicChannels
+      && !client.capabilities.genChannels
+      && !client.capabilities.scopeMaxDepth
+      && !client.capabilities.logicMaxDepth
+      && !client.capabilities.arbMaxPoints;
+    state.spectrumOnly = spectrumOnly;
     state.connected = true;
     updateConnectionUI();
     if (!silent) toast(`已连接 ${transport.kind === 'usb' ? 'USB 设备' : '虚拟仪器'}（${client.info.serial}）`, 'success');
     renderProtocolOverview();
+    if (spectrumOnly) {
+      await Promise.allSettled([pushSpectrumConfig()]);
+      startSpectrumRun(false);
+      return true;
+    }
     await Promise.allSettled([pushScopeConfig(), pushGenAll(), captureLogicOnce(), pushSpectrumConfig()]);
     if (transport.kind === 'simulator' || true) startScopeRun(false);
     startSpectrumRun(false);
@@ -440,6 +459,22 @@ async function connectUsb() {
     state.connected = false;
     updateConnectionUI();
     return;
+  }
+  if (WebUsbTransport.supported() && navigator.usb.getDevices) {
+    const paired = await navigator.usb.getDevices().catch(() => []);
+    const rp2350 = paired.find(d => d.vendorId === 0x2e8a && d.productId === 0x2350);
+    if (!rp2350) {
+      // No RP2350 paired: ESP32 spectrum front-end uses Web Serial (CDC).
+      if (SerialTransport.supported()) {
+        try {
+          await connectTransport(new SerialTransport());
+          return;
+        } catch (err) {
+          if (err?.name === 'NotFoundError') return; // user cancelled port picker
+          toast(`串口连接失败：${err.message}，回退 USB 模式`, 'error', 4200);
+        }
+      }
+    }
   }
   const t = new WebUsbTransport();
   await connectTransport(t);
@@ -559,6 +594,7 @@ async function captureScopeOnce() {
 
 function startScopeRun(toastUser = true) {
   if (!state.connected) { toast('请先连接 USB 或虚拟仪器', 'error'); return; }
+  if (state.spectrumOnly) { toast('当前设备仅支持频谱分析（ESP32 前端）', 'error'); return; }
   if (state.scope.running) return;
   state.scope.running = true;
   const token = ++state.scopeLoopToken;
@@ -1040,6 +1076,7 @@ async function captureLogicOnce() {
 
 function startLogicRun() {
   if (!state.connected) { toast('请先连接 USB 或虚拟仪器', 'error'); return; }
+  if (state.spectrumOnly) { toast('当前设备仅支持频谱分析（ESP32 前端）', 'error'); return; }
   if (state.logic.running) return;
   state.logic.running = true;
   const token = ++state.logicLoopToken;
@@ -1480,7 +1517,7 @@ function switchView(view) {
   $$('.nav-item[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   requestAnimationFrame(() => {
     if (view === 'scope') { scopeView.resize(); scopeView.render(); refreshMeasurementStrip(); }
-    else if (view === 'logic') { logicView.resize(); logicView.render(); if (!logicView.values.length && state.connected) captureLogicOnce(); }
+    else if (view === 'logic') { logicView.resize(); logicView.render(); if (!logicView.values.length && state.connected && !state.spectrumOnly) captureLogicOnce(); }
     else if (view === 'spectrum') { spectrumView.resize(); if (!spectrumView.bins.length && state.connected) captureSpectrumOnce(); }
     else if (view === 'generator') { genView.resize(); updateGenLegends(); }
     else if (view === 'protocol') { renderProtocolOverview(); renderProtoConsole(); pollStatus(); }
