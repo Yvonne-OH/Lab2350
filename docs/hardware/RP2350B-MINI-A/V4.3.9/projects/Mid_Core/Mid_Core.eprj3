@@ -1,0 +1,96 @@
+{
+  "name": "Mid_Core",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-26 03:19:12",
+  "updated_at": "2026-12-26 03:19:12",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "中层核心板：RP2350B-MINI-A 邮票孔载板",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "306d3471931e4dc1",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "68375d7dcc2dcffe": {
+        "uuid": "68375d7dcc2dcffe",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "a382e0cc82010e77": {
+        "uuid": "a382e0cc82010e77",
+        "name": "Schematic1",
+        "board": "68375d7dcc2dcffe",
+        "source": "",
+        "version": "1798289598202",
+        "updateTime": 1798289598202
+      }
+    },
+    "sheets": {
+      "306d3471931e4dc1": {
+        "uuid": "306d3471931e4dc1",
+        "title": "P1",
+        "schematic_uuid": "a382e0cc82010e77",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798289598202",
+        "updateTime": 1798289598202
+      }
+    },
+    "pcbs": {
+      "1087d9c658209987": {
+        "uuid": "1087d9c658209987",
+        "title": "PCB1",
+        "board": "68375d7dcc2dcffe",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798309989820",
+        "updateTime": 1798309989820
+      }
+    },
+    "panels": {
+      "018b2c0536cd934f": {
+        "uuid": "018b2c0536cd934f",
+        "title": "Panel1",
+        "zIndex": null
+      }
+    },
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "306d3471931e4dc1",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  }
+}

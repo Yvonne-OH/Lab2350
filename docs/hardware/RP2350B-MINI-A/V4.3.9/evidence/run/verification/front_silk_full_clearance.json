@@ -1,0 +1,59 @@
+{
+  "ink_to_rounded_board_edge": {
+    "distance_mm": 0.27649999999999997,
+    "points_mm": [
+      [
+        4.2764999999999995,
+        46.91
+      ],
+      [
+        3.9999999999999996,
+        46.91
+      ]
+    ]
+  },
+  "ink_to_exposed_drills": {
+    "distance_mm": 0.00915000000000532,
+    "points_mm": [
+      [
+        33.9852,
+        54.20715
+      ],
+      [
+        33.9852,
+        54.216300000000004
+      ]
+    ]
+  },
+  "ink_to_mask_opening": {
+    "distance_mm": 0.14204999999999046,
+    "points_mm": [
+      [
+        12.49998,
+        41.06285
+      ],
+      [
+        12.49998,
+        40.92080000000001
+      ]
+    ]
+  },
+  "text_to_graphics": {
+    "distance_mm": 0.17028000000000532,
+    "points_mm": [
+      [
+        11.3917,
+        56.47257
+      ],
+      [
+        11.3917,
+        56.64285
+      ]
+    ]
+  },
+  "text_graphics_intersection_mm2": 0.0,
+  "ink_past_outline_mm2": 0.0,
+  "exposed_component_and_npth_bores": 19,
+  "exposed_via_bores": 11,
+  "deduplicated_via_bores": 385
+}

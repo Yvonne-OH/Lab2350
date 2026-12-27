@@ -1,0 +1,10 @@
+{
+  "verified_mcx_drills": 15,
+  "nominal_adjacent_gnd_gap_mm": 0.68,
+  "mask_bridge_mm": 0.5784,
+  "LA_TRIG_possible_intersection_under_mcx_body": {
+    "8.54": [],
+    "16.46": [],
+    "24.38": []
+  }
+}

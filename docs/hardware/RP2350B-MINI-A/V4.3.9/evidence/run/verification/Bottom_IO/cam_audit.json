@@ -1,0 +1,258 @@
+{
+  "board": "Bottom_IO",
+  "verified_holes_mm": [
+    [
+      7.1,
+      3.05
+    ],
+    [
+      42.9,
+      3.05
+    ],
+    [
+      7.1,
+      42.9
+    ],
+    [
+      42.9,
+      42.9
+    ]
+  ],
+  "pad_radii_mm": [
+    {
+      "center": [
+        7.1,
+        3.05
+      ],
+      "layers": {
+        "GTL": 2.9090312146740795,
+        "G1": 2.909031452862885,
+        "G2": 6.633292049861227,
+        "GBL": 2.90903095575583
+      }
+    },
+    {
+      "center": [
+        7.1,
+        42.9
+      ],
+      "layers": {
+        "GTL": 2.9090307111099594,
+        "G1": 2.909030197985276,
+        "G2": 3.122241236785707,
+        "GBL": 2.909030711109959
+      }
+    },
+    {
+      "center": [
+        42.9,
+        3.05
+      ],
+      "layers": {
+        "GTL": 2.9090312146740778,
+        "G1": 2.9090301979852744,
+        "G2": 3.9879168366952293,
+        "GBL": 2.9090312146740787
+      }
+    },
+    {
+      "center": [
+        42.9,
+        42.9
+      ],
+      "layers": {
+        "GTL": 2.909030711109959,
+        "G1": 2.9090301979852766,
+        "G2": 4.010519712644897,
+        "GBL": 2.9090307111099603
+      }
+    }
+  ],
+  "missing_pads": [],
+  "opens": {},
+  "shorts": {},
+  "named_net_count": 120,
+  "inter_island_spacing": {
+    "GTL": {
+      "min_spacing_mm": 0.12056337866346162,
+      "below_0p12": 0,
+      "islands": 336
+    },
+    "G1": {
+      "min_spacing_mm": 0.20236147822825812,
+      "below_0p12": 0,
+      "islands": 254
+    },
+    "G2": {
+      "min_spacing_mm": 0.12468791812240551,
+      "below_0p12": 0,
+      "islands": 331
+    },
+    "GBL": {
+      "min_spacing_mm": 0.12567267413291597,
+      "below_0p12": 0,
+      "islands": 208
+    }
+  },
+  "silk_mask": [
+    {
+      "face": "front",
+      "overlap_mm2": 0.0
+    },
+    {
+      "face": "back",
+      "overlap_mm2": 0.0
+    }
+  ],
+  "top_RF_window_overlap_mm2": null,
+  "bottom_test_pads": [
+    {
+      "ref": "TP1",
+      "expected": "+5V_SYS",
+      "observed": [
+        "+5V_SYS"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP2",
+      "expected": "GND",
+      "observed": [
+        "GND"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP3",
+      "expected": "+3V3_D",
+      "observed": [
+        "+3V3_D"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP4",
+      "expected": "GND",
+      "observed": [
+        "GND"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP5",
+      "expected": "+3V3_A",
+      "observed": [
+        "+3V3_A"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP6",
+      "expected": "GND",
+      "observed": [
+        "GND"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP7",
+      "expected": "CORE_RUN",
+      "observed": [
+        "CORE_RUN"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP8",
+      "expected": "GND",
+      "observed": [
+        "GND"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP9",
+      "expected": "ESP_U0TX",
+      "observed": [
+        "ESP_U0TX"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP10",
+      "expected": "GND",
+      "observed": [
+        "GND"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP11",
+      "expected": "ESP_U0RX",
+      "observed": [
+        "ESP_U0RX"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP12",
+      "expected": "GND",
+      "observed": [
+        "GND"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP13",
+      "expected": "ADC_OE",
+      "observed": [
+        "ADC_OE"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP14",
+      "expected": "GND",
+      "observed": [
+        "GND"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP15",
+      "expected": "TRIG_IN",
+      "observed": [
+        "TRIG_IN"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP16",
+      "expected": "GND",
+      "observed": [
+        "GND"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP17",
+      "expected": "TRIG_OUT",
+      "observed": [
+        "TRIG_OUT"
+      ],
+      "passed": true
+    },
+    {
+      "ref": "TP18",
+      "expected": "GND",
+      "observed": [
+        "GND"
+      ],
+      "passed": true
+    }
+  ],
+  "geometry_resolution": {
+    "max_arc_sagitta_mm": 0.0001,
+    "quadrant_segments": 80
+  }
+}

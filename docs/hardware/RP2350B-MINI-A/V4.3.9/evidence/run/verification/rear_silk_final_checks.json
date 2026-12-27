@@ -1,0 +1,156 @@
+{
+  "front_overlap_mm2": 0.0,
+  "rear_overlap_mm2": 0.0,
+  "matrix_bounds_mm": [
+    29.349999999999998,
+    62.3,
+    45.349999999999994,
+    65.14
+  ],
+  "divider_y_mm": 61.36,
+  "matrix_to_board_mm": 0.2841295099843344,
+  "intersections": [],
+  "unrelated_gerber_drill_equal_ignoring_headers": null,
+  "printed_cells": [
+    {
+      "pin": 1,
+      "label": "0",
+      "ink_area_mm2": 0.18650714756941067,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 3,
+      "label": "2",
+      "ink_area_mm2": 0.1810078960488361,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 5,
+      "label": "G",
+      "ink_area_mm2": 0.1986543731204742,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 7,
+      "label": "4",
+      "ink_area_mm2": 0.15412160724982482,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 9,
+      "label": "6",
+      "ink_area_mm2": 0.1980135114453618,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 11,
+      "label": "G",
+      "ink_area_mm2": 0.19865437312047535,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 13,
+      "label": "8",
+      "ink_area_mm2": 0.2143106301846247,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 15,
+      "label": "10",
+      "ink_area_mm2": 0.28664504771952537,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 17,
+      "label": "G",
+      "ink_area_mm2": 0.19865437312047324,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 19,
+      "label": "TO",
+      "ink_area_mm2": 0.3225499544057687,
+      "grid_gap_mm": 0.19485000000000238,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 2,
+      "label": "1",
+      "ink_area_mm2": 0.09999457682195556,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 4,
+      "label": "3",
+      "ink_area_mm2": 0.17620049294662277,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 6,
+      "label": "G",
+      "ink_area_mm2": 0.19865437312047216,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 8,
+      "label": "5",
+      "ink_area_mm2": 0.1955222941410936,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 10,
+      "label": "7",
+      "ink_area_mm2": 0.13435987953056774,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 12,
+      "label": "G",
+      "ink_area_mm2": 0.19865437312047385,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 14,
+      "label": "9",
+      "ink_area_mm2": 0.19827287434102675,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 16,
+      "label": "11",
+      "ink_area_mm2": 0.20033491416205645,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 18,
+      "label": "TI",
+      "ink_area_mm2": 0.21270594026764064,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    },
+    {
+      "pin": 20,
+      "label": "G",
+      "ink_area_mm2": 0.19865437312047343,
+      "grid_gap_mm": 0.29851999999999634,
+      "pad_rechecked": true
+    }
+  ]
+}

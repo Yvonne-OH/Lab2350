@@ -1,0 +1,5 @@
+True 0 0
+Bottom_IO readback 0 DRC 0 rats {'pins': 505, 'sch_pcb_diff': [], 'sch_pad_diff': [], 'original_pad_diff': []}
+Bottom_IO Gerber_HOLD exported
+Bottom_IO STEP_HOLD exported 32172170
+Bottom_IO 120 nets 0 opens 0 shorts 0 missing {'GTL': {'min_spacing_mm': 0.12056337866346162, 'below_0p12': 0, 'islands': 336}, 'G1': {'min_spacing_mm': 0.20236147822825812, 'below_0p12': 0, 'islands': 254}, 'G2': {'min_spacing_mm': 0.12468791812240551, 'below_0p12': 0, 'islands': 331}, 'GBL': {'min_spacing_mm': 0.12567267413291597, 'below_0p12': 0, 'islands': 208}}

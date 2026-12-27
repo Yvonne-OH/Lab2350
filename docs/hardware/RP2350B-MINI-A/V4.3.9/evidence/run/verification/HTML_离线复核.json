@@ -1,0 +1,77 @@
+{
+  "htmlSHA256": "dd6e47fc08c4b6db559eb57007e5402ac6472d3930bed6929e0e0f2cb511b65b",
+  "audits": [
+    {
+      "name": "桌面",
+      "width": 1440,
+      "height": 960,
+      "images": 27,
+      "uniqueImages": 26,
+      "offline": true,
+      "anchors": 6,
+      "zoom": true,
+      "pins": 20,
+      "pinOne": "LA0",
+      "bomFilters": [
+        58,
+        11,
+        12,
+        32,
+        48,
+        3
+      ],
+      "costPlans": [
+        "¥200.50",
+        "¥209.72",
+        "¥339.84"
+      ],
+      "shippingReset": true,
+      "imageSHA256": {
+        "Bottom_IO_背面_J5表格_横线上方_实导局部": "98c0cb28c2b3d9b503a581c428a43020da4b43b69cff4696f327a5e98c1022fc",
+        "Bottom_IO_背面_J5表格_横线上方_整板实导": "0add231a8a0455c469dfc9b6b52a6441d849527b813d599a5442882fa6fb90e5",
+        "Bottom_IO_正面_最终实导": "6979338c87a038836e3e5a5bb32c1127f876c8b3e9dec842a33eff0d3d63f101",
+        "V4.3.9_STEP_总装": "f29227289268265074ba3a4e4d0079de9474d91ff30654791452ac4c55d4649f",
+        "MCX_灯位改前改后": "8b2d434462a612eecaab4cc401905189004b3c9361c5c327fa850d3838767f26",
+        "V4.3.9_短边俯视": "a810254669b2591159c86b914fd94a1459b2fe969fb46f611a0ae76491a9a835"
+      },
+      "network": [],
+      "pageErrors": []
+    },
+    {
+      "name": "手机",
+      "width": 390,
+      "height": 844,
+      "images": 27,
+      "uniqueImages": 26,
+      "offline": true,
+      "anchors": 6,
+      "zoom": true,
+      "pins": 20,
+      "pinOne": "LA0",
+      "bomFilters": [
+        58,
+        11,
+        12,
+        32,
+        48,
+        3
+      ],
+      "costPlans": [
+        "¥200.50",
+        "¥209.72",
+        "¥339.84"
+      ],
+      "shippingReset": true,
+      "imageSHA256": {
+        "Bottom_IO_背面_J5表格_横线上方_实导局部": "98c0cb28c2b3d9b503a581c428a43020da4b43b69cff4696f327a5e98c1022fc",
+        "Bottom_IO_背面_J5表格_横线上方_整板实导": "0add231a8a0455c469dfc9b6b52a6441d849527b813d599a5442882fa6fb90e5",
+        "Bottom_IO_正面_最终实导": "6979338c87a038836e3e5a5bb32c1127f876c8b3e9dec842a33eff0d3d63f101",
+        "V4.3.9_STEP_总装": "f29227289268265074ba3a4e4d0079de9474d91ff30654791452ac4c55d4649f",
+        "MCX_灯位改前改后": "8b2d434462a612eecaab4cc401905189004b3c9361c5c327fa850d3838767f26",
+        "V4.3.9_短边俯视": "a810254669b2591159c86b914fd94a1459b2fe969fb46f611a0ae76491a9a835"
+      },
+      "network": [],
+      "pageErrors": []
+    }
+  ]
+}
