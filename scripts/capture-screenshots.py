@@ -36,8 +36,7 @@ def main():
           L.scopeView.setTimebase(0.0002);
           L.scopeView.horizOffset = 0.12;
           L.scopeView.render();
-          document.getElementById('scope-trig-state').textContent = '● AUTO';
-          document.getElementById('scope-trig-state').classList.remove('stopped');
+          L.setPill(document.getElementById('scope-trig-state'), 'AUTO', 'ok');
         })()""")
         page.wait_for_timeout(150)
         clean_toasts(page)
@@ -81,8 +80,7 @@ def main():
           const L = window.__lab2350;
           L.switchView('spectrum');
           await L.captureSpectrumOnce();
-          document.getElementById('spec-state').textContent = '● 扫描中';
-          document.getElementById('spec-state').classList.remove('stopped');
+          L.setPill(document.getElementById('spec-state'), '扫描中', 'ok');
         })()""")
         page.wait_for_timeout(600)
         clean_toasts(page)
@@ -98,7 +96,7 @@ def main():
           L.state.gen.channels[1].enabled = false;
           await L.pushGenChannel(0, true);
           L.loadGenChannelToInspector(0);
-          document.getElementById('gen-mod-type').value = '1';
+          document.querySelector('#gen-mod-type-group .seg-btn[data-value="1"]').click();
           document.getElementById('gen-mod-freq').value = '180';
           document.getElementById('gen-mod-depth').value = '0.85';
           L.state.gen.mods[0].modFreqHz = 180; L.state.gen.mods[0].modDepthOrDev = 0.85;

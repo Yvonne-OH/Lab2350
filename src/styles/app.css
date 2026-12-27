@@ -560,4 +560,145 @@ input[type="number"], input[type="text"] { outline: none; }
   .inspector { border-left: 0; border-top: 1px solid var(--separator); }
   .inspector-scroll { max-height: none; }
   .protocol-overview { grid-template-columns: repeat(2, 1fr); }
+  .knob-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* ============================================================================
+ * Instrument controls — rotary knobs, button-group selectors, meters, LEDs
+ * ============================================================================ */
+
+@keyframes led-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes led-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.18; } }
+
+/* ── Status LEDs ─────────────────────────────────────────────────────────── */
+.led {
+  width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%;
+  display: inline-block; background: var(--label-tertiary); vertical-align: middle;
+}
+.led.on { background: var(--green); box-shadow: 0 0 6px var(--green), 0 0 2px var(--green); animation: led-breathe 2.6s ease-in-out infinite; }
+.led.warn { background: var(--orange); box-shadow: 0 0 5px var(--orange); }
+.led.err { background: var(--red); box-shadow: 0 0 6px var(--red); animation: led-blink 1s steps(2, start) infinite; }
+.led.idle { background: var(--label-tertiary); box-shadow: none; animation: none; }
+
+.connection-pill.connected .status-dot { background: var(--green); box-shadow: 0 0 6px var(--green), 0 0 2px var(--green); animation: led-breathe 2.6s ease-in-out infinite; }
+.connection-pill.error .status-dot { background: var(--red); box-shadow: 0 0 6px var(--red); animation: led-blink 1.1s steps(2, start) infinite; }
+
+.trig-pill { display: inline-flex; align-items: center; gap: 5px; }
+.trig-pill.err { background: var(--red-soft); color: var(--red); }
+.trig-pill .pill-text { font-variant-numeric: tabular-nums; }
+
+/* Run buttons carry a live LED dot */
+.btn { display: inline-flex; align-items: center; justify-content: center; }
+.btn.running::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; box-shadow: 0 0 6px currentColor;
+  margin-right: 6px; animation: led-breathe 1.8s ease-in-out infinite;
+}
+.btn-secondary.running { background: var(--green-soft); color: var(--green); border-color: rgba(52, 199, 89, 0.34); }
+
+/* ── Mini progress bars (sidebar stats & measurement strip) ──────────────── */
+.stat-bar {
+  display: block; height: 3px; border-radius: 2px; margin-top: 5px;
+  background: var(--track-bg); overflow: hidden;
+}
+.stat-bar::before {
+  content: ""; display: block; height: 100%; width: var(--w, 0%);
+  background: var(--blue); border-radius: 2px; transition: width 0.4s var(--ease-ui);
+}
+.stat-bar.err::before { background: var(--red); }
+.stat-label .led { width: 6px; height: 6px; flex-basis: 6px; margin-left: 3px; }
+
+.measure-item { position: relative; }
+.m-bar {
+  display: block; height: 3px; border-radius: 2px; margin-top: 5px;
+  background: var(--track-bg); overflow: hidden;
+}
+.m-bar::before {
+  content: ""; display: block; height: 100%; width: var(--w, 0%);
+  background: var(--blue); border-radius: 2px; transition: width 0.35s var(--ease-ui);
+}
+.spectrum-metrics .m-bar::before { background: var(--orange); }
+
+/* ── Rotary knobs ────────────────────────────────────────────────────────── */
+.knob {
+  position: relative; display: inline-flex; flex-direction: column;
+  align-items: center; gap: 4px; outline: none;
+}
+.knob svg {
+  display: block; width: 66px; height: 66px;
+  touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none;
+}
+.knob-proxy {
+  position: absolute; width: 1px; height: 1px; opacity: 0;
+  margin: 0; padding: 0; border: 0; pointer-events: none;
+}
+.knob-track { fill: none; stroke: var(--track-bg); stroke-width: 4.5; stroke-linecap: round; }
+.knob-arc { fill: none; stroke: var(--blue); stroke-width: 4.5; stroke-linecap: round; transition: stroke 0.15s ease; }
+.knob-tick { stroke: var(--label-tertiary); stroke-width: 1.4; stroke-linecap: round; }
+.knob-tick.major { stroke: var(--label-secondary); stroke-width: 1.8; }
+.knob-body {
+  fill: var(--bg-elevated); stroke: var(--control-border); stroke-width: 1;
+  filter: drop-shadow(0 1px 2.5px rgba(0, 0, 0, 0.18));
+}
+.knob-pointer { stroke: var(--label); stroke-width: 2.6; stroke-linecap: round; }
+.knob output, .knob .knob-readout {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  font-variant-numeric: tabular-nums; color: var(--label); line-height: 1.2; white-space: nowrap;
+}
+.knob:focus-visible { box-shadow: var(--focus-ring); border-radius: 10px; }
+.knob.dragging svg { cursor: grabbing; }
+.knob.dragging .knob-arc { filter: drop-shadow(0 0 4px var(--blue)); }
+
+.knob-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px; margin-top: 2px;
+}
+.knob-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 9px 6px 8px; min-width: 0;
+  background: var(--bg-primary); border: 1px solid var(--card-border); border-radius: 8px;
+}
+.knob-name { font-size: 10.5px; color: var(--label-secondary); }
+
+.field-row.knob-field {
+  flex-direction: column; align-items: center; gap: 6px;
+  margin-bottom: 6px; padding: 2px 0;
+}
+.field-row.knob-field > label {
+  flex: none; width: auto; font-size: 10.5px; color: var(--label-secondary);
+}
+
+/* ── Select → segmented button group ─────────────────────────────────────── */
+.select-proxy { display: none; }
+.select-group { flex: 1 1 auto; min-width: 0; width: auto; flex-wrap: wrap; row-gap: 2px; }
+.select-group .seg-btn { flex: 1 0 auto; min-height: 23px; padding: 0 7px; font-size: 11px; }
+.select-group.is-disabled { opacity: 0.45; pointer-events: none; }
+
+/* ── Generator output level meters ───────────────────────────────────────── */
+.vu-panel {
+  display: flex; flex-direction: column; gap: 7px; margin-top: 10px;
+  padding: 9px 10px; background: var(--bg-primary);
+  border: 1px solid var(--card-border); border-radius: 8px;
+}
+.vu-row { display: flex; align-items: center; gap: 7px; }
+.vu-name {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  color: var(--label-secondary); flex: 0 0 24px;
+}
+.vu-track { flex: 1; min-width: 0; height: 6px; border-radius: 3px; background: var(--track-bg); overflow: hidden; }
+.vu-track i {
+  display: block; height: 100%; width: var(--w, 0%); border-radius: 3px;
+  transition: width 0.3s var(--ease-ui);
+}
+.vu-row.ch1 .vu-track i { background: var(--blue); }
+.vu-row.ch2 .vu-track i { background: var(--orange); }
+.vu-val {
+  flex: 0 0 58px; text-align: right; font-size: 10px; color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Channel legend: lit when output enabled, dimmed when off ────────────── */
+.legend-chip.ch1 i { box-shadow: 0 0 5px var(--trace-1); }
+.legend-chip.ch2 i { box-shadow: 0 0 5px var(--trace-2); }
+.legend-chip.off { opacity: 0.55; }
+.legend-chip.off i { background: var(--label-tertiary); box-shadow: none; }

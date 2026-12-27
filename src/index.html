@@ -99,10 +99,10 @@
           <div class="side-section">
             <div class="side-heading">实时状态</div>
             <div class="stat-grid">
-              <div class="stat-cell"><span class="stat-label">帧率</span><strong id="stat-fps">—</strong></div>
-              <div class="stat-cell"><span class="stat-label">采样率</span><strong id="stat-rate">—</strong></div>
-              <div class="stat-cell"><span class="stat-label">往返延迟</span><strong id="stat-rtt">—</strong></div>
-              <div class="stat-cell"><span class="stat-label">CRC 错误</span><strong id="stat-crc">0</strong></div>
+              <div class="stat-cell"><span class="stat-label">帧率</span><strong id="stat-fps">—</strong><i class="stat-bar" aria-hidden="true"></i></div>
+              <div class="stat-cell"><span class="stat-label">采样率</span><strong id="stat-rate">—</strong><i class="stat-bar" aria-hidden="true"></i></div>
+              <div class="stat-cell"><span class="stat-label">往返延迟</span><strong id="stat-rtt">—</strong><i class="stat-bar" aria-hidden="true"></i></div>
+              <div class="stat-cell"><span class="stat-label">CRC 错误 <i class="led idle" id="stat-crc-led" aria-hidden="true"></i></span><strong id="stat-crc">0</strong><i class="stat-bar" aria-hidden="true"></i></div>
             </div>
           </div>
         </div>
@@ -159,21 +159,21 @@
                   <span>采样 <b id="scope-sampling">1.00 MS/s</b></span>
                   <span>点数 <b id="scope-points">0</b></span>
                   <span class="spacer"></span>
-                  <span id="scope-trig-state" class="trig-pill">● AUTO</span>
+                  <span id="scope-trig-state" class="trig-pill"><i class="led on" aria-hidden="true"></i><span class="pill-text">AUTO</span></span>
                   <span id="scope-cursor-readout" class="mono">Δt — · ΔV —</span>
                 </div>
               </div>
 
               <div class="measure-strip" id="measure-strip" aria-label="自动测量">
-                <div class="measure-item"><span>Vpp</span><strong id="m-vpp">—</strong></div>
-                <div class="measure-item"><span>Vmax</span><strong id="m-vmax">—</strong></div>
-                <div class="measure-item"><span>Vmin</span><strong id="m-vmin">—</strong></div>
-                <div class="measure-item"><span>Vavg</span><strong id="m-vavg">—</strong></div>
-                <div class="measure-item"><span>Vrms</span><strong id="m-vrms">—</strong></div>
-                <div class="measure-item"><span>频率</span><strong id="m-freq">—</strong></div>
-                <div class="measure-item"><span>周期</span><strong id="m-period">—</strong></div>
-                <div class="measure-item"><span>占空比</span><strong id="m-duty">—</strong></div>
-                <div class="measure-item"><span>上升时间</span><strong id="m-rise">—</strong></div>
+                <div class="measure-item"><span>Vpp</span><strong id="m-vpp">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span>Vmax</span><strong id="m-vmax">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span>Vmin</span><strong id="m-vmin">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span>Vavg</span><strong id="m-vavg">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span>Vrms</span><strong id="m-vrms">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span>频率</span><strong id="m-freq">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span>周期</span><strong id="m-period">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span>占空比</span><strong id="m-duty">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span>上升时间</span><strong id="m-rise">—</strong><i class="m-bar" aria-hidden="true"></i></div>
               </div>
             </div>
 
@@ -186,7 +186,7 @@
                       <span class="channel-badge ch1">CH1</span>
                       <label class="toggle-row"><input type="checkbox" id="scope-ch1-en" checked /><span class="switch" aria-hidden="true"></span></label>
                     </div>
-                    <div class="field-row"><label for="scope-ch1-vdiv">V/div</label><select id="scope-ch1-vdiv" class="select"><option value="0">0.5 V</option><option value="1" selected>1 V</option><option value="2">2 V</option><option value="3">5 V</option></select></div>
+                    <div class="field-row"><label for="scope-ch1-vdiv">V/div</label><select id="scope-ch1-vdiv" class="select"><option value="0" data-short="0.5">0.5 V</option><option value="1" selected data-short="1">1 V</option><option value="2" data-short="2">2 V</option><option value="3" data-short="5">5 V</option></select></div>
                     <div class="field-row"><label for="scope-ch1-offset">偏移</label><div class="stepper"><input type="number" id="scope-ch1-offset" value="0" step="0.1" min="-5" max="5" /><span>V</span></div></div>
                     <div class="field-row"><label for="scope-ch1-coupling">耦合</label><select id="scope-ch1-coupling" class="select"><option>DC</option><option>AC</option></select></div>
                     <div class="field-row"><label for="scope-ch1-probe">探头</label><select id="scope-ch1-probe" class="select"><option value="1">1×</option><option value="10">10×</option></select></div>
@@ -196,7 +196,7 @@
                       <span class="channel-badge ch2">CH2</span>
                       <label class="toggle-row"><input type="checkbox" id="scope-ch2-en" checked /><span class="switch" aria-hidden="true"></span></label>
                     </div>
-                    <div class="field-row"><label for="scope-ch2-vdiv">V/div</label><select id="scope-ch2-vdiv" class="select"><option value="0">0.5 V</option><option value="1" selected>1 V</option><option value="2">2 V</option><option value="3">5 V</option></select></div>
+                    <div class="field-row"><label for="scope-ch2-vdiv">V/div</label><select id="scope-ch2-vdiv" class="select"><option value="0" data-short="0.5">0.5 V</option><option value="1" selected data-short="1">1 V</option><option value="2" data-short="2">2 V</option><option value="3" data-short="5">5 V</option></select></div>
                     <div class="field-row"><label for="scope-ch2-offset">偏移</label><div class="stepper"><input type="number" id="scope-ch2-offset" value="0" step="0.1" min="-5" max="5" /><span>V</span></div></div>
                     <div class="field-row"><label for="scope-ch2-coupling">耦合</label><select id="scope-ch2-coupling" class="select"><option>DC</option><option>AC</option></select></div>
                     <div class="field-row"><label for="scope-ch2-probe">探头</label><select id="scope-ch2-probe" class="select"><option value="1">1×</option><option value="10">10×</option></select></div>
@@ -211,14 +211,17 @@
                     <button class="seg-btn" data-value="2">单次</button>
                   </div>
                   <div class="field-row"><label for="scope-trig-src">信源</label><select id="scope-trig-src" class="select"><option value="0">CH1</option><option value="1">CH2</option><option value="2">EXT</option></select></div>
-                  <div class="field-row"><label for="scope-trig-slope">边沿</label><select id="scope-trig-slope" class="select"><option value="0">上升沿</option><option value="1">下降沿</option><option value="2">双边沿</option></select></div>
-                  <div class="field-row slider-field"><label for="scope-trig-level">电平</label><input type="range" id="scope-trig-level" min="-5" max="5" step="0.05" value="0" /><output id="scope-trig-level-val">0.00 V</output></div>
+                  <div class="field-row"><label for="scope-trig-slope">边沿</label><select id="scope-trig-slope" class="select"><option value="0" data-short="上升">上升沿</option><option value="1" data-short="下降">下降沿</option><option value="2" data-short="双边">双边沿</option></select></div>
+                  <div class="field-row knob-field">
+                    <label for="scope-trig-level">触发电平</label>
+                    <div class="knob" data-knob="scope-trig-level" data-unit="V"><input type="range" id="scope-trig-level" min="-5" max="5" step="0.05" value="0" /><output id="scope-trig-level-val">0.00 V</output></div>
+                  </div>
                 </div>
 
                 <div class="panel-group">
                   <div class="group-head"><span>采集</span><span class="group-sub">Acquisition</span></div>
-                  <div class="field-row"><label for="scope-rate">采样率</label><select id="scope-rate" class="select"><option value="10000">10 kS/s</option><option value="50000">50 kS/s</option><option value="100000">100 kS/s</option><option value="500000">500 kS/s</option><option value="1000000" selected>1 MS/s</option></select></div>
-                  <div class="field-row"><label for="scope-depth">记录长度</label><select id="scope-depth" class="select"><option value="2048">2 kpts</option><option value="4096">4 kpts</option><option value="10000" selected>10 kpts</option><option value="32768">32 kpts</option><option value="131072">128 kpts</option></select></div>
+                  <div class="field-row"><label for="scope-rate">采样率</label><select id="scope-rate" class="select"><option value="10000" data-short="10k">10 kS/s</option><option value="50000" data-short="50k">50 kS/s</option><option value="100000" data-short="100k">100 kS/s</option><option value="500000" data-short="500k">500 kS/s</option><option value="1000000" selected data-short="1M">1 MS/s</option></select></div>
+                  <div class="field-row"><label for="scope-depth">记录长度</label><select id="scope-depth" class="select"><option value="2048" data-short="2k">2 kpts</option><option value="4096" data-short="4k">4 kpts</option><option value="10000" selected data-short="10k">10 kpts</option><option value="32768" data-short="32k">32 kpts</option><option value="131072" data-short="128k">128 kpts</option></select></div>
                   <div class="field-row slider-field"><label for="scope-holdoff">释抑</label><input type="range" id="scope-holdoff" min="0" max="100" step="1" value="0" /><output id="scope-holdoff-val">0 µs</output></div>
                 </div>
               </div>
@@ -263,6 +266,7 @@
                   <span>深度 <b id="logic-depth">32768</b></span>
                   <span>编码 <b id="logic-encoding">RLE16</b></span>
                   <span class="spacer"></span>
+                  <span id="logic-state" class="trig-pill stopped"><i class="led warn" aria-hidden="true"></i><span class="pill-text">待机</span></span>
                   <span id="logic-cursor-readout" class="mono">—</span>
                 </div>
               </div>
@@ -297,10 +301,10 @@
               <div class="inspector-scroll">
                 <div class="panel-group">
                   <div class="group-head"><span>采集参数</span><span class="group-sub">Capture</span></div>
-                  <div class="field-row"><label for="logic-rate">采样率</label><select id="logic-rate" class="select"><option value="100000">100 kS/s</option><option value="500000">500 kS/s</option><option value="1000000">1 MS/s</option><option value="2000000">2 MS/s</option><option value="10000000" selected>10 MS/s</option><option value="50000000">50 MS/s</option></select></div>
-                  <div class="field-row"><label for="logic-depth-select">存储深度</label><select id="logic-depth-select" class="select"><option value="8192">8 kpts</option><option value="32768" selected>32 kpts</option><option value="65536">64 kpts</option><option value="262144">256 kpts</option></select></div>
-                  <div class="field-row"><label for="logic-enc">传输编码</label><select id="logic-enc" class="select"><option value="1">RLE16 压缩</option><option value="0">RAW 原始</option></select></div>
-                  <div class="field-row"><label for="logic-pattern">自检图案</label><select id="logic-pattern" class="select"><option value="mixed" selected>综合总线 (UART/I²C/SPI)</option><option value="can">CAN 2.0</option><option value="lin">LIN 2.x</option><option value="onewire">1-Wire</option><option value="i2s">I²S</option><option value="ps2">PS/2</option><option value="pwm">PWM</option><option value="manchester">Manchester</option></select></div>
+                  <div class="field-row"><label for="logic-rate">采样率</label><select id="logic-rate" class="select"><option value="100000" data-short="100k">100 kS/s</option><option value="500000" data-short="500k">500 kS/s</option><option value="1000000" data-short="1M">1 MS/s</option><option value="2000000" data-short="2M">2 MS/s</option><option value="10000000" selected data-short="10M">10 MS/s</option><option value="50000000" data-short="50M">50 MS/s</option></select></div>
+                  <div class="field-row"><label for="logic-depth-select">存储深度</label><select id="logic-depth-select" class="select"><option value="8192" data-short="8k">8 kpts</option><option value="32768" selected data-short="32k">32 kpts</option><option value="65536" data-short="64k">64 kpts</option><option value="262144" data-short="256k">256 kpts</option></select></div>
+                  <div class="field-row"><label for="logic-enc">传输编码</label><select id="logic-enc" class="select"><option value="1" data-short="RLE16">RLE16 压缩</option><option value="0" data-short="RAW">RAW 原始</option></select></div>
+                  <div class="field-row"><label for="logic-pattern">自检图案</label><select id="logic-pattern" class="select" data-keep-select><option value="mixed" selected>综合总线 (UART/I²C/SPI)</option><option value="can">CAN 2.0</option><option value="lin">LIN 2.x</option><option value="onewire">1-Wire</option><option value="i2s">I²S</option><option value="ps2">PS/2</option><option value="pwm">PWM</option><option value="manchester">Manchester</option></select></div>
                 </div>
                 <div class="panel-group">
                   <div class="group-head"><span>通道标签</span><span class="group-sub">D0–D7</span></div>
@@ -360,16 +364,16 @@
                   <span>扫宽 <b id="spec-span-readout">100 MHz</b></span>
                   <span>RBW <b id="spec-rbw-readout">100 kHz</b></span>
                   <span class="spacer"></span>
-                  <span class="trig-pill" id="spec-state">● 扫描中</span>
+                  <span id="spec-state" class="trig-pill"><i class="led on" aria-hidden="true"></i><span class="pill-text">扫描中</span></span>
                   <span class="mono" id="spec-cursor-readout">M1 —</span>
                 </div>
                 <div class="spectrum-metrics" id="spectrum-metrics">
-                  <div class="measure-item"><span>峰值频率</span><strong id="sp-peak-freq">—</strong></div>
-                  <div class="measure-item"><span>峰值功率</span><strong id="sp-peak-power">—</strong></div>
-                  <div class="measure-item"><span>噪声底</span><strong id="sp-noisefloor">—</strong></div>
-                  <div class="measure-item"><span>信噪比</span><strong id="sp-snr">—</strong></div>
-                  <div class="measure-item"><span>占用带宽</span><strong id="sp-obw">—</strong></div>
-                  <div class="measure-item"><span>扫描时间</span><strong id="sp-sweeptime">—</strong></div>
+                  <div class="measure-item"><span>峰值频率</span><strong id="sp-peak-freq">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                  <div class="measure-item"><span>峰值功率</span><strong id="sp-peak-power">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                  <div class="measure-item"><span>噪声底</span><strong id="sp-noisefloor">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                  <div class="measure-item"><span>信噪比</span><strong id="sp-snr">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                  <div class="measure-item"><span>占用带宽</span><strong id="sp-obw">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                  <div class="measure-item"><span>扫描时间</span><strong id="sp-sweeptime">—</strong><i class="m-bar" aria-hidden="true"></i></div>
                 </div>
                 <div class="waterfall-wrap" id="waterfall-wrap">
                   <span class="waterfall-label">瀑布图 · 时间 ↓</span>
@@ -388,26 +392,29 @@
                   <div class="group-head"><span>频率</span><span class="group-sub">Frequency</span></div>
                   <div class="field-row"><label for="spec-center">中心频率</label><div class="stepper"><input type="number" id="spec-center" value="2440" min="2400" max="2480" step="1" /><span>MHz</span></div></div>
                   <div class="field-row"><label for="spec-span">扫宽</label><select id="spec-span" class="select">
-                    <option value="10">10 MHz</option><option value="20">20 MHz</option>
-                    <option value="40">40 MHz</option><option value="80">80 MHz</option>
-                    <option value="100" selected>100 MHz</option>
+                    <option value="10" data-short="10M">10 MHz</option><option value="20" data-short="20M">20 MHz</option>
+                    <option value="40" data-short="40M">40 MHz</option><option value="80" data-short="80M">80 MHz</option>
+                    <option value="100" selected data-short="100M">100 MHz</option>
                   </select></div>
                   <div class="field-row"><label for="spec-rbw">分辨率带宽</label><select id="spec-rbw" class="select">
-                    <option value="10000">10 kHz</option><option value="50000">50 kHz</option>
-                    <option value="100000" selected>100 kHz</option><option value="500000">500 kHz</option>
+                    <option value="10000" data-short="10k">10 kHz</option><option value="50000" data-short="50k">50 kHz</option>
+                    <option value="100000" selected data-short="100k">100 kHz</option><option value="500000" data-short="500k">500 kHz</option>
                   </select></div>
                 </div>
 
                 <div class="panel-group">
                   <div class="group-head"><span>幅度</span><span class="group-sub">Amplitude</span></div>
-                  <div class="field-row"><label for="spec-ref">参考电平</label><div class="stepper"><input type="number" id="spec-ref" value="-20" min="-90" max="0" step="5" /><span>dBm</span></div></div>
+                  <div class="field-row knob-field">
+                    <label for="spec-ref">参考电平</label>
+                    <div class="knob" data-knob="spec-ref" data-unit="dBm"><input type="number" id="spec-ref" value="-20" min="-90" max="0" step="5" /><output id="spec-ref-val">-20 dBm</output></div>
+                  </div>
                   <div class="field-row"><label for="spec-attn">输入衰减</label><select id="spec-attn" class="select">
-                    <option value="0" selected>0 dB</option><option value="10">10 dB</option>
-                    <option value="20">20 dB</option><option value="30">30 dB</option>
+                    <option value="0" selected data-short="0 dB">0 dB</option><option value="10" data-short="10 dB">10 dB</option>
+                    <option value="20" data-short="20 dB">20 dB</option><option value="30" data-short="30 dB">30 dB</option>
                   </select></div>
                   <div class="field-row"><label for="spec-detector">检波方式</label><select id="spec-detector" class="select">
-                    <option value="0" selected>峰值 (Peak)</option><option value="1">均值 (RMS)</option>
-                    <option value="2">取样 (Sample)</option>
+                    <option value="0" selected data-short="峰值">峰值 (Peak)</option><option value="1" data-short="均值">均值 (RMS)</option>
+                    <option value="2" data-short="取样">取样 (Sample)</option>
                   </select></div>
                   <div class="field-row"><label for="spec-avg">平均次数</label><select id="spec-avg" class="select">
                     <option value="1" selected>1</option><option value="4">4</option>
@@ -491,6 +498,10 @@
                     <button class="seg-btn" data-value="1">CH2</button>
                   </div>
                   <label class="toggle-row output-toggle"><span>启用本通道输出</span><input type="checkbox" id="gen-output-en" checked /><span class="switch" aria-hidden="true"></span></label>
+                  <div class="vu-panel" aria-label="输出电平表">
+                    <div class="vu-row ch1"><span class="led on" id="vu-led-ch1" aria-hidden="true"></span><span class="vu-name">CH1</span><span class="vu-track"><i id="vu-bar-ch1"></i></span><span class="vu-val mono" id="vu-val-ch1">3.00 Vpp</span></div>
+                    <div class="vu-row ch2"><span class="led idle" id="vu-led-ch2" aria-hidden="true"></span><span class="vu-name">CH2</span><span class="vu-track"><i id="vu-bar-ch2"></i></span><span class="vu-val mono" id="vu-val-ch2">2.00 Vpp</span></div>
+                  </div>
                 </div>
 
                 <div class="panel-group">
@@ -510,15 +521,29 @@
                 <div class="panel-group">
                   <div class="group-head"><span>波形参数</span><span class="group-sub">Parameters</span></div>
                   <div class="field-row"><label for="gen-freq">频率</label><div class="stepper wide"><input type="number" id="gen-freq" value="1000" min="0.001" max="10000000" step="100" /><span>Hz</span></div></div>
-                  <div class="field-row slider-field"><label for="gen-amp">峰峰值</label><input type="range" id="gen-amp" min="0" max="10" step="0.01" value="3" /><output id="gen-amp-val">3.00 V</output></div>
-                  <div class="field-row slider-field"><label for="gen-offset">直流偏置</label><input type="range" id="gen-offset" min="-5" max="5" step="0.01" value="0" /><output id="gen-offset-val">0.00 V</output></div>
-                  <div class="field-row slider-field"><label for="gen-phase">初始相位</label><input type="range" id="gen-phase" min="0" max="360" step="1" value="0" /><output id="gen-phase-val">0°</output></div>
-                  <div class="field-row slider-field" id="gen-duty-row"><label for="gen-duty">占空比</label><input type="range" id="gen-duty" min="1" max="99" step="1" value="50" /><output id="gen-duty-val">50%</output></div>
+                  <div class="knob-grid">
+                    <div class="knob-cell">
+                      <span class="knob-name">峰峰值</span>
+                      <div class="knob" data-knob="gen-amp" data-unit="V"><input type="range" id="gen-amp" min="0" max="10" step="0.01" value="3" /><output id="gen-amp-val">3.00 V</output></div>
+                    </div>
+                    <div class="knob-cell">
+                      <span class="knob-name">直流偏置</span>
+                      <div class="knob" data-knob="gen-offset" data-unit="V"><input type="range" id="gen-offset" min="-5" max="5" step="0.01" value="0" /><output id="gen-offset-val">0.00 V</output></div>
+                    </div>
+                    <div class="knob-cell">
+                      <span class="knob-name">初始相位</span>
+                      <div class="knob" data-knob="gen-phase" data-unit="°"><input type="range" id="gen-phase" min="0" max="360" step="1" value="0" /><output id="gen-phase-val">0°</output></div>
+                    </div>
+                    <div class="knob-cell" id="gen-duty-row">
+                      <span class="knob-name">占空比</span>
+                      <div class="knob" data-knob="gen-duty" data-unit="%"><input type="range" id="gen-duty" min="1" max="99" step="1" value="50" /><output id="gen-duty-val">50%</output></div>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="panel-group">
                   <div class="group-head"><span>调制</span><span class="group-sub">Modulation</span></div>
-                  <div class="field-row"><label for="gen-mod-type">类型</label><select id="gen-mod-type" class="select"><option value="0">无调制</option><option value="1">AM 调幅</option><option value="2">FM 调频</option><option value="3">PM 调相</option><option value="4">扫频</option><option value="5">突发</option></select></div>
+                  <div class="field-row"><label for="gen-mod-type">类型</label><select id="gen-mod-type" class="select"><option value="0" data-short="无">无调制</option><option value="1" data-short="AM">AM 调幅</option><option value="2" data-short="FM">FM 调频</option><option value="3" data-short="PM">PM 调相</option><option value="4" data-short="扫频">扫频</option><option value="5" data-short="突发">突发</option></select></div>
                   <div id="gen-mod-params">
                     <div class="field-row"><label for="gen-mod-freq">调制频率</label><div class="stepper"><input type="number" id="gen-mod-freq" value="100" min="0.001" step="1" /><span>Hz</span></div></div>
                     <div class="field-row"><label for="gen-mod-depth" id="gen-mod-depth-label">调制深度</label><div class="stepper"><input type="number" id="gen-mod-depth" value="0.5" min="0" max="1" step="0.05" /><span id="gen-mod-depth-unit">%</span></div></div>

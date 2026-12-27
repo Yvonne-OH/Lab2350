@@ -148,12 +148,12 @@ def main():
             vcd_text = pathlib.Path(vcd_path).read_text()
             record("VCD export downloads valid VCD", "$timescale 1ns $end" in vcd_text and "$enddefinitions $end" in vcd_text, dl3.value.suggested_filename)
 
-            # Encoding switch RAW works
-            page.select_option("#logic-enc", "0")
+            # Encoding switch RAW works (select upgraded to a button group)
+            page.click("#logic-enc-group .seg-btn[data-value='0']")
             page.wait_for_timeout(800)
             raw_n = page.evaluate("window.__lab2350.state.logic.values.length")
             record("Logic RAW encoding capture works", raw_n >= 32000, f"RAW samples={raw_n}")
-            page.select_option("#logic-enc", "1")
+            page.click("#logic-enc-group .seg-btn[data-value='1']")
             page.wait_for_timeout(600)
 
             # Extended protocol stack: 7 new decoders + built-in self-test patterns
@@ -199,11 +199,11 @@ def main():
             record("Waveform button sets device waveform to SQUARE", w == 1, f"waveform={w}")
             page.click("#gen-waveform-grid .wave-btn[data-value='0']")
 
-            page.select_option("#gen-mod-type", "2")
+            page.click("#gen-mod-type-group .seg-btn[data-value='2']")
             page.wait_for_timeout(300)
             mt = page.evaluate("window.__lab2350.client.transport.mod[0].modType")
             record("Modulation type FM sent to device", mt == 2, f"modType={mt}")
-            page.select_option("#gen-mod-type", "0")
+            page.click("#gen-mod-type-group .seg-btn[data-value='0']")
 
             # Draw on ARB canvas
             box = page.locator("#arb-canvas").bounding_box()
@@ -264,12 +264,12 @@ def main():
             page.wait_for_timeout(150)
             record("Peak search moves M1 to strongest carrier",
                    abs(page.evaluate("window.__lab2350.spectrumView.markerHz") - 2445e6) < 5e5)
-            page.select_option("#spec-span", "40")
+            page.click("#spec-span-group .seg-btn[data-value='40']")
             page.wait_for_timeout(350)
             record("Span control updates device config",
                    abs(page.evaluate("window.__lab2350.client.transport.spectrumCfg.spanHz") - 40e6) < 1,
                    f"span={page.evaluate('window.__lab2350.client.transport.spectrumCfg.spanHz')}")
-            page.select_option("#spec-span", "100")
+            page.click("#spec-span-group .seg-btn[data-value='100']")
             page.wait_for_timeout(250)
             page.click("#spec-waterfall")
             wf_hidden = page.evaluate("document.getElementById('waterfall-wrap').hidden")

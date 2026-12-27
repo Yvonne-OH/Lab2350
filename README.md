@@ -24,9 +24,10 @@ Apple Pro Instrument 设计语言 · 纯前端零运行时依赖 · WebUSB 直�
 - **四仪器 + 协议中心**：双通道 12-bit 示波器（1 MS/s）、8 通道 50 MS/s 逻辑分析仪（RLE16 + **10 种协议解码栈**）、ESP32 2.4 GHz 频谱分析仪（FFT / 峰值保持 / 瀑布图）、双通道 9 波形信号发生器（DDS + AM/FM/PM/扫频/突发 + 任意波手绘上传）。
 - **Apple Pro 产品级打磨**：以专业仪器（而非装饰性渐变）为设计基准 —— 系统灰阶分层、1 px hairline 分隔线、SF 字体层级；**Liquid Glass 仅用于工具栏 / 侧栏 / 浮层**，内容层使用实色系统材质；仪器屏幕统一中性石墨色，色彩只用于信号、状态与主操作；浅 / 深 / 跟随系统三态外观与 `⌘K` 命令面板。
 - **10 种逻辑协议栈 + 内置自检图案**：UART / I²C / SPI / CAN 2.0A/B / LIN 2.x / 1-Wire / I²S / PS/2 / PWM / Manchester，全部为真实解码器（含 CAN 位填充与 CRC-15、LIN PID 与校验、I²S Philips 时序、PS/2 奇校验等），并配 8 种自检波形图案，无硬件即可逐项观察与验证。
+- **仪器级物理控件**：连续参数采用可拖拽 / 滚轮 / 方向键调节的 SVG **旋钮**（刻度弧 + 指针 + 数值回读），离散档位改为 **分段按钮组**；测量读数配 **量表进度条**，信号源带 **CH1/CH2 输出电平 VU 表**，示波器 / 逻辑 / 频谱 / 链路均配 **状态指示灯**（绿 / 琥珀 / 红 / 灰）。
 - **上下位协议严格统一**：自定义 **Lab2350 USB Protocol v1.1** —— 小端序、16 B 固定帧头、`LB25` Magic、CRC32-IEEE、Seq 关联与超时重试、Credit 流控、EP3 ESP32 频谱流。JS 实现与固件 C11 `packed` 结构体经跨语言向量逐字节验证。
 - **无需硬件也能完整体验**：`SimulatorTransport` 说**同一套二进制帧协议**，提供 AWG→ADC 信号回环、混合总线 / 7 种专用协议自检图案与 2.4 GHz RF 频谱模型，页面打开即是一台活仪器。
-- **性能优先**：Min/Max 包络降采样保留毛刺，1,000,000 点降采样到 1200 列仅需 **~0.72 ms**；全量自动测量 **~2.12 ms**；esbuild 压缩后整包 JS **140.5 KB**，离线单文件 HTML **216.8 KB**。
+- **性能优先**：Min/Max 包络降采样保留毛刺，1,000,000 点降采样到 1200 列仅需 **~0.72 ms**；全量自动测量 **~2.12 ms**；esbuild 压缩后整包 JS **148.9 KB**，离线单文件 HTML **235.2 KB**。
 
 ---
 
@@ -109,7 +110,7 @@ Apple Pro Instrument 设计语言 · 纯前端零运行时依赖 · WebUSB 直�
 
 ### 方式 A：零安装离线体验（最快，支持 macOS / Windows / Linux）
 
-1. 前往 [Releases](https://github.com/Yvonne-OH/Lab2350/releases) 下载 `Lab2350-3.0.0-standalone.html`。
+1. 前往 [Releases](https://github.com/Yvonne-OH/Lab2350/releases) 下载 `Lab2350-3.1.0-standalone.html`。
 2. 双击用 Chrome / Edge 打开（单文件已内联全部 CSS/JS/图标，**离线可用**）。
 3. 页面会自动连接内置**虚拟仪器**并开启信号回环：在「信号发生器」里改频率/波形，切回「示波器」即可看到 CH1 同步变化；在「逻辑分析仪」切换协议即可观察 10 种协议解码与自检图案；切到「频谱分析仪」可看到 2.4 GHz 模拟频谱与瀑布图。
 
@@ -127,7 +128,7 @@ npm run build        # 生成 dist/Lab2350/ 与 dist/Lab2350-standalone.html
 npm run dev          # 启动本地静态服务器 http://127.0.0.1:4173/
 ```
 
-也可以使用 Release 的 `Lab2350-3.0.0-web.zip`：解压后运行 `python3 -m http.server 8080` 并访问 `http://localhost:8080`。
+也可以使用 Release 的 `Lab2350-3.1.0-web.zip`：解压后运行 `python3 -m http.server 8080` 并访问 `http://localhost:8080`。
 
 连接步骤：
 1. 将刷入 Lab2350 协议固件的 RP2350 通过 USB 数据线连接到电脑（macOS/Linux 若提示权限问题见下文）。
@@ -249,7 +250,7 @@ gcc -std=c11 -Wall -Wextra -Werror -I firmware/include \
 - **1,000,000 点全量自动测量**：平均 **2.12 ms**
 - **内置模拟器链路 RTT**：平均 **0.4–0.6 ms**（微任务让出，避免浏览器 4 ms 定时器钳制）
 - **单帧 Canvas 渲染命令提交**：亚毫秒级（Chromium GPU 合成异步提交）
-- **打包体积**：压缩 JS `app.bundle.js` **140.5 KB**；完全自包含单文件 HTML **216.8 KB**
+- **打包体积**：压缩 JS `app.bundle.js` **148.9 KB**；完全自包含单文件 HTML **235.2 KB**
 
 > 说明：真实硬件在 50 MS/s 连续流下的吞吐上限取决于 USB 控制器类型（RP2350 USB 控制器支持 High-Speed 480 Mb/s，建议固件在 PIO/DMA 层使用双缓冲并开启 RLE16），协议栈已通过 `max_frames`、Credit 计数与 `STREAM_ACK` 为流式连续采集预留流控机制。
 
@@ -267,6 +268,9 @@ gcc -std=c11 -Wall -Wextra -Werror -I firmware/include \
 | `⌘K` / `Ctrl+K` | 打开命令面板（含 7 种逻辑自检快捷命令、↑↓ 选择、Enter 执行） |
 | `Esc` | 关闭模态框 / 命令面板 |
 | 鼠标滚轮（波形上） | 缩放水平时基 / 时间轴 / 频谱扫宽 |
+| 鼠标拖拽（旋钮上） | 垂直拖动调节数值（按住 `Shift` 精调，双击复位初始值） |
+| 鼠标滚轮（旋钮上） | 按步进增减（`Shift` 加速 10×） |
+| `↑` `↓` / `PageUp` `PageDown` / `Home` `End`（旋钮聚焦） | 步进 / 大步进 / 最小 / 最大 |
 | 鼠标拖拽（波形上） | 平移波形 / 频谱中心频率（拖动游标附近可单独移动游标） |
 | 双击波形 | 自适应显示（频谱恢复 2440 MHz / 100 MHz） |
 
