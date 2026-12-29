@@ -153,7 +153,7 @@ test('end-to-end client over simulator: link, info, capabilities, ping, status',
   assert.equal(info.protocolVersion, 0x0101);
   assert.equal(info.serial, 'LAB2350-SIM0001');
   assert.equal(client.capabilities.scopeChannels, 2);
-  assert.equal(client.capabilities.logicChannels, 8);
+  assert.equal(client.capabilities.logicChannels, 12);
   const ping = await client.request(CMD.PING, new PayloadWriter(4).u32(0x5a5a5a5a).view);
   assert.equal(ping.cmd, CMD.PING | 0x8000);
   assert.equal(new PayloadReader(ping.payload).u32(), 0x5a5a5a5a);
@@ -191,12 +191,13 @@ test('end-to-end scope acquisition streams frames then resolves', async () => {
   await client.disconnect();
 });
 
-test('end-to-end logic acquisition with RLE16 and RAW encodings', async () => {
-  for (const encoding of [0, 1]) {
+test('end-to-end logic acquisition with 8-bit and 12-bit RAW/RLE16 encodings', async () => {
+  for (const encoding of [0, 1, 2, 3]) {
     const client = new Lab2350Client(new SimulatorTransport());
     await client.connect();
+    const wide = encoding >= 2;
     await client.request(CMD.LOGIC_CONFIGURE, logicConfigureRequest({
-      sampleRate: 2000000, recordLength: 20000, channelMask: 0xff, encoding,
+      sampleRate: 2000000, recordLength: 20000, channelMask: wide ? 0x0fff : 0xff, encoding,
     }));
     const frames = [];
     const unsub = client.setStreamHandler(f => { if (f.cmd === STREAM_ID.LOGIC) frames.push(f); });
@@ -207,6 +208,7 @@ test('end-to-end logic acquisition with RLE16 and RAW encodings', async () => {
     assert.ok(frames.length > 0);
     const decoded = decodeLogicFrame(frames[0], encoding);
     assert.ok(decoded.samples > 0);
+    if (wide) assert.ok(decoded.values instanceof Uint16Array && decoded.values.some(v => (v & 0x0f00) !== 0));
     await client.disconnect();
   }
 });

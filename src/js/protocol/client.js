@@ -4,7 +4,7 @@
  */
 import { encodeFrame, FrameParser, parseError, hexDump, crc32 } from './codec.js';
 import { FLAGS, RESPONSE_FLAG, STREAM_FLAG, CMD, CMD_NAME, ERR_NAME } from './constants.js';
-import { infoResponse, capabilitiesResponse } from './commands.js';
+import {logicConfigureRequest,logicStreamStartRequest,streamAckRequest,infoResponse, capabilitiesResponse } from './commands.js';
 
 export class Lab2350Error extends Error {
   constructor(code, message, frame = null) {
@@ -57,7 +57,7 @@ export class Lab2350Client {
     this.transport.onDisconnect = reason => {
       this.connected = false;
       this._record('LINK', `连接断开: ${reason}`);
-      this.emit('disconnected', { reason });
+      this.disconnect();
     };
     this.connected = true;
     this._record('LINK', '连接已建立', { kind: this.transport.kind });
@@ -80,6 +80,7 @@ export class Lab2350Client {
       p.reject(new Lab2350Error(ERR_DISCONNECTED, '连接已断开'));
     }
     this.pending = [];
+    this.transport.onDisconnect=null;this.transport.onReceive=null;
     await this.transport.disconnect();
     this.parser.reset();
     this.emit('disconnected', {});
@@ -94,7 +95,7 @@ export class Lab2350Client {
   async request(cmd, payload = null, opts = {}) {
     if (!this.connected && !opts.allowBeforeLink) throw new Lab2350Error(ERR_DISCONNECTED, '设备未连接');
     const timeout = opts.timeout ?? 1200;
-    const retries = opts.retry ?? 1;
+    const retries = opts.retry ?? ([1,3,4,7].includes(cmd)?1:0);
     let lastErr;
     for (let attempt = 0; attempt <= retries; attempt++) {
       const seq = this.hostSeq++ & 0xffff;
@@ -158,6 +159,36 @@ export class Lab2350Client {
     return () => { if (this.streamHandler === fn) this.streamHandler = null; };
   }
 
+  async checkLogicFlow(){
+    if(this.streamHandler)throw Error('已有流请求');
+    const cfg={sampleRate:1000000,recordLength:512,frameSamples:512,credits:1};
+    let count=0, fault;
+    const remove=this.setStreamHandler(f=>{
+      if(f.cmd!==0x9001||f.seq!==count+1||f.payload.length!==512)fault=Error('流序号或长度错误');
+      count++;
+    });
+    const wait=async target=>{
+      const until=performance.now()+1000;
+      while(count<target&&this.connected&&performance.now()<until)
+        await new Promise(resolve=>setTimeout(resolve,10));
+      if(fault||count!==target)throw fault||Error('信用点或流数量错误');
+    };
+    try{
+      await this.request(CMD.LOGIC_CONFIGURE,logicConfigureRequest(cfg));
+      await this.request(CMD.LOGIC_STREAM_START,logicStreamStartRequest(cfg));
+      await wait(1);
+      await new Promise(resolve=>setTimeout(resolve,80));
+      await wait(1);
+      await this.request(CMD.STREAM_ACK,streamAckRequest(1,1),{flags:7});
+      await wait(2);
+      await this.request(CMD.LOGIC_STREAM_STOP);
+      return count;
+    }catch(e){
+      if(this.connected)await this.sendRaw(CMD.STREAM_ABORT).catch(()=>{});
+      throw e;
+    }finally{remove();}
+  }
+
   _onFrame(frame) {
     this.stats.framesRx++;
     if ((frame.cmd & 0xf000) === STREAM_FLAG) {
@@ -165,17 +196,20 @@ export class Lab2350Client {
         seq: frame.seq, cmd: frame.cmd, flags: frame.flags, payload: frame.payload,
       });
       // Deliver to active pending stream request first, then global handler
-      const streamPending = this.pending.find(p => p.onStreamFrame);
+      const streamPending = this.pending.find(p => p.onStreamFrame && ({0x9000:CMD.SCOPE_GET_BLOCK,0x9001:CMD.LOGIC_GET_BLOCK,0x9003:CMD.SPECTRUM_GET_FRAME}[frame.cmd]===p.cmd) && (!this.transport.matchSeq || p.seq === frame.seq));
       if (streamPending) {
         streamPending.streamFrames++;
-        try { streamPending.onStreamFrame(frame); } catch (e) { console.error(e); }
+        try { streamPending.onStreamFrame(frame); } catch (e) {
+          this.pending=this.pending.filter(p=>p!==streamPending);
+          clearTimeout(streamPending.timer);streamPending.reject(e);
+        }
       }
       this.streamHandler?.(frame);
       return;
     }
     if (frame.cmd & RESPONSE_FLAG) {
       const reqCmd = frame.cmd & 0x7fff;
-      const idx = this.pending.findIndex(p => p.cmd === reqCmd);
+      const idx = this.pending.findIndex(p => p.cmd === reqCmd && (!this.transport.matchSeq || p.seq === frame.seq));
       if (idx >= 0) {
         const [entry] = this.pending.splice(idx, 1);
         clearTimeout(entry.timer);

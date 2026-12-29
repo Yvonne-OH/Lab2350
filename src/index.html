@@ -28,6 +28,13 @@
         </div>
       </div>
       <div class="toolbar-right">
+        <select id="lang-select" class="select lang-select" data-keep-select aria-label="Language" title="界面语言 / Language">
+          <option value="zh-CN">简体中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <button class="btn btn-primary btn-sm" id="open-native" data-i18n="btn.webusb">连接 WebUSB</button>
         <button class="icon-btn" id="btn-palette" title="命令面板 (⌘K)" aria-label="打开命令面板">
           <svg viewBox="0 0 20 20" width="16" height="16"><path d="M8.5 3a5.5 5.5 0 1 0 3.4 9.8l3.15 3.15a.9.9 0 0 0 1.27-1.27l-3.15-3.15A5.5 5.5 0 0 0 8.5 3Zm0 1.8a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4Z" fill="currentColor"/></svg>
         </button>
@@ -53,43 +60,45 @@
       <aside class="sidebar chrome" aria-label="侧边栏">
         <div class="sidebar-scroll">
           <div class="side-section">
-            <div class="side-heading">仪器</div>
+            <div class="side-heading" data-i18n="nav.instruments">仪器</div>
             <button class="nav-item active" data-view="scope">
               <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 10h3l2-5 3 10 3-7 2 2h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span class="nav-label">示波器</span><kbd>1</kbd>
+              <span class="nav-label" data-i18n="nav.scope">示波器</span><kbd>1</kbd>
             </button>
             <button class="nav-item" data-view="logic">
               <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.2" opacity=".35"/><path d="M2 6h5v3h5v3h6M2 14h3v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span class="nav-label">逻辑分析仪</span><kbd>2</kbd>
+              <span class="nav-label" data-i18n="nav.logic">逻辑分析仪</span><kbd>2</kbd>
             </button>
             <button class="nav-item" data-view="spectrum">
               <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 15h16" stroke="currentColor" stroke-width="1.2" opacity=".4"/><path d="M3 14V9m2.5 5V6m2.5 8V11m2.5 3V4m2.5 10V8m2.5 6V5.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>
-              <span class="nav-label">频谱分析仪</span><kbd>3</kbd>
+              <span class="nav-label" data-i18n="nav.spectrum">频谱分析仪</span><kbd>3</kbd>
             </button>
             <button class="nav-item" data-view="generator">
               <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 10c1.8-5 3.6-5 5.3 0s3.5 5 5.3 0 3.5-5 5.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-              <span class="nav-label">信号发生器</span><kbd>4</kbd>
+              <span class="nav-label" data-i18n="nav.generator">信号发生器</span><kbd>4</kbd>
             </button>
             <button class="nav-item" data-view="protocol">
               <span class="nav-icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M7 6 3 10l4 4M13 6l4 4-4 4M11.5 4l-3 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span class="nav-label">协议中心</span><kbd>5</kbd>
+              <span class="nav-label" data-i18n="nav.protocol">协议中心</span><kbd>5</kbd>
             </button>
           </div>
 
           <div class="side-section">
-            <div class="side-heading">设备连接</div>
+            <div class="side-heading" data-i18n="nav.connection">设备连接</div>
             <div class="device-card" id="device-card">
               <div class="device-row">
                 <span class="device-name" id="device-name">等待连接</span>
                 <span class="badge" id="device-kind-badge">—</span>
               </div>
               <div class="device-meta" id="device-meta">VID 2E8A · PID 2350</div>
+              <button id="serial-link" class="btn btn-secondary btn-sm" data-i18n="btn.serial">ESP32 · 串口</button>
+              <div id="hardware-info" role="status"></div>
               <div class="device-actions">
-                <button class="btn btn-primary btn-sm" id="btn-connect" title="RP2350 走 WebUSB；ESP32-C3/C6 频谱前端走 Web Serial">连接 USB</button>
-                <button class="btn btn-secondary btn-sm" id="btn-simulator">虚拟仪器</button>
+                <button class="btn btn-primary btn-sm" id="btn-connect" title="RP2350 走 WebUSB；ESP32-C3/C6 频谱前端走 Web Serial" data-i18n="btn.connect_usb">连接 USB</button>
+                <button class="btn btn-secondary btn-sm" id="btn-simulator" data-i18n="btn.simulator">虚拟仪器</button>
               </div>
               <label class="toggle-row compact" title="虚拟仪器将信号发生器输出回环到示波器通道 1">
-                <span>信号回环演示</span>
+                <span data-i18n="lbl.loopback">信号回环演示</span>
                 <input type="checkbox" id="chk-loopback" checked />
                 <span class="switch" aria-hidden="true"></span>
               </label>
@@ -97,12 +106,12 @@
           </div>
 
           <div class="side-section">
-            <div class="side-heading">实时状态</div>
+            <div class="side-heading" data-i18n="nav.realtime">实时状态</div>
             <div class="stat-grid">
-              <div class="stat-cell"><span class="stat-label">帧率</span><strong id="stat-fps">—</strong><i class="stat-bar" aria-hidden="true"></i></div>
-              <div class="stat-cell"><span class="stat-label">采样率</span><strong id="stat-rate">—</strong><i class="stat-bar" aria-hidden="true"></i></div>
-              <div class="stat-cell"><span class="stat-label">往返延迟</span><strong id="stat-rtt">—</strong><i class="stat-bar" aria-hidden="true"></i></div>
-              <div class="stat-cell"><span class="stat-label">CRC 错误 <i class="led idle" id="stat-crc-led" aria-hidden="true"></i></span><strong id="stat-crc">0</strong><i class="stat-bar" aria-hidden="true"></i></div>
+              <div class="stat-cell"><span class="stat-label" data-i18n="lbl.fps">帧率</span><strong id="stat-fps">—</strong><i class="stat-bar" aria-hidden="true"></i></div>
+              <div class="stat-cell"><span class="stat-label" data-i18n="lbl.rate">采样率</span><strong id="stat-rate">—</strong><i class="stat-bar" aria-hidden="true"></i></div>
+              <div class="stat-cell"><span class="stat-label" data-i18n="lbl.rtt">往返延迟</span><strong id="stat-rtt">—</strong><i class="stat-bar" aria-hidden="true"></i></div>
+              <div class="stat-cell"><span class="stat-label"><span data-i18n="lbl.crc">CRC 错误</span> <i class="led idle" id="stat-crc-led" aria-hidden="true"></i></span><strong id="stat-crc">0</strong><i class="stat-bar" aria-hidden="true"></i></div>
             </div>
           </div>
         </div>
@@ -119,13 +128,13 @@
         <section class="view active" id="view-scope" aria-labelledby="scope-title">
           <div class="view-header">
             <div>
-              <h1 class="large-title" id="scope-title">示波器</h1>
+              <h1 class="large-title" id="scope-title" data-i18n="scope.title">示波器</h1>
               <p class="subtitle">RP2350 · 双通道 12-bit · 最高 1 MS/s</p>
             </div>
             <div class="header-actions">
-              <button class="btn btn-secondary" id="scope-run" title="连续采集 (空格)">连续运行</button>
-              <button class="btn btn-primary" id="scope-single" title="单次触发 (T)">单次触发</button>
-              <button class="btn btn-secondary" id="scope-stop">停止</button>
+              <button class="btn btn-secondary" id="scope-run" title="连续采集 (空格)" data-i18n="scope.run">连续运行</button>
+              <button class="btn btn-primary" id="scope-single" title="单次触发 (T)" data-i18n="scope.single">单次触发</button>
+              <button class="btn btn-secondary" id="scope-stop" data-i18n="scope.stop">停止</button>
               <button class="btn btn-icon" id="scope-export-png" title="导出波形 PNG" aria-label="导出波形 PNG">
                 <svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 3v9m0 0 3.2-3.2M10 12 6.8 8.8M3.5 14.5v1A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5v-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
@@ -144,15 +153,15 @@
                     <span class="legend-chip ch2"><i></i>CH2 <b id="scope-legend-ch2">1.00 V/div</b></span>
                   </div>
                   <div class="plot-tools">
-                    <button class="pill-btn active" id="scope-cursors" aria-pressed="true">游标</button>
-                    <button class="pill-btn" id="scope-persistence" aria-pressed="false">余辉</button>
-                    <button class="pill-btn" id="scope-xy" aria-pressed="false">XY 模式</button>
-                    <button class="pill-btn" id="scope-autofit" title="自适应显示">自适应</button>
+                    <button class="pill-btn active" id="scope-cursors" aria-pressed="true" data-i18n="scope.cursors">游标</button>
+                    <button class="pill-btn" id="scope-persistence" aria-pressed="false" data-i18n="scope.persist">余辉</button>
+                    <button class="pill-btn" id="scope-xy" aria-pressed="false" data-i18n="scope.xy">XY 模式</button>
+                    <button class="pill-btn" id="scope-autofit" title="自适应显示" data-i18n="scope.autofit">自适应</button>
                   </div>
                 </div>
                 <div class="canvas-wrap">
                   <canvas id="scope-canvas" aria-label="示波器波形显示区"></canvas>
-                  <div class="canvas-hint" id="scope-hint">滚轮缩放时基 · 拖拽平移 · 双击自适应</div>
+                  <div class="canvas-hint" id="scope-hint" data-i18n="scope.hint">滚轮缩放时基 · 拖拽平移 · 双击自适应</div>
                 </div>
                 <div class="plot-statusbar">
                   <span>时基 <b id="scope-timebase">200 µs/div</b></span>
@@ -193,10 +202,10 @@
                 <div class="measure-item"><span>Vmin</span><strong id="m-vmin">—</strong><i class="m-bar" aria-hidden="true"></i></div>
                 <div class="measure-item"><span>Vavg</span><strong id="m-vavg">—</strong><i class="m-bar" aria-hidden="true"></i></div>
                 <div class="measure-item"><span>Vrms</span><strong id="m-vrms">—</strong><i class="m-bar" aria-hidden="true"></i></div>
-                <div class="measure-item"><span>频率</span><strong id="m-freq">—</strong><i class="m-bar" aria-hidden="true"></i></div>
-                <div class="measure-item"><span>周期</span><strong id="m-period">—</strong><i class="m-bar" aria-hidden="true"></i></div>
-                <div class="measure-item"><span>占空比</span><strong id="m-duty">—</strong><i class="m-bar" aria-hidden="true"></i></div>
-                <div class="measure-item"><span>上升时间</span><strong id="m-rise">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span data-i18n="measure.freq">频率</span><strong id="m-freq">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span data-i18n="measure.period">周期</span><strong id="m-period">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span data-i18n="measure.duty">占空比</span><strong id="m-duty">—</strong><i class="m-bar" aria-hidden="true"></i></div>
+                <div class="measure-item"><span data-i18n="measure.rise">上升时间</span><strong id="m-rise">—</strong><i class="m-bar" aria-hidden="true"></i></div>
               </div>
             </div>
 
@@ -249,8 +258,15 @@
 
                 <div class="panel-group">
                   <div class="group-head"><span>采集</span><span class="group-sub">Acquisition</span></div>
-                  <div class="field-row"><label for="scope-rate">采样率</label><select id="scope-rate" class="select"><option value="10000" data-short="10k">10 kS/s</option><option value="50000" data-short="50k">50 kS/s</option><option value="100000" data-short="100k">100 kS/s</option><option value="500000" data-short="500k">500 kS/s</option><option value="1000000" selected data-short="1M">1 MS/s</option></select></div>
-                  <div class="field-row"><label for="scope-depth">记录长度</label><select id="scope-depth" class="select"><option value="2048" data-short="2k">2 kpts</option><option value="4096" data-short="4k">4 kpts</option><option value="10000" selected data-short="10k">10 kpts</option><option value="32768" data-short="32k">32 kpts</option><option value="131072" data-short="128k">128 kpts</option></select></div>
+                  <div id="internal-options" class="board-options" hidden>
+  ADC 输入 <select id="adc-input"><option value="8">片内温敏 · 电压</option><option value="0">GP40 · 仅裸板</option><option value="1">GP41 · 仅裸板</option></select>
+  <label>参考 V <input id="vref" type="number" step="any" value="3.3"></label>标称值，未校准。AC 为软件去均值。
+</div>
+<div id="afe-options" class="board-options" hidden>
+  V4.4.1 · 两路分时，CH1 耦合共用。默认模型，需按档标定零点与 mV/码。
+<label>CH1 <select id="gain1"><option value="0">LO</option><option value="1">HI</option></select></label><label>LO <input id="zero00" value="128" type="number" step="any"><input id="mv00" value="86.73" type="number" step="any"></label><label>HI <input id="zero01" value="128" type="number" step="any"><input id="mv01" value="8.63" type="number" step="any"></label><label>CH2 <select id="gain2"><option value="0">LO</option><option value="1">HI</option></select></label><label>LO <input id="zero10" value="128" type="number" step="any"><input id="mv10" value="86.73" type="number" step="any"></label><label>HI <input id="zero11" value="128" type="number" step="any"><input id="mv11" value="8.63" type="number" step="any"></label></div>
+<div class="field-row"><label for="scope-rate">采样率</label><select id="scope-rate" class="select"><option value="250000">250k</option><option value="16000000" data-short="16M">16000000</option><option value="10000" data-short="10k">10 kS/s</option><option value="50000" data-short="50k">50 kS/s</option><option value="100000" data-short="100k">100 kS/s</option><option value="500000" data-short="500k">500 kS/s</option><option value="1000000" selected data-short="1M">1 MS/s</option></select></div>
+                  <div class="field-row"><label for="scope-depth">记录长度</label><select id="scope-depth" class="select"><option value="512">512</option><option value="1024">1024</option><option value="2048" data-short="2k">2 kpts</option><option value="4096" data-short="4k">4 kpts</option><option value="10000" selected data-short="10k">10 kpts</option><option value="32768" data-short="32k">32 kpts</option><option value="131072" data-short="128k">128 kpts</option></select></div>
                   <div class="field-row knob-field compact">
                     <label for="scope-holdoff">释抑</label>
                     <div class="knob" data-knob="scope-holdoff" data-unit="µs"><input type="range" id="scope-holdoff" min="0" max="100" step="1" value="0" /><output id="scope-holdoff-val">0 µs</output></div>
@@ -265,14 +281,14 @@
         <section class="view" id="view-logic" aria-labelledby="logic-title">
           <div class="view-header">
             <div>
-              <h1 class="large-title" id="logic-title">逻辑分析仪</h1>
-              <p class="subtitle">RP2350 · 8 通道 · 最高 50 MS/s · 10 种常用协议解码栈与内置自检图案</p>
+              <h1 class="large-title" id="logic-title" data-i18n="logic.title">逻辑分析仪</h1>
+              <p class="subtitle">RP2350 · 12 通道 · 最高 50 MS/s · 10 种常用协议解码栈与内置自检图案</p>
             </div>
             <div class="header-actions">
-              <button class="btn btn-secondary" id="logic-run">连续采集</button>
-              <button class="btn btn-primary" id="logic-single">单次捕获</button>
-              <button class="btn btn-secondary" id="logic-stop">停止</button>
-              <button class="btn btn-secondary" id="logic-export-vcd">导出 VCD</button>
+              <button class="btn btn-secondary" id="logic-run" data-i18n="logic.run">连续采集</button>
+              <button class="btn btn-primary" id="logic-single" data-i18n="logic.single">单次捕获</button>
+              <button class="btn btn-secondary" id="logic-stop" data-i18n="logic.stop">停止</button>
+              <button class="btn btn-secondary" id="logic-export-vcd" data-i18n="logic.export_vcd">导出 VCD</button>
               <button class="btn btn-icon" id="logic-export-csv" title="导出 CSV" aria-label="导出 CSV">
                 <svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 2.5h7l3.5 3.5v11a1 1 0 0 1-1 1h-9.5a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 10h6M7 13h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
               </button>
@@ -283,15 +299,15 @@
             <div class="instrument-main">
               <div class="plot-card logic-plot-card">
                 <div class="plot-toolbar">
-                  <div class="channel-legend"><span class="legend-chip logic"><i></i>D0–D7 时序</span><span class="legend-chip" id="logic-packet-count">0 个解码包</span></div>
+                  <div class="channel-legend"><span class="legend-chip logic" id="logic-ch-legend"><i></i>D0–D11 时序</span><span class="legend-chip" id="logic-packet-count">0 个解码包</span></div>
                   <div class="plot-tools">
-                    <button class="pill-btn active" id="logic-bus" aria-pressed="true">总线值</button>
-                    <button class="pill-btn" id="logic-autofit">自适应</button>
+                    <button class="pill-btn active" id="logic-bus" aria-pressed="true" data-i18n="logic.bus">总线值</button>
+                    <button class="pill-btn" id="logic-autofit" data-i18n="logic.autofit">自适应</button>
                   </div>
                 </div>
                 <div class="canvas-wrap">
                   <canvas id="logic-canvas" aria-label="逻辑分析仪时序图"></canvas>
-                  <div class="canvas-hint">滚轮缩放时间轴 · 拖拽平移 · 点击解码包定位</div>
+                  <div class="canvas-hint" data-i18n="logic.hint">滚轮缩放时间轴 · 拖拽平移 · 点击解码包定位</div>
                 </div>
                 <div class="plot-statusbar">
                   <span>采样 <b id="logic-sampling">10.00 MS/s</b></span>
@@ -303,22 +319,22 @@
                 </div>
                 <div class="gauge-strip logic-gauges" id="logic-gauges" aria-label="逻辑采集仪表">
                   <div class="gauge-cell">
-                    <span class="gauge-label"><i class="led idle" id="logic-led-active" aria-hidden="true"></i>活动通道</span>
-                    <span class="gauge-value mono" id="logic-active-channels">0 / 8</span>
+                    <span class="gauge-label"><i class="led idle" id="logic-led-active" aria-hidden="true"></i><span data-i18n="logic.active_ch">活动通道</span></span>
+                    <span class="gauge-value mono" id="logic-active-channels">0 / 12</span>
                     <i class="gauge-bar" id="logic-bar-active" data-tone="blue" aria-hidden="true"></i>
                   </div>
                   <div class="gauge-cell">
-                    <span class="gauge-label"><i class="led idle" id="logic-led-buffer" aria-hidden="true"></i>采集缓冲</span>
+                    <span class="gauge-label"><i class="led idle" id="logic-led-buffer" aria-hidden="true"></i><span data-i18n="logic.buffer">采集缓冲</span></span>
                     <span class="gauge-value mono" id="logic-buffer-pct">0%</span>
                     <i class="gauge-bar" id="logic-bar-buffer" data-tone="green" aria-hidden="true"></i>
                   </div>
                   <div class="gauge-cell">
-                    <span class="gauge-label"><i class="led idle" id="logic-led-compress" aria-hidden="true"></i>RLE 压缩</span>
+                    <span class="gauge-label"><i class="led idle" id="logic-led-compress" aria-hidden="true"></i><span data-i18n="logic.compress">RLE 压缩</span></span>
                     <span class="gauge-value mono" id="logic-compress-ratio">—</span>
                     <i class="gauge-bar" id="logic-bar-compress" data-tone="orange" aria-hidden="true"></i>
                   </div>
                   <div class="gauge-cell">
-                    <span class="gauge-label"><i class="led idle" id="logic-led-packets" aria-hidden="true"></i>解码包</span>
+                    <span class="gauge-label"><i class="led idle" id="logic-led-packets" aria-hidden="true"></i><span data-i18n="logic.packets">解码包</span></span>
                     <span class="gauge-value mono" id="logic-packet-gauge">0</span>
                     <i class="gauge-bar" id="logic-bar-packets" data-tone="purple" aria-hidden="true"></i>
                   </div>
@@ -354,20 +370,22 @@
             <aside class="inspector" aria-label="逻辑分析仪控制面板">
               <div class="inspector-scroll">
                 <div class="panel-group">
-                  <div class="group-head"><span>采集参数</span><span class="group-sub">Capture</span></div>
-                  <div class="field-row"><label for="logic-rate">采样率</label><select id="logic-rate" class="select"><option value="100000" data-short="100k">100 kS/s</option><option value="500000" data-short="500k">500 kS/s</option><option value="1000000" data-short="1M">1 MS/s</option><option value="2000000" data-short="2M">2 MS/s</option><option value="10000000" selected data-short="10M">10 MS/s</option><option value="50000000" data-short="50M">50 MS/s</option></select></div>
-                  <div class="field-row"><label for="logic-depth-select">存储深度</label><select id="logic-depth-select" class="select"><option value="8192" data-short="8k">8 kpts</option><option value="32768" selected data-short="32k">32 kpts</option><option value="65536" data-short="64k">64 kpts</option><option value="262144" data-short="256k">256 kpts</option></select></div>
+                  <div class="group-head"><span data-i18n="logic.capture_params">采集参数</span><span class="group-sub">Capture</span></div>
+                  <div class="field-row"><label for="logic-rate">采样率</label><select id="logic-rate" class="select"><option value="5000000" data-short="5M">5000000</option><option value="100000" data-short="100k">100 kS/s</option><option value="500000" data-short="500k">500 kS/s</option><option value="1000000" data-short="1M">1 MS/s</option><option value="2000000" data-short="2M">2 MS/s</option><option value="10000000" selected data-short="10M">10 MS/s</option><option value="50000000" data-short="50M">50 MS/s</option></select></div>
+                  <div class="field-row"><label for="logic-depth-select">存储深度</label><select id="logic-depth-select" class="select"><option value="512">512</option><option value="1024">1024</option><option value="2048">2048</option><option value="8192" data-short="8k">8 kpts</option><option value="32768" selected data-short="32k">32 kpts</option><option value="65536" data-short="64k">64 kpts</option><option value="262144" data-short="256k">256 kpts</option></select></div>
                   <div class="field-row"><label for="logic-enc">传输编码</label><select id="logic-enc" class="select"><option value="1" data-short="RLE16">RLE16 压缩</option><option value="0" data-short="RAW">RAW 原始</option></select></div>
                   <div class="field-row"><label for="logic-pattern">自检图案</label><select id="logic-pattern" class="select" data-keep-select><option value="mixed" selected>综合总线 (UART/I²C/SPI)</option><option value="can">CAN 2.0</option><option value="lin">LIN 2.x</option><option value="onewire">1-Wire</option><option value="i2s">I²S</option><option value="ps2">PS/2</option><option value="pwm">PWM</option><option value="manchester">Manchester</option></select></div>
                 </div>
                 <div class="panel-group">
-                  <div class="group-head"><span>通道标签</span><span class="group-sub">D0–D7</span></div>
+                  <div class="group-head"><span data-i18n="logic.ch_labels">通道标签</span><span class="group-sub" id="logic-ch-sub">D0–D11</span></div>
                   <div class="channel-name-list" id="logic-channel-names"></div>
                 </div>
                 <div class="panel-group">
-                  <div class="group-head"><span>触发条件</span><span class="group-sub">Pattern</span></div>
+                  <div class="group-head"><span data-i18n="logic.trigger">触发条件</span><span class="group-sub">Pattern</span></div>
                   <div class="field-row"><label for="logic-trig-mode">模式</label><select id="logic-trig-mode" class="select"><option value="0">自动</option><option value="1">常规</option><option value="2">单次</option></select></div>
-                  <div class="field-row"><label for="logic-trig-pattern">模式值</label><div class="stepper"><input type="text" id="logic-trig-pattern" value="0x00" /><span>HEX</span></div></div>
+                  <label>边沿位 HEX <input type="text" id="edge-mask" value="00" size="4"></label>
+<select id="edge-type"><option value="0">上升</option><option value="1">下降</option><option value="2">双边</option></select>
+<div class="field-row"><label for="logic-trig-pattern">模式值</label><div class="stepper"><input type="text" id="logic-trig-pattern" value="0x00" /><span>HEX</span></div></div>
                   <div class="field-row"><label for="logic-trig-mask">屏蔽字</label><div class="stepper"><input type="text" id="logic-trig-mask" value="0x00" /><span>HEX</span></div></div>
                   <div class="field-row knob-field">
                     <label for="logic-pretrigger">预触发</label>
@@ -383,13 +401,13 @@
         <section class="view" id="view-spectrum" aria-labelledby="spectrum-title">
           <div class="view-header">
             <div>
-              <h1 class="large-title" id="spectrum-title">频谱分析仪</h1>
+              <h1 class="large-title" id="spectrum-title" data-i18n="spec.title">频谱分析仪</h1>
               <p class="subtitle">ESP32 · 2.4 GHz ISM 频段 · FFT 频谱、峰值保持与瀑布图</p>
             </div>
             <div class="header-actions">
-              <button class="btn btn-secondary" id="spec-run">连续扫描</button>
-              <button class="btn btn-primary" id="spec-single">单次扫描</button>
-              <button class="btn btn-secondary" id="spec-stop">停止</button>
+              <button class="btn btn-secondary" id="spec-run" data-i18n="spec.run">连续扫描</button>
+              <button class="btn btn-primary" id="spec-single" data-i18n="spec.single">单次扫描</button>
+              <button class="btn btn-secondary" id="spec-stop" data-i18n="spec.stop">停止</button>
               <button class="btn btn-icon" id="spec-export-csv" title="导出频谱 CSV" aria-label="导出频谱 CSV">
                 <svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 2.5h7l3.5 3.5v11a1 1 0 0 1-1 1h-9.5a1 1 0 0 1-1-1v-13.5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 10h6M7 13h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
               </button>
@@ -408,10 +426,10 @@
                     <span class="legend-chip ch2"><i></i>峰值保持</span>
                   </div>
                   <div class="plot-tools">
-                    <button class="pill-btn active" id="spec-peakhold" aria-pressed="true">峰值保持</button>
-                    <button class="pill-btn active" id="spec-waterfall" aria-pressed="true">瀑布图</button>
-                    <button class="pill-btn active" id="spec-markers" aria-pressed="true">标记</button>
-                    <button class="pill-btn" id="spec-peaksearch">峰值搜索</button>
+                    <button class="pill-btn active" id="spec-peakhold" aria-pressed="true" data-i18n="spec.peakhold">峰值保持</button>
+                    <button class="pill-btn active" id="spec-waterfall" aria-pressed="true" data-i18n="spec.waterfall">瀑布图</button>
+                    <button class="pill-btn active" id="spec-markers" aria-pressed="true" data-i18n="spec.markers">标记</button>
+                    <button class="pill-btn" id="spec-peaksearch" data-i18n="spec.peaksearch">峰值搜索</button>
                   </div>
                 </div>
                 <div class="canvas-wrap">
@@ -460,7 +478,7 @@
                   <canvas id="waterfall-canvas" aria-label="频谱瀑布图"></canvas>
                 </div>
                 <div class="spectrum-peaks" id="spectrum-peaks">
-                  <h2 class="headline">检测到的信号峰</h2>
+                  <h2 class="headline" data-i18n="spec.peaks_title">检测到的信号峰</h2>
                   <div class="peak-list" id="peak-list"></div>
                 </div>
               </div>
@@ -523,13 +541,13 @@
         <section class="view" id="view-generator" aria-labelledby="gen-title">
           <div class="view-header">
             <div>
-              <h1 class="large-title" id="gen-title">信号发生器</h1>
+              <h1 class="large-title" id="gen-title" data-i18n="gen.title">信号发生器</h1>
               <p class="subtitle">RP2350 · 双通道 12-bit DDS · 9 种波形 · 调制与任意波</p>
             </div>
             <div class="header-actions">
-              <button class="btn btn-secondary" id="gen-sync">相位同步</button>
-              <button class="btn btn-secondary" id="gen-load-preset">载入预设</button>
-              <button class="btn btn-primary" id="gen-save-preset">保存预设</button>
+              <button class="btn btn-secondary" id="gen-sync" data-i18n="gen.sync">相位同步</button>
+              <button class="btn btn-secondary" id="gen-load-preset" data-i18n="gen.load_preset">载入预设</button>
+              <button class="btn btn-primary" id="gen-save-preset" data-i18n="gen.save_preset">保存预设</button>
             </div>
           </div>
 
@@ -584,13 +602,13 @@
               <div class="arb-card">
                 <div class="arb-head">
                   <div>
-                    <h2 class="headline">任意波形编辑器</h2>
+                    <h2 class="headline" data-i18n="gen.arb_title">任意波形编辑器</h2>
                     <p class="footnote">在画布上拖拽绘制 256 点自定义波形，上传至 RP2350 采样缓冲</p>
                   </div>
                   <div class="arb-actions">
-                    <button class="btn btn-secondary btn-sm" id="arb-clear">清空</button>
-                    <button class="btn btn-secondary btn-sm" id="arb-sine">载入正弦</button>
-                    <button class="btn btn-primary btn-sm" id="arb-upload">上传至 CH1</button>
+                    <button class="btn btn-secondary btn-sm" id="arb-clear" data-i18n="gen.arb_clear">清空</button>
+                    <button class="btn btn-secondary btn-sm" id="arb-sine" data-i18n="gen.arb_sine">载入正弦</button>
+                    <button class="btn btn-primary btn-sm" id="arb-upload" data-i18n="gen.arb_upload">上传至 CH1</button>
                   </div>
                 </div>
                 <canvas id="arb-canvas" aria-label="任意波形绘制区"></canvas>
@@ -605,7 +623,11 @@
                     <button class="seg-btn active" data-value="0">CH1</button>
                     <button class="seg-btn" data-value="1">CH2</button>
                   </div>
-                  <label class="toggle-row output-toggle"><span>启用本通道输出</span><input type="checkbox" id="gen-output-en" checked /><span class="switch" aria-hidden="true"></span></label>
+                  <div id="dac-options" class="board-options" hidden>AD9708 · 输入相同负载下的实测电压。允许码 32–224，10 Hz–100 kHz。
+<select id="dac-mode"><option value="0">波形输出</option><option value="32">标定直流 · 码 32</option><option value="224">标定直流 · 码 224</option></select><label>码 32 V <input type="number" step="any" id="dac32"></label>
+<label>码 224 V <input type="number" step="any" id="dac224"></label>
+</div><div id="dac-note" role="status"></div>
+<label class="toggle-row output-toggle"><span>启用本通道输出</span><input type="checkbox" id="gen-output-en" checked /><span class="switch" aria-hidden="true"></span></label>
                 </div>
 
                 <div class="panel-group">
@@ -669,22 +691,27 @@
         <section class="view" id="view-protocol" aria-labelledby="proto-title">
           <div class="view-header">
             <div>
-              <h1 class="large-title" id="proto-title">协议中心</h1>
-              <p class="subtitle">帧监视、设备能力与链路诊断</p>
+              <h1 class="large-title" id="proto-title" data-i18n="proto.title">协议中心</h1>
+              <p class="subtitle" data-i18n="proto.subtitle">帧监视、设备能力与链路诊断</p>
             </div>
             <div class="header-actions">
-              <button class="btn btn-secondary" id="proto-ping">发送 PING</button>
-              <button class="btn btn-secondary" id="proto-export">导出日志</button>
-              <button class="btn btn-secondary" id="proto-clear">清空日志</button>
+              <button class="btn btn-secondary" id="credit-test" hidden>逻辑流控自检</button><button class="btn btn-secondary" id="proto-ping" data-i18n="proto.ping">发送 PING</button>
+              <button class="btn btn-secondary" id="proto-export" data-i18n="proto.export">导出日志</button>
+              <button class="btn btn-secondary" id="proto-clear" data-i18n="proto.clear">清空日志</button>
             </div>
           </div>
 
+          <div id="c5-panel" class="protocol-doc-card" hidden>
+            <button id="c5-scan" class="btn btn-secondary btn-sm" disabled data-i18n="proto.c5_scan">被动扫描 Wi-Fi</button>
+            <strong id="c5-state" role="status">ESP32-C5 · 未启用</strong>
+            <div id="c5-data" class="footnote"></div>
+          </div>
           <div class="protocol-overview" id="protocol-overview"></div>
 
           <div class="protocol-grid">
             <div class="console-card">
               <div class="console-head">
-                <h2 class="headline">实时帧控制台</h2>
+                <h2 class="headline" data-i18n="proto.console">实时帧控制台</h2>
                 <div class="console-filters">
                   <div class="segmented" id="proto-filter">
                     <button class="seg-btn active" data-value="all">全部</button>
@@ -699,14 +726,14 @@
               <div class="console-sender">
                 <input type="text" id="proto-cmd-input" class="mono" value="0x0003" aria-label="命令码 HEX" spellcheck="false" />
                 <input type="text" id="proto-payload-input" class="mono" placeholder="Payload HEX（可选，如 de ad be ef）" aria-label="负载 HEX" spellcheck="false" />
-                <button class="btn btn-primary btn-sm" id="proto-send-raw">发送帧</button>
+                <button class="btn btn-primary btn-sm" id="proto-send-raw" data-i18n="proto.send">发送帧</button>
                 <span class="console-count mono" id="proto-log-count">0 帧</span>
               </div>
             </div>
 
             <div class="protocol-doc-card">
-              <h2 class="headline">帧结构速查</h2>
-              <p class="footnote">EP1 控制 · EP2 示波器/逻辑流 · EP3 ESP32 频谱流 · CRC32-IEEE</p>
+              <h2 class="headline" data-i18n="proto.doc_title">帧结构速查</h2>
+              <p class="footnote">通用协议示例 · EP1 控制 · EP2 示波器/逻辑流 · EP3 ESP32 频谱流 · CRC32-IEEE</p>
               <div class="frame-diagram">
                 <div><span>0..3</span><b>Magic 0x4C423235</b></div>
                 <div><span>4..5</span><b>Seq</b></div>
@@ -718,7 +745,7 @@
                 <div class="payload-cell"><span>16..N</span><b>Payload</b></div>
                 <div class="crc-cell"><span>N..N+3</span><b>CRC32</b></div>
               </div>
-              <h3 class="subhead">端点映射</h3>
+              <h3 class="subhead">端点映射（通用协议，原生板仅 EP1 收发）</h3>
               <table class="doc-table">
                 <thead><tr><th>端点</th><th>方向</th><th>用途</th></tr></thead>
                 <tbody>

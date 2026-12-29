@@ -1,0 +1,3 @@
+  | | +-o Lab2350 Native@20320000  <class IOUSBHostDevice, id 0x100130fdb, registered, matched, active, busy 0 (12 ms), retain 32>
+  | |       "kUSBSerialNumberString" = "0AE6E07B7E8E8256"
+  | |       "USB Serial Number" = "0AE6E07B7E8E8256"

@@ -37,7 +37,7 @@ def main():
             page.wait_for_function("window.__lab2350 && window.__lab2350.client && window.__lab2350.client.connected", timeout=10000)
             record("Boot & auto-connect virtual instrument", True, page.evaluate("window.__lab2350.client.info.serial"))
             info = page.evaluate("({serial: window.__lab2350.client.info.serial, capLogic: window.__lab2350.client.capabilities.logicChannels})")
-            record("GET_INFO and GET_CAPABILITIES parsed", info["serial"] == "LAB2350-SIM0001" and info["capLogic"] == 8, json.dumps(info))
+            record("GET_INFO and GET_CAPABILITIES parsed", info["serial"] == "LAB2350-SIM0001" and info["capLogic"] == 12, json.dumps(info))
 
             # ---------- 2. Scope loopback measurement & cross-module loopback ----------
             page.evaluate("window.__lab2350.stopScopeRun ? window.__lab2350.stopScopeRun() : null")

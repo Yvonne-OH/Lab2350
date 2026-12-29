@@ -23,7 +23,7 @@ function sync(select) {
     b.setAttribute('aria-pressed', String(on));
   });
   rec.group.classList.toggle('is-disabled', select.disabled);
-  rec.group.querySelectorAll('.seg-btn').forEach(b => { b.disabled = select.disabled; });
+  rec.group.querySelectorAll('.seg-btn').forEach(b => { b.disabled = select.disabled || Array.from(select.options).some(o=>o.value===b.dataset.value && o.disabled); });
 }
 
 function buildGroup(select) {
@@ -45,7 +45,7 @@ function buildGroup(select) {
     b.title = opt.text.trim();
     b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', () => {
-      if (select.disabled) return;
+      if (select.disabled || opt.disabled) return;
       if (select.value !== opt.value) {
         select.value = opt.value;
         select.dispatchEvent(new Event('change', { bubbles: true }));

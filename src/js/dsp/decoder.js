@@ -163,15 +163,16 @@ export function decodeSPI(values, sampleRate, opts = {}) {
   return packets;
 }
 
-/** Export logic values to IEEE 1364 VCD format. */
-export function exportVCD(values, sampleRate, channelNames = null) {
-  const lines = ['$date', `   ${new Date().toISOString()}`, '$end', '$version', '   Lab2350 Logic Analyzer v1.0', '$end', '$timescale 1ns $end', '$scope module logic $end'];
-  for (let c = 0; c < 8; c++) {
+/** Export logic values to IEEE 1364 VCD format (supports up to 12 channels D0-D11). */
+export function exportVCD(values, sampleRate, channelNames = null, channelCount = 12) {
+  const chN = Math.max(1, Math.min(12, channelCount || (values instanceof Uint16Array ? 12 : 8)));
+  const lines = ['$date', `   ${new Date().toISOString()}`, '$end', '$version', '   Lab2350 Logic Analyzer v1.4', '$end', '$timescale 1ns $end', '$scope module logic $end'];
+  for (let c = 0; c < chN; c++) {
     const name = channelNames?.[c] || `D${c}`;
     lines.push(`$var wire 1 ${String.fromCharCode(33 + c)} ${name} $end`);
   }
   lines.push('$upscope $end', '$enddefinitions $end', '#0');
-  for (let c = 0; c < 8; c++) lines.push(`0${String.fromCharCode(33 + c)}`);
+  for (let c = 0; c < chN; c++) lines.push(`0${String.fromCharCode(33 + c)}`);
   const nsPerSample = 1e9 / sampleRate;
   let prev = 0;
   const step = Math.max(1, Math.floor(values.length / 200000));
@@ -180,7 +181,7 @@ export function exportVCD(values, sampleRate, channelNames = null) {
     const diff = cur ^ prev;
     if (diff) {
       lines.push(`#${Math.round(i * nsPerSample)}`);
-      for (let c = 0; c < 8; c++) {
+      for (let c = 0; c < chN; c++) {
         if (diff & (1 << c)) lines.push(`${(cur >> c) & 1}${String.fromCharCode(33 + c)}`);
       }
       prev = cur;

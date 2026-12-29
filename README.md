@@ -1,3 +1,7 @@
+> [已实烧 1.02 和独立 1.03 C5 通信版说明](docs/Physical-C5.md)
+
+> 当前分支请先读 [1.02 运行、板型、测试与恢复](docs/Native-1.02.md)。以下保留历史说明或通用协议，硬件能力以握手结果为准。
+
 <div align="center">
 
 <img src="src/assets/icon.svg" width="84" alt="Lab2350 Icon" />

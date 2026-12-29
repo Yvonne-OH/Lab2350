@@ -62,8 +62,8 @@ static constexpr uint16_t ERR_BAD_LENGTH = 0x0001;
 static constexpr uint16_t ERR_UNSUPPORTED_CMD = 0x0003;
 
 // ---------- Spectrum model ----------
-static constexpr int CH_COUNT = 16;   // energy grid: 2405 MHz + i*5 MHz
-static constexpr int BIN_COUNT = 128; // bins per spectrum frame
+static constexpr int CH_COUNT = HAVE_154_ED ? 16 : 13;   // energy grid: 2405 MHz + i*5 MHz
+static constexpr int BIN_COUNT = CH_COUNT; // bins per spectrum frame
 static constexpr int CENTI = 100;     // bins are dBm * 100
 static constexpr float NOISE_FLOOR_DBM = -97.0f;
 
@@ -124,7 +124,7 @@ static void sendFrame(uint16_t cmd, uint8_t flags, const uint8_t *payload, size_
   if (len > MAXPAY) return;
   uint8_t *p = txBuf;
   put_u32(p, FRAME_MAGIC);
-  put_u16(p + 4, g_devSeq++);
+  put_u16(p + 4, g_devSeq);
   p[6] = 0x01;                // protocol version
   p[7] = flags;
   put_u16(p + 8, cmd);
@@ -184,7 +184,7 @@ static float edSample(uint8_t channel) {
       if (edDone && edPower > -128 && edPower < 20) { sum += (float)edPower; n++; }
     }
   }
-  return n ? sum / n : NOISE_FLOOR_DBM;
+  return n ? sum / n : NAN;
 }
 
 static void rfMeasure() {
@@ -199,7 +199,7 @@ static bool wfReady = false;
 
 static void rfInit() {
   WiFi.mode(WIFI_STA);
-  WiFi.disconnect(false, true);
+  WiFi.disconnect(false, false);
   WiFi.setSleep(false);
   wfReady = true;
 }
@@ -208,62 +208,39 @@ static void rfMeasure() {
   if (!wfReady) rfInit();
   const int n = WiFi.scanNetworks(false, true, false, 110, 0);
   float e[CH_COUNT];
-  for (int i = 0; i < CH_COUNT; i++) e[i] = NOISE_FLOOR_DBM;
+  for (int i = 0; i < CH_COUNT; i++) e[i] = NAN;
   for (int k = 0; k < n && k < 40; k++) {
     const uint8_t ch = WiFi.channel(k);      // 1..14
     const int8_t rssi = WiFi.RSSI(k);
     const int idx = ch - 1;                   // grid 0..13
     if (idx < 0 || idx >= CH_COUNT) continue;
-    if ((float)rssi - 12.0f > e[idx]) e[idx] = (float)rssi - 12.0f;
+    if (!isfinite(e[idx]) || rssi>e[idx]) e[idx]=rssi;
   }
   if (n >= 0) WiFi.scanDelete();
   for (int i = 0; i < CH_COUNT; i++) edResult[i] = e[i];
 }
 #endif
 
-// ---------- Bin synthesis ----------
-// Map the 16-point energy grid (5 MHz pitch @ 2405 MHz) onto BIN_COUNT bins
-// across the configured span with raised-cosine interpolation.
+// Uniform hardware channel centres. -32768 means unobserved.
+static constexpr uint32_t firstHz=HAVE_154_ED?2405000000u:2412000000u;
+static constexpr uint32_t widthHz=5000000u*(CH_COUNT-1);
 static int16_t g_bins[BIN_COUNT];
-static uint32_t g_binsSeed = 0;  // fixed between measurements → stable frames
-
-static void buildBins() {
-  const double f0 = (double)g_cfg.centerHz - (double)g_cfg.spanHz * 0.5;
-  const double stepHz = (double)g_cfg.spanHz / (BIN_COUNT - 1);
-  const uint32_t tms = g_binsSeed;
-  for (int b = 0; b < BIN_COUNT; b++) {
-    const double f = f0 + b * stepHz;
-    const double g = (f - 2405.0e6) / 5.0e6; // grid position
-    int i0 = (int)floor(g);
-    double t = g - (double)i0;
-    if (i0 < 0) { i0 = 0; t = 0; }
-    if (i0 >= CH_COUNT - 1) { i0 = CH_COUNT - 2; t = 1.0; }
-    const double a = g_chDbm[i0], z = g_chDbm[i0 + 1];
-    const double w = 0.5 - 0.5 * cos(t * M_PI);
-    double e = a + (z - a) * w;
-    // deterministic micro-texture, constant until the next measurement
-    const uint32_t h = (uint32_t)b * 2654435761u ^ tms;
-    e += (double)((h >> 13) & 7u) * 0.22 - 0.77;
-    if (e > (double)g_cfg.refLevelDbm) e = (double)g_cfg.refLevelDbm;
-    if (e < -138.0) e = -138.0;
-    int v = (int)lround(e * CENTI);
-    if (v > 0) v = 0;
-    g_bins[b] = (int16_t)v;
-  }
+static void buildBins(){
+  for(int i=0;i<CH_COUNT;i++)g_bins[i]=g_chValid[i]?lround(g_chDbm[i]*CENTI):INT16_MIN;
 }
 
 /** Assemble the 28 B header + bins payload. */
 static size_t buildSpectrumPayload(uint8_t *out) {
   memset(out, 0, 28);
-  put_u64(out, (uint64_t)esp_timer_get_time() * 1000u); // ns
-  put_u32(out + 8, g_cfg.centerHz);
-  put_u32(out + 12, g_cfg.spanHz);
-  put_u32(out + 16, g_cfg.rbwHz);
+  put_u64(out, (uint64_t)g_lastMeasureMs * 1000000u); // ns
+  put_u32(out + 8, firstHz+widthHz/2);
+  put_u32(out + 12, widthHz);
+  put_u32(out + 16, 0);
   put_i16(out + 20, g_cfg.refLevelDbm);
-  out[22] = g_cfg.attenuationDb;
-  out[23] = g_cfg.detector;
+  out[22] = 0;
+  out[23] = 0;
   put_u16(out + 24, BIN_COUNT);
-  put_u16(out + 26, g_cfg.fftSize);
+  put_u16(out + 26, 0);
   for (int b = 0; b < BIN_COUNT; b++) put_i16(out + 28 + 2 * b, g_bins[b]);
   return 28 + BIN_COUNT * 2;
 }
@@ -276,14 +253,14 @@ static void measureThrottled() {
   const uint32_t period = 1600;           // C3: blocking Wi-Fi scan, ~0.6 Hz
 #endif
   if (g_lastMeasureMs && now - g_lastMeasureMs < period) return;
-  g_lastMeasureMs = now;
   rfMeasure();
-  const float alpha = 0.45f;              // EMA smoothing: calm traces, fast peaks
+  g_lastMeasureMs = millis();
+  const float alpha = 1.f/g_cfg.avgCount;              // EMA smoothing: calm traces, fast peaks
   for (int i = 0; i < CH_COUNT; i++) {
     g_chDbm[i] = g_chValid[i] ? g_chDbm[i] * (1.0f - alpha) + edResult[i] * alpha : edResult[i];
-    g_chValid[i] = true;
+    g_chValid[i] = isfinite(edResult[i]);
   }
-  g_binsSeed = now;                       // texture changes only with new data
+
 }
 
 // ---------- Command dispatch ----------
@@ -297,6 +274,7 @@ static void handleFrame(const uint8_t *buf, size_t len) {
   if (len < HDR + plen + CRCSZ) return;
   const uint32_t crcExp = get_u32(buf + HDR + plen);
   if (crc32_ieee(buf, HDR + plen) != crcExp) return; // drop silently (counted by host)
+  g_devSeq=buf[4]|(buf[5]<<8);
   const uint8_t *pl = buf + HDR;
 
   switch (cmd) {
@@ -304,12 +282,12 @@ static void handleFrame(const uint8_t *buf, size_t len) {
       uint8_t info[64];
       memset(info, 0, sizeof(info));
       put_u16(info, 0x0101);                    // protocol v1.1
-      put_u16(info + 2, 0x0101);                // firmware v1.1
+      put_u16(info + 2, 0x0102);                // firmware v1.1
       put_u32(info + 4, 6);                     // hardware rev tag (ESP32 family)
       put_u32(info + 8, FEATURE_SPECTRUM);      // spectrum only
       // psram / max rates stay 0
-      put_u16(info + 28, 12);                   // adc bits
-      memcpy(info + 32, "ESP32-SPEC-0001", 15); // serial
+      put_u16(info + 28, 0);                   // adc bits
+      snprintf((char*)info+32,32,"ESP32-%s-%012llX",HAVE_154_ED?"C6":"C3",(unsigned long long)ESP.getEfuseMac());
       sendFrame(cmd | 0x8000u, F_SINGLE_FRAME, info, sizeof(info));
       return;
     }
@@ -333,7 +311,7 @@ static void handleFrame(const uint8_t *buf, size_t len) {
       st[0] = 1;                                // state running
       st[1] = MODE_SPECTRUM;                    // active mode
       put_u32(st + 4, millis());                // uptime
-      put_u32(st + 8, 25000);                   // temperature 25 °C (milli-°C)
+      put_u32(st + 8, UINT32_MAX);
       sendFrame(cmd | 0x8000u, F_SINGLE_FRAME, st, sizeof(st));
       return;
     }
@@ -380,7 +358,7 @@ static void handleFrame(const uint8_t *buf, size_t len) {
       for (int i = 1; i < CH_COUNT - 1 && n < 8; i++) {
         if (g_chDbm[i] > g_chDbm[i - 1] && g_chDbm[i] >= g_chDbm[i + 1] &&
             g_chDbm[i] > NOISE_FLOOR_DBM + 6.0f) {
-          put_u32(out + 1 + n * 6, 2405000000u + (uint32_t)i * 5000000u);
+          put_u32(out + 1 + n * 6, firstHz + (uint32_t)i * 5000000u);
           put_i16(out + 1 + n * 6 + 4, (int16_t)lround(g_chDbm[i] * CENTI));
           n++;
         }
@@ -436,5 +414,5 @@ void setup() {
 
 void loop() {
   pumpRx();
-  measureThrottled();
+  delay(1);
 }

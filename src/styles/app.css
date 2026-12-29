@@ -976,3 +976,21 @@ input[type="number"], input[type="text"] { outline: none; }
 }
 
 .gauge-strip[hidden] { display: none; }
+
+#native-panel { margin:auto; width:min(1000px,96vw); max-height:94vh; padding:22px; overflow:auto; border:1px solid var(--separator); border-radius:20px; color:var(--label); background:var(--bg-primary); font-size:14px; }
+#native-panel::backdrop { background:rgba(7,13,22,.75); }
+#native-panel :is(header,section) { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+#native-panel header strong { margin-right:auto; font-size:20px; }
+#native-panel p { margin:12px 0; line-height:1.5; color:var(--label-secondary); }
+#native-panel :is(#stats,#identity) { color:var(--label); font-weight:600; }
+#native-panel :is(input,select) { display:block; width:auto; border:1px solid var(--separator); border-radius:7px; padding:7px; color:var(--label); background:var(--bg-secondary); }
+#native-panel canvas { display:block; width:100%; height:auto; margin-top:15px; background:#101923; border-radius:10px; }
+#native-panel :disabled { opacity:.48; cursor:not-allowed; }
+#native-panel section:last-child { border-top:1px solid var(--separator); padding-top:14px; }
+.board-options,#hardware-info,#dac-note{font-size:12px;line-height:1.55;white-space:normal;overflow-wrap:anywhere;color:var(--label-secondary)}
+.board-options label{display:flex;align-items:center;gap:5px;margin:4px 0}
+.board-options input,.board-options select,#edge-mask,#edge-type{color:inherit;background:transparent;border:1px solid currentColor;border-radius:5px;max-width:100%;padding:3px}
+.board-options input{width:70px}
+.select-group .seg-btn:disabled{display:none}
+.select-group.is-disabled .seg-btn:disabled.active{display:block}
+.lang-select{height:28px;padding:0 8px;font-size:12px;border-radius:8px;min-width:86px;width:auto}

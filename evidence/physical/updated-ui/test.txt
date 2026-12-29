@@ -1,0 +1,5 @@
+SN 0AE6E07B7E8E8256 · FW v1.02 片内 ADC · 1 路 · D0–7 · DAC 锁定 · 分块采集 · PSRAM 可用 0 B
+ADC volts 0.692234456539154,0.691428542137146,0.692234456539154,0.692234456539154,0.692234456539154,0.692234456539154
+blocks 262 20
+blocks 518 9
+PASS physical USB via test adapter, UI capture, stop, CSV, credit, reconnect and close

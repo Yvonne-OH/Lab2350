@@ -164,19 +164,28 @@ export function countersResponse(payload) {
 }
 
 export function logicConfigureRequest(cfg) {
+  const chMask = cfg.channelMask ?? 0xff;
+  const enc = cfg.encoding ?? 0;
+  const wide = enc >= 2 || chMask > 0xff;
+  const pat = cfg.pattern ?? 0;
+  const msk = cfg.mask ?? 0;
+  const emsk = cfg.edgeMask ?? 0;
   return new PayloadWriter(24)
     .u32(cfg.sampleRate)
     .u32(cfg.recordLength)
-    .u8(cfg.channelMask ?? 0xff)
-    .u8(cfg.encoding ?? 0)
+    .u8(chMask & 0xff)
+    .u8(enc)
     .u8(cfg.triggerMode ?? 0)
-    .u8(0)
+    .u8(wide ? ((chMask >> 8) & 0x0f) : 0)
     .u32(cfg.preTriggerSamples ?? 0)
-    .u8(cfg.pattern ?? 0)
-    .u8(cfg.mask ?? 0)
-    .u8(cfg.edgeMask ?? 0)
+    .u8(pat & 0xff)
+    .u8(msk & 0xff)
+    .u8(emsk & 0xff)
     .u8(cfg.edgeType ?? 0)
-    .u32(0)
+    .u8(wide ? ((pat >> 8) & 0x0f) : 0)
+    .u8(wide ? ((msk >> 8) & 0x0f) : 0)
+    .u8(wide ? ((emsk >> 8) & 0x0f) : 0)
+    .u8(0)
     .view;
 }
 
@@ -193,7 +202,7 @@ export function logicGetBlockRequest(blockIndex, encoding = 0) {
 }
 
 export function logicStreamStartRequest(cfg) {
-  return new PayloadWriter(10)
+  return new PayloadWriter(12)
     .u32(cfg.sampleRate)
     .u8(cfg.channelMask ?? 0xff)
     .u8(cfg.encoding ?? 0)
@@ -293,7 +302,7 @@ export function decodeScopeFrame(frame, channelMask, rangeIdx = [0, 0], probe10x
   return { hwTimeNs, points, channels: out };
 }
 
-/** Decode a logic stream frame into {hwTimeNs, values: Uint8Array, samples, encoding}. */
+/** Decode a logic stream frame into {hwTimeNs, values: Uint8Array|Uint16Array, samples, encoding}. */
 export function decodeLogicFrame(frame, encoding = 0) {
   const r = new PayloadReader(frame.payload);
   let hwTimeNs = null;
@@ -306,6 +315,21 @@ export function decodeLogicFrame(frame, encoding = 0) {
       for (let i = 0; i < run && vals.length < 1 << 20; i++) vals.push(mask);
     }
     return { hwTimeNs, values: Uint8Array.from(vals), samples: vals.length, encoding };
+  }
+  if (encoding === 3) {
+    const vals = [];
+    while (r.remaining >= 4) {
+      const run = r.u16();
+      const mask = r.u16() & 0x0fff;
+      for (let i = 0; i < run && vals.length < 1 << 20; i++) vals.push(mask);
+    }
+    return { hwTimeNs, values: Uint16Array.from(vals), samples: vals.length, encoding };
+  }
+  if (encoding === 2) {
+    const n = Math.floor(r.remaining / 2);
+    const values = new Uint16Array(n);
+    for (let i = 0; i < n; i++) values[i] = r.u16() & 0x0fff;
+    return { hwTimeNs, values, samples: n, encoding };
   }
   const values = r.bytes.subarray(r.off);
   return { hwTimeNs, values, samples: values.length, encoding };
@@ -354,7 +378,8 @@ export function decodeSpectrumFrame(frame) {
   const binCount = r.u16();
   const fftSize = r.u16();
   const bins = new Float32Array(binCount);
-  for (let i = 0; i < binCount && r.remaining >= 2; i++) bins[i] = r.i16() / 100;
+  if(!binCount||r.remaining!==binCount*2)throw Error('频谱数据不完整');
+  for(let i=0;i<binCount;i++){const v=r.i16();bins[i]=v===-32768?NaN:v/100;}
   return { hwTimeNs, centerHz, spanHz, rbwHz, refLevelDbm, attenuationDb, detector, binCount, fftSize, bins };
 }
 

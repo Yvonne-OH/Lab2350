@@ -135,7 +135,7 @@ export class SimulatorTransport {
         }
         case CMD.GET_CAPABILITIES: {
           const w = new PayloadWriter(48)
-            .u32(2).u32(8).u32(2)
+            .u32(2).u32(12).u32(2)
             .u32(262144).u32(8388608).u32(65536)
             .u32(0x1f).u32(0xff).u32(0)
             .u8(1).u8(12).u8(4).bytes(new Uint8Array(9));
@@ -241,7 +241,7 @@ export class SimulatorTransport {
           const blockIndex = r.u32();
           const channelMask = r.u16();
           const maxFrames = r.u16();
-          await this._streamScope(channelMask, maxFrames, blockIndex);
+          if(await this._streamScope(channelMask, maxFrames, blockIndex)===false)return this._emitError(cmd,ERR.TIMEOUT);
           this._ack(cmd, new PayloadWriter(8).u64(Date.now() - this.uptimeStart).view);
           break;
         }
@@ -261,14 +261,18 @@ export class SimulatorTransport {
           const r = new PayloadReader(p);
           this.logicCfg.sampleRate = clamp(r.u32(), 1000, 50000000);
           this.logicCfg.recordLength = clamp(r.u32(), 64, 8388608);
-          this.logicCfg.channelMask = r.u8() || 0xff;
+          const chLo = r.u8() || 0xff;
           this.logicCfg.encoding = r.u8();
-          this.logicCfg.triggerMode = r.u8(); r.u8();
+          this.logicCfg.triggerMode = r.u8();
+          const chHi = r.u8() & 0x0f;
+          this.logicCfg.channelMask = chLo | (chHi << 8);
           this.logicCfg.preTriggerSamples = r.u32();
-          this.logicCfg.pattern = r.u8();
-          this.logicCfg.mask = r.u8();
-          this.logicCfg.edgeMask = r.u8();
+          const patLo = r.u8(), mskLo = r.u8(), emskLo = r.u8();
           this.logicCfg.edgeType = r.u8();
+          const patHi = r.u8() & 0x0f, mskHi = r.u8() & 0x0f, emskHi = r.u8() & 0x0f;
+          this.logicCfg.pattern = patLo | (patHi << 8);
+          this.logicCfg.mask = mskLo | (mskHi << 8);
+          this.logicCfg.edgeMask = emskLo | (emskHi << 8);
           this._ack(cmd, new PayloadWriter(12).u64(Date.now() - this.uptimeStart).u32(this.logicCfg.sampleRate).view);
           break;
         }
@@ -293,7 +297,7 @@ export class SimulatorTransport {
           const r = new PayloadReader(p);
           const blockIndex = r.u32();
           const encoding = r.u8();
-          await this._streamLogic(encoding, 1024, blockIndex);
+          if(await this._streamLogic(encoding, 4096, blockIndex)===false)return this._emitError(cmd,ERR.TIMEOUT);
           this._ack(cmd, new PayloadWriter(8).u64(Date.now() - this.uptimeStart).view);
           break;
         }
@@ -443,7 +447,7 @@ export class SimulatorTransport {
   /** Generate simulated 12-bit ADC samples and emit EP2 stream frames. */
   async _streamScope(channelMask, maxFrames = 64, blockIndex = 0) {
     const cfg = this.scopeCfg;
-    const N = clamp(cfg.recordLength, 64, 65536);
+    const N = clamp(cfg.recordLength, 64, 262144);
     const dt = 1 / cfg.sampleRate;
     const rng = mulberry32(0x2350 + blockIndex * 7919);
     const channels = [];
@@ -451,8 +455,8 @@ export class SimulatorTransport {
 
     const fullScale = [4, 8, 16, 40];
     const raw = {};
-    for (const ch of channels) raw[ch] = new Uint16Array(N);
-    for (let i = 0; i < N; i++) {
+    for (const ch of channels) raw[ch] = new Uint16Array(N*2);
+    for (let i = 0; i < N*2; i++) {
       const t = (i + blockIndex * 37) * dt;
       for (const ch of channels) {
         let v;
@@ -473,10 +477,10 @@ export class SimulatorTransport {
     // Apply trigger alignment: find threshold crossing in first 60% of record
     const srcCh = channels.includes(cfg.triggerSource) ? cfg.triggerSource : channels[0];
     const threshold = 2048 + (cfg.triggerLevel / (fullScale[cfg.rangeIdx[srcCh] ?? 0] * (cfg.probe10x[srcCh] ? 10 : 1))) * 4095;
-    let triggerIdx = Math.floor(N * 0.35);
-    const searchLimit = Math.floor(N * 0.7);
-    if (cfg.triggerMode !== 2) {
-      for (let i = 1; i < searchLimit; i++) {
+    const pre=clamp(cfg.preTriggerSamples,0,N-1);
+    let triggerIdx=-1;
+    {
+      for(let i=Math.max(1,pre,Math.ceil(cfg.holdoffNs*1e-9*cfg.sampleRate));i<pre+N;i++){
         const a = raw[srcCh][i - 1], b = raw[srcCh][i];
         const hit = cfg.triggerSlope === 1
           ? (a >= threshold && b < threshold)
@@ -484,17 +488,9 @@ export class SimulatorTransport {
         if (hit) { triggerIdx = i; break; }
       }
     }
-    const pre = clamp(cfg.preTriggerSamples || Math.floor(N * 0.35), 0, N - 1);
-    const shift = clamp(triggerIdx - pre, 0, N - 1);
-    if (shift > 0) {
-      for (const ch of channels) {
-        const arr = raw[ch];
-        const tmp = arr.slice(shift);
-        arr.set(tmp.subarray(0, N - shift), 0);
-        arr.set(tmp.subarray(N - shift), N - shift); // wrap for continuous look
-      }
-    }
-
+    if(triggerIdx<0&&cfg.triggerMode)return false;
+    const shift=Math.max(0,triggerIdx-pre);
+    for(const ch of channels)raw[ch]=raw[ch].subarray(shift,shift+N);
     // Pack into stream frames (interleaved int16)
     const bytesPerPoint = channels.length * 2;
     const frameSamples = clamp(Math.floor(400 / bytesPerPoint), 32, 256);
@@ -539,7 +535,7 @@ export class SimulatorTransport {
       case WAVEFORM.RAMP_DOWN: val = (1 - 2 * phase) * half; break;
       case WAVEFORM.DC: val = 0; break;
       case WAVEFORM.NOISE: val = (Math.sin(t * 123456.789 * 7) * 0.6 + Math.sin(t * 98765.432 * 13) * 0.4) * half; break;
-      case WAVEFORM.PULSE: val = phase < 0.05 ? half : -half; break;
+      case WAVEFORM.PULSE: val = phase < g.duty ? half : -half; break;
       case WAVEFORM.ARB: {
         const arb = g.arb;
         if (arb && arb.length) {
@@ -555,15 +551,26 @@ export class SimulatorTransport {
       const pm = (mod.modDepthOrDev || 0) * Math.sin(2 * Math.PI * (mod.modFreqHz || 1) * t);
       val = Math.sin(2 * Math.PI * (phase + pm / (2 * Math.PI))) * half;
     }
-    return g.offsetV + (mod.modType === 5 && (Math.floor(t * freq) % Math.max(1, mod.burstCycles || 4)) >= (mod.burstCycles || 4) ? 0 : val);
+    return g.offsetV + (mod.modType === 5 && (Math.floor(t * freq) % Math.max(2, 2*(mod.burstCycles || 4))) >= (mod.burstCycles || 4) ? 0 : val);
   }
 
-  /** Build a realistic 8-channel digital bus with UART / I2C / SPI traffic. */
+  /** Build a realistic 12-channel digital bus (D0-D7 protocols + D8-D11 auxiliary clocks/pulses). */
   _buildLogicSamples(N, sampleRate, mask) {
     if (this.logicPattern && this.logicPattern !== 'mixed') {
-      return buildLogicSelfTest(this.logicPattern, N, sampleRate, mask);
+      const base = buildLogicSelfTest(this.logicPattern, N, sampleRate, mask & 0xff);
+      if (mask <= 0xff) return base;
+      const out16 = new Uint16Array(N);
+      for (let i = 0; i < N; i++) {
+        let hi = 0;
+        const t = i / sampleRate;
+        if (Math.floor(t * 20000) % 2 === 0) hi |= 0x100; // D8
+        if (Math.floor(t * 5000) % 4 === 0) hi |= 0x400;  // D10
+        out16[i] = (base[i] | hi) & mask;
+      }
+      return out16;
     }
-    const out = new Uint8Array(N);
+    const wide = mask > 0xff;
+    const out = wide ? new Uint16Array(N) : new Uint8Array(N);
     // Schedule buses sequentially so a ~3.3 ms window shows all three protocols clearly.
     const tUart = 0.12e-3;
     const tI2C = 1.34e-3;
@@ -636,6 +643,11 @@ export class SimulatorTransport {
         } else v |= 0x40;
         // D7: slow PWM (~3.3 kHz)
         if (Math.floor((t - tUart) * 6600) % 2 === 0) v |= 0x80; else v &= ~0x80;
+        if (wide) {
+          // D8: 20 kHz clock, D10: 5 kHz strobe pulse (D9/D11 idle low for realistic contrast)
+          if (Math.floor((t - tUart) * 40000) % 2 === 0) v |= 0x100;
+          if (Math.floor((t - tUart) * 10000) % 4 === 0) v |= 0x400;
+        }
       }
       out[i] = v & mask;
     }
@@ -644,33 +656,83 @@ export class SimulatorTransport {
 
   async _streamLogic(encoding, maxFrames = 1024, blockIndex = 0) {
     const cfg = this.logicCfg;
-    const N = clamp(cfg.recordLength, 64, 65536);
-    const raw = this._buildLogicSamples(N, cfg.sampleRate, cfg.channelMask);
+    const N = clamp(cfg.recordLength, 64, 262144);
+    const wide = encoding >= 2;
+    const chMask = wide ? (cfg.channelMask || 0x0fff) : (cfg.channelMask & 0xff || 0xff);
+    let raw = this._buildLogicSamples(cfg.triggerMode ? N * 2 : N, cfg.sampleRate, chMask);
+    if (cfg.triggerMode) {
+      if (!cfg.mask && !cfg.edgeMask) return false;
+      const pre = cfg.preTriggerSamples;
+      let i = Math.max(1, pre);
+      const allBits = wide ? 0x0fff : 0xff;
+      for (; i < pre + N; i++) {
+        const diff = (raw[i] ^ raw[i - 1]) & cfg.edgeMask;
+        if (!((raw[i] ^ cfg.pattern) & cfg.mask) && (!cfg.edgeMask ||
+            (diff & (cfg.edgeType === 2 ? allBits : cfg.edgeType ? ~raw[i] : raw[i])))) break;
+      }
+      if (i === pre + N) return false;
+      raw = raw.subarray(i - pre, i - pre + N);
+    }
     const frames = [];
     const baseNs = Date.now() - this.uptimeStart;
 
     if (encoding === 1) {
-      // RLE16 packed runs: [uint16 run][uint8 mask] repeated inside each stream frame
+      // RLE16 8-bit packed runs: [uint16 run][uint8 mask]
       let run = 1;
       let i = 0;
       let w = new PayloadWriter(720);
       let runsInFrame = 0;
       while (i < N) {
-        while (i + run < N && raw[i + run] === raw[i] && run < 65535) run++;
+        while (i + run < N && (raw[i + run] & 0xff) === (raw[i] & 0xff) && run < 65535) run++;
         if (runsInFrame >= 240) {
           frames.push(w.view);
           w = new PayloadWriter(720);
           runsInFrame = 0;
         }
-        w.u16(run).u8(raw[i]);
+        w.u16(run).u8(raw[i] & 0xff);
         runsInFrame++;
         i += run;
         run = 1;
       }
       if (runsInFrame > 0) frames.push(w.view);
+    } else if (encoding === 3) {
+      // RLE16 12-bit packed runs: [uint16 run][uint16 mask]
+      let run = 1;
+      let i = 0;
+      let w = new PayloadWriter(960);
+      let runsInFrame = 0;
+      while (i < N) {
+        while (i + run < N && (raw[i + run] & 0x0fff) === (raw[i] & 0x0fff) && run < 65535) run++;
+        if (runsInFrame >= 240) {
+          frames.push(w.view);
+          w = new PayloadWriter(960);
+          runsInFrame = 0;
+        }
+        w.u16(run).u16(raw[i] & 0x0fff);
+        runsInFrame++;
+        i += run;
+        run = 1;
+      }
+      if (runsInFrame > 0) frames.push(w.view);
+    } else if (encoding === 2) {
+      const chunk = 512;
+      for (let s = 0; s < N; s += chunk) {
+        const cnt = Math.min(chunk, N - s);
+        const w = new PayloadWriter(cnt * 2);
+        for (let k = 0; k < cnt; k++) w.u16(raw[s + k] & 0x0fff);
+        frames.push(w.view);
+      }
     } else {
       const chunk = 1024;
-      for (let s = 0; s < N; s += chunk) frames.push(raw.subarray(s, Math.min(N, s + chunk)));
+      for (let s = 0; s < N; s += chunk) {
+        if (raw instanceof Uint8Array) frames.push(raw.subarray(s, Math.min(N, s + chunk)));
+        else {
+          const cnt = Math.min(chunk, N - s);
+          const b = new Uint8Array(cnt);
+          for (let k = 0; k < cnt; k++) b[k] = raw[s + k] & 0xff;
+          frames.push(b);
+        }
+      }
     }
 
     const send = Math.min(frames.length, maxFrames || 1024);

@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab2350 · C5 本地面板</title>
+<style>
+*{box-sizing:border-box}body{background:#0a1019;color:#eff6ff;font:16px/1.65 system-ui;margin:auto;padding:5vh 20px;max-width:990px}header,main,nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #314155;padding-bottom:14px}b{letter-spacing:.12em}small{color:#65ebc4}h1{line-height:1.2;margin:10px 0;font-size:32px}main{justify-content:space-evenly;margin:46px 0;gap:38px}article{width:340px}p{color:#afc2da}canvas{background:#08121c;image-rendering:pixelated;width:min(480px,77vw);display:block;border-radius:4px}section{background:#04070d;border:2px solid #354155;border-radius:22px;padding:16px;box-shadow:0 15px 60px #0008}button,select{background:#192638;color:#e8f2ff;border:1px solid #30445b;border-radius:9px;padding:10px 16px;font:inherit;cursor:pointer}button:hover,button:focus-visible{border-color:#56f7c4}button:active{background:#26675c}nav{gap:8px;margin:24px 0}#ok{background:#59efc2;color:#08121c}#tip{color:#ffc463}footer{border-top:1px solid #314155;padding-top:18px;font-size:14px;color:#aabfd8}label{display:block;margin:8px 0;color:#9aafc6}.hdr-r{display:flex;align-items:center;gap:12px}#lang{padding:5px 10px;font-size:13px}
+</style>
+<header><b>LAB2350　/　C5 ZERO</b><div class=hdr-r><small id=sub-hdr>LVGL 8.4　·　240 × 240　·　模拟</small><select id=lang aria-label="Language" onchange="setLang(this.value)"><option value=zh-CN>简体中文</option><option value=en>English</option><option value=ja>日本語</option><option value=zh-TW>繁體中文</option></select></div></header>
+<main><section><canvas width=240 height=240></canvas></section>
+<article><small>V4.4.1　/　ST7789</small><h1 id=h1-title>仪器速览 · V4</h1><p id=tip></p>
+<nav><button onclick="key(-1)">←</button><button onclick="key(1)">→</button><button id=ok onclick="key(2)">按下</button><button id=hold onclick="key(4)">长按</button><button id=back onclick="key(3)">返回</button><button id=boot-btn onclick="playBoot()">胖橘开机</button></nav>
+<label for=state id=lbl-fault>链路与故障注入</label><select id=state onchange="key(+this.value)"><option value=10>正常</option><option value=11>RP 断线</option><option value=12>读数过期</option><option value=13>上位机占用</option><option value=14>触发超时</option><option value=15>按键总线异常</option><option value=16>无线扫描失败</option><option value=17>USB 与 Wi-Fi 待机</option></select>
+</article></main><footer id=foot>全部读数、信标强度与设备状态均为模拟数据。不会连接 USB、扫描无线网络或启动硬件输出。</footer>
+<script>
+const I18N={
+  'zh-CN':{sub:'LVGL 8.4　·　240 × 240　·　模拟',h1:'仪器速览 · V4',ok:'按下',hold:'长按',back:'返回',boot:'胖橘开机',lbl:'链路与故障注入',foot:'全部读数、信标强度与设备状态均为模拟数据。不会连接 USB、扫描无线网络或启动硬件输出。',tipLocal:'离线截图浏览。左右键切换页面，运行同目录 Preview.command 可进入完整交互。',tipLive:'左右键转动拨轮，回车进入或编辑，再按确认。空格长按，Esc 返回翻页。',stopped:'渲染进程已停止，请重新运行 Preview.command',opts:['正常','RP 断线','读数过期','上位机占用','触发超时','按键总线异常','无线扫描失败','USB 与 Wi-Fi 待机'],c5:20},
+  en:{sub:'LVGL 8.4  ·  240 × 240  ·  SIM',h1:'Instrument Panel · V4',ok:'Press',hold:'Hold',back:'Back',boot:'Boot Cat',lbl:'Link & Fault Injection',foot:'All readings, RF beacons and device states are simulated. No USB, radio or hardware output is activated.',tipLocal:'Offline screenshot gallery. Use Left/Right arrows, or run Preview.command for live LVGL simulation.',tipLive:'Left/Right to rotate, Enter to select/edit, Space to long-press, Esc to go back.',stopped:'Renderer stopped. Please re-run Preview.command.',opts:['Normal','RP Disconnected','Stale Readings','Host USB Busy','Trigger Timeout','Key Bus Fault','RF Scan Failed','USB & Wi-Fi Idle'],c5:21},
+  ja:{sub:'LVGL 8.4  ·  240 × 240  ·  SIM',h1:'計測パネル · V4',ok:'押す',hold:'長押し',back:'戻る',boot:'起動アニメ',lbl:'リンク・障害注入',foot:'すべての測定値・RF ビーコン・状態はシミュレーションです。実機の USB や無線出力は行いません。',tipLocal:'オフライン画像プレビュー。左右キーで切替、Preview.command で対話モードを起動します。',tipLive:'左右キーで回転、Enter で選択/編集、Space で長押し、Esc で戻る。',stopped:'レンダラーが停止しました。Preview.command を再実行してください。',opts:['正常','RP 切断','データ期限切れ','ホスト USB 占有','トリガタイムアウト','キー異常','RF スキャン失敗','USB / Wi-Fi 待機'],c5:21},
+  'zh-TW':{sub:'LVGL 8.4　·　240 × 240　·　模擬',h1:'儀器速覽 · V4',ok:'按下',hold:'長按',back:'返回',boot:'胖橘開機',lbl:'鏈路與故障注入',foot:'全部讀數、信標強度與裝置狀態均為模擬資料。不會連接 USB、掃描無線網路或啟動硬體輸出。',tipLocal:'離線截圖瀏覽。左右鍵切換頁面，執行同目錄 Preview.command 可進入完整互動。',tipLive:'左右鍵轉動撥輪，Enter 進入或編輯，空白鍵長按，Esc 返回翻頁。',stopped:'渲染程序已停止，請重新執行 Preview.command',opts:['正常','RP 斷線','讀數過期','上位機佔用','觸發逾時','按鍵匯流排異常','無線掃描失敗','USB 與 Wi-Fi 待機'],c5:20}
+}
+let local=location.protocol==='file:',page=0,curLang='zh-CN',chain=Promise.resolve(),ctx=document.querySelector('canvas').getContext('2d')
+if(local){for(let e of [ok,back,state,hold])e.disabled=true}
+let ticker,refresh;
+function setLang(l){
+  curLang=I18N[l]?l:'zh-CN';const d=I18N[curLang];
+  document.documentElement.lang=curLang;
+  document.getElementById('sub-hdr').textContent=d.sub;
+  document.getElementById('h1-title').textContent=d.h1;
+  ok.textContent=d.ok;hold.textContent=d.hold;back.textContent=d.back;
+  document.getElementById('boot-btn').textContent=d.boot;
+  document.getElementById('lbl-fault').textContent=d.lbl;
+  document.getElementById('foot').textContent=d.foot;
+  tip.textContent=local?d.tipLocal:d.tipLive;
+  [...state.options].forEach((o,i)=>{if(d.opts[i])o.textContent=d.opts[i]});
+  key(local?0:d.c5);
+}
+function playBoot(){
+clearTimeout(refresh);clearInterval(ticker);if(local){key(112);return}
+let n=100;ticker=setInterval(()=>key(n<130?n++:0),80)
+}
+function key(k){if(k<100)clearInterval(ticker);chain=chain.then(async()=>{
+if(local){if(Math.abs(k)==1)page=(page+k+7)%7;let im=new Image;let pref=I18N[curLang].c5===21?'en-':'';im.src='evidence/'+(k>=100?'boot':pref+page)+'.png';await im.decode();ctx.drawImage(im,0,0);return}
+let r=await fetch('/key/'+k,{headers:{'X-Panel':'104'}}),b=new Uint8Array(await r.arrayBuffer()),a=ctx.createImageData(240,240)
+if(b.length!=172800)throw Error('bad frame')
+for(let i=0,j=0;i<b.length;){a.data[j++]=b[i++];a.data[j++]=b[i++];a.data[j++]=b[i++];a.data[j++]=255}
+ctx.putImageData(a,0,0)
+if(k==2)refresh=setTimeout(()=>key(0),650)
+}).catch(()=>tip.textContent=I18N[curLang].stopped)}
+onkeydown=e=>{if(e.target.tagName=='SELECT')return;let k={ArrowLeft:-1,ArrowRight:1,Enter:2,Escape:3," ":4}[e.key];if(k){e.preventDefault();key(k)}}
+setLang('zh-CN');if(!local)playBoot()
+</script></html>

@@ -1,0 +1,7 @@
+PASS CRC32 IEEE vector
+PASS GET_INFO frame
+PASS GET_INFO decode
+PASS PING frame
+PASS negative cases
+PASS struct layouts
+ALL C FIRMWARE VECTORS PASSED

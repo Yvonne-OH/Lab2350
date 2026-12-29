@@ -1,0 +1,12 @@
+serial 0AE6E07B7E8E8256 info (257, 258, 1397771585, 515, 0, 250000, 5000000, 0, 12, 0, b'0AE6E07B7E8E8256\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00') caps (1, 8, 0, 2048, 2048, 0, 7, 7, 0, 0, 1, 1)
+ping uptime ms 2557 rtt ms 0.31
+ping uptime ms 2612 rtt ms 0.39
+ping uptime ms 2665 rtt ms 0.598
+temp_adc configured sps 10000 samples 2048 min/max 861 863 arm RTT ms 206.718
+temp_adc configured sps 100000 samples 2048 min/max 861 863 arm RTT ms 20.973
+temp_adc configured sps 250000 samples 2048 min/max 862 864 arm RTT ms 8.533
+logic configured sps 100000 samples 2048 min/max 17 17 arm RTT ms 20.96
+logic configured sps 1000000 samples 2048 min/max 17 17 arm RTT ms 2.326
+logic configured sps 5000000 samples 2048 min/max 17 17 arm RTT ms 0.679
+status (0, 0, 0, 0, 3047, 4294967295, 0, 12288, 0, 1, 0)
+PASS framing, CRC, invalid state/length/rate, abort, output lock, recovery

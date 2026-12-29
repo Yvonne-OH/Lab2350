@@ -7,6 +7,7 @@ import { USB_FILTER, USB_CLASS, USB_SUBCLASS } from '../protocol/constants.js';
 export class WebUsbTransport {
   constructor() {
     this.kind = 'usb';
+    this.matchSeq=true;
     this.device = null;
     this.epOut = 1;
     this.epIn = 1;
@@ -49,10 +50,11 @@ export class WebUsbTransport {
     await this.device.open();
     const cfg = this.device.configuration || (await this.device.selectConfiguration(1), this.device.configuration);
     const iface = cfg.interfaces.find(i => i.alternates?.some(a =>
-      a.interfaceClass === USB_CLASS && a.interfaceSubclass === USB_SUBCLASS)) || cfg.interfaces[0];
-    const alt = iface.alternates.find(a => a.interfaceClass === USB_CLASS) || iface.alternates[0];
+      a.interfaceClass === USB_CLASS && a.interfaceSubclass === USB_SUBCLASS));
+    if(!iface)throw Error('找不到 Lab2350 USB 接口');
+    const alt = iface.alternates.find(a => a.interfaceClass === USB_CLASS && a.interfaceSubclass===USB_SUBCLASS);
     await this.device.claimInterface(iface.interfaceNumber);
-    if (iface.alternateSetting !== alt.alternateSetting) {
+    if (iface.alternate?.alternateSetting !== alt.alternateSetting) {
       await this.device.selectAlternateInterface(iface.interfaceNumber, alt.alternateSetting);
     }
     const out = alt.endpoints.find(e => e.direction === 'out' && e.type === 'bulk');
@@ -65,7 +67,7 @@ export class WebUsbTransport {
     navigator.usb.addEventListener('disconnect', this._handleDisconnect);
     this._reading = true;
     this._readLoop(this.epIn);
-    this._readLoop(this.epStream);
+    if (this.epStream !== this.epIn) this._readLoop(this.epStream);
     return { vid: this.device.vendorId, pid: this.device.productId, product: this.device.productName };
   }
 
@@ -73,7 +75,7 @@ export class WebUsbTransport {
     while (this._reading && this.device) {
       try {
         const res = await this.device.transferIn(ep, this.packetSize);
-        if (res.data && res.data.byteLength) this.onReceive?.(new Uint8Array(res.data.buffer));
+        if (res.data && res.data.byteLength) this.onReceive?.(new Uint8Array(res.data.buffer, res.data.byteOffset, res.data.byteLength));
         if (res.status === 'stall') await this.device.clearHalt('in', ep);
       } catch (err) {
         if (!this._reading) break;
@@ -88,7 +90,7 @@ export class WebUsbTransport {
     if (!this.device) throw new Error('USB 设备未连接');
     const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     const res = await this.device.transferOut(this.epOut, data);
-    if (res.status !== 'ok') throw new Error(`USB 写入失败: ${res.status}`);
+    if (res.status !== 'ok'||(res.bytesWritten!=null&&res.bytesWritten!==data.length)) throw new Error(`USB 写入失败: ${res.status}`);
   }
 
   async disconnect() {

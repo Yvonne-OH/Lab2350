@@ -1,0 +1,6 @@
+握手完成 · 输出关闭
+WebUSB · 0AE6E07B7E8E8256 · LB25 v1.1 · ADC × 1 / LA × 8 / DAC × 0
+第 1 块 · 2048 点 · 204.8000 ms · ADC 码 863 – 865
+第 3 块 · 2048 点 · 20.4800 ms · 总线码 17 – 17
+已停止 · 保留最后一块
+PASS physical USB via test adapter, UI capture, stop, CSV and close

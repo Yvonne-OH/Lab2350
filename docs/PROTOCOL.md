@@ -1,3 +1,5 @@
+> 当前分支请先读 [1.02 运行、板型、测试与恢复](Native-1.02.md)。以下保留历史说明或通用协议，硬件能力以握手结果为准。
+
 # Lab2350 USB 协议栈规范 v1.1
 
 > 上位机（Host，运行于浏览器 / 桌面端）与 RP2350 主控 + ESP32 频谱协处理器（Device）之间的完整通信协议。
@@ -512,3 +514,12 @@ CH1 电压 (rangeIdx=0, 0.5 V/div 档) = [(2048-2048)/4095*4, (1000-2048)/4095*4
 3. 结构体末尾保留字段必须置 0；接收端按 `length` 判断是否包含新字段，允许「短载荷向前兼容」。
 4. 主机在连接时执行 `GET_INFO` + `GET_CAPABILITIES`，按能力动态启用 UI 功能（如 `FEATURE.SPECTRUM` 决定是否启用频谱视图）。
 5. **v1.0 → v1.1 变更**：追加 EP3 端点、`0x9003` 流 ID、`0x0601..0x0607` 频谱命令、`MODE.SPECTRUM = 5`、`FEATURE.SPECTRUM = 1 << 6`；帧头、CRC 与既有全部命令载荷布局不变。
+
+## SpotPear Native 1.02 实现补充
+
+hardwareRev 0x53504d41，firmwareVersion 0x0102。EP1 双向 Bulk FS，命令单帧最大 620 B，0x9000/9001 GET_BLOCK 数据沿用请求 seq 并先于响应。featureFlags bit8 为 V4.4.1，bit9 为装配 PSRAM 的构建配置，bit3 和 psramBytes 指示探测结果。scopeRateFlags bit0–3 依次对应 10k、100k、250k、16M，logicRateFlags bit0–2 为 100k、1M、5M。
+
+- SCOPE_CONFIGURE 的 triggerSource 在内部 ADC 配置时为 0、1、8，外部为 0 或 1。触发电平为浮点原码，网页换算电压。外部耦合位 0 共用，增益位 0 和 2 为两路 HI。数据为 u16 小端原码，双通道交织来自先后采集的两个块。LOGIC_CONFIGURE 仅 RAW8，edgeType 0 上升、1 下降、2 双边。两种配置响应均为 u64 时间 ns、u32 速率、u16 点数。
+- CONFIGURE 后 ARM 或 FORCE 后 GET_BLOCK。另一种方式是 CONFIGURE 后 STREAM_START，frameSamples 与块深一致，首批 0–32 个信用点，逐块扣减，独立流序号从 1 开始。STREAM_ACK 用最新序号、补充额度、0xffffffff，不支持重传。flags=7 要求响应。持续流需 PING 续租。停止返回会话累计样本统计。诊断按 40 B 返回，未测字段保留零。
+- GEN_SET_ARB 限通道 0、256 点，递增偏移上传。0x030a 载荷为两个小端 float32，代表码 32 和 224 的实测电压。0x030b 单字节 32 或 224 配置校准直流。两者都会先停输出，仍需 GEN_ENABLE 1。GEN_CONFIGURE 的幅度和偏置单位为 V，采样码超限拒绝。未校准的兼容配置只支持零幅度字段、零偏置及前三种固定码波形。GEN_DISABLE 停止后需重新配置。无 DAC 的构建拒绝输出。
+- 1.01 按旧文档仅发即时采样，清零触发等扩展位。C3/C6 独立串口固件返回离散信道，RBW/FFT 为零，缺测 bin = -32768。模拟器保留独立的功能集合。

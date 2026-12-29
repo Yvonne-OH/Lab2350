@@ -1,5 +1,5 @@
 /**
- * 8-channel logic timing renderer with Saleae-style protocol decode bubbles,
+ * 12-channel (D0-D11) logic timing renderer with Saleae-style protocol decode bubbles,
  * channel label gutter, value bus readout and click-to-inspect packets.
  */
 import { formatSI } from '../dsp/measure.js';
@@ -9,7 +9,11 @@ const PAD_L = 124;
 const PAD_R = 16;
 const PAD_T = 22;
 const PAD_B = 30;
-export const LOGIC_COLORS = ['#64d2ff', '#ff9f0a', '#30d158', '#ff6482', '#bf5af2', '#40c8e0', '#ffd60a', '#8e8e93'];
+export const LOGIC_COLORS = [
+  '#64d2ff', '#ff9f0a', '#30d158', '#ff6482',
+  '#bf5af2', '#40c8e0', '#ffd60a', '#8e8e93',
+  '#5e5ce6', '#ff375f', '#ac8e68', '#66d4cf',
+];
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -26,12 +30,13 @@ export class LogicView {
     this.width = 800;
     this.height = 420;
     this.dpr = 1;
-    this.values = new Uint8Array(0);
+    this.values = new Uint16Array(0);
+    this.channelCount = 12;
     this.sampleRate = 10000000;
     this.timebase = 0.00033;
     this.horizOffset = 0;
-    this.channelNames = ['UART TX', 'I²C SDA', 'I²C SCL', 'SPI SCLK', 'SPI MOSI', 'SPI MISO', 'SPI CS', 'PWM'];
-    this.enabled = new Array(8).fill(true);
+    this.channelNames = ['UART TX', 'I²C SDA', 'I²C SCL', 'SPI SCLK', 'SPI MOSI', 'SPI MISO', 'SPI CS', 'PWM', 'LA D8', 'LA D9', 'LA D10', 'LA D11'];
+    this.enabled = new Array(12).fill(true);
     this.packets = [];
     this.selectedPacket = -1;
     this.hoverPacket = -1;
@@ -124,7 +129,8 @@ export class LogicView {
     const tB = startSec + this.cursors[1] * visible;
     const n = this.values.length;
     const at = t => n ? this.values[clamp(Math.round(t * this.sampleRate), 0, n - 1)] : 0;
-    const bus = `0x${at((tA + tB) / 2).toString(16).toUpperCase().padStart(2, '0')}`;
+    const hexW = this.channelCount > 8 ? 3 : 2;
+    const bus = `0x${(at((tA + tB) / 2) & ((1 << this.channelCount) - 1)).toString(16).toUpperCase().padStart(hexW, '0')}`;
     this.cb.onCursorChange?.({ dt: Math.abs(tB - tA), bus });
   }
 
@@ -155,8 +161,9 @@ export class LogicView {
     this._bgCache = off;
   }
 
-  setData(values, sampleRate) {
-    this.values = values || new Uint8Array(0);
+  setData(values, sampleRate, channelCount = null) {
+    this.values = values || new Uint16Array(0);
+    if (channelCount) this.channelCount = clamp(channelCount, 1, 12);
     if (sampleRate) this.sampleRate = sampleRate;
     const total = this.values.length / this.sampleRate;
     this.timebase = total / X_DIVS || 0.00033;
@@ -172,7 +179,7 @@ export class LogicView {
   }
 
   setChannelNames(names) {
-    this.channelNames = names.slice(0, 8);
+    this.channelNames = names.slice(0, 12);
     this.render();
   }
 
@@ -207,7 +214,7 @@ export class LogicView {
     if (type === 'SPI CS') return -1;        // CS events skipped (visual noise)
     if (type.startsWith('SPI')) return 4;    // SPI data under MOSI
     if (typeof packet === 'object' && Number.isInteger(packet.channel)) {
-      return clamp(packet.channel, 0, 7);    // extended protocols use their own channel
+      return clamp(packet.channel, 0, this.channelCount - 1);
     }
     return 0;
   }
@@ -260,17 +267,18 @@ export class LogicView {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.075)';
     ctx.stroke();
 
-    const rowH = ph / 8;
-    const laneH = 18; // dedicated decode-bubble lane at the bottom of each row
-    const traceSpan = rowH - laneH - 3;
-    const trackH = traceSpan * 0.5;
-    const lowOffset = traceSpan * 0.8;
+    const chCount = this.channelCount || 12;
+    const rowH = ph / chCount;
+    const laneH = chCount > 8 ? 13 : 18; // dedicated decode-bubble lane at the bottom of each row
+    const traceSpan = Math.max(10, rowH - laneH - 2);
+    const trackH = traceSpan * 0.55;
+    const lowOffset = traceSpan * 0.84;
     const highOffset = lowOffset - trackH;
     const n = this.values.length;
     this.hitBoxes = [];
 
     // Waveforms
-    for (let ch = 0; ch < 8; ch++) {
+    for (let ch = 0; ch < chCount; ch++) {
       const baseY = PAD_T + ch * rowH;
       // Row separator
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
@@ -334,7 +342,7 @@ export class LogicView {
       ctx.save();
       ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'center';
-      const lastRight = new Array(8).fill(-Infinity);
+      const lastRight = new Array(chCount).fill(-Infinity);
       for (let idx = 0; idx < this.packets.length; idx++) {
         const p = this.packets[idx];
         const ch = this._packetChannel(p);
@@ -415,23 +423,27 @@ export class LogicView {
   }
 
   _drawGutter(ctx, _fn, rowH) {
-    const ph = this.height - PAD_T - PAD_B;
+    const chCount = this.channelCount || 12;
     ctx.save();
     ctx.textAlign = 'left';
     ctx.fillStyle = '#17171a';
     ctx.fillRect(0, 0, PAD_L - 6, this.height);
-    for (let ch = 0; ch < 8; ch++) {
+    const compact = chCount > 8;
+    const pillH = compact ? 15 : 18;
+    const pillYOff = Math.max(2, Math.round((rowH - pillH) / 2));
+    for (let ch = 0; ch < chCount; ch++) {
       const y = PAD_T + ch * rowH;
-      const color = LOGIC_COLORS[ch];
+      const color = LOGIC_COLORS[ch % LOGIC_COLORS.length];
+      const pillW = ch >= 10 ? 27 : 24;
       ctx.fillStyle = color;
-      roundRect(ctx, 10, y + 7, 24, 18, 5); ctx.fill();
+      roundRect(ctx, 8, y + pillYOff, pillW, pillH, 5); ctx.fill();
       ctx.fillStyle = '#111113';
-      ctx.font = '700 10px ui-monospace, monospace';
-      ctx.fillText(`D${ch}`, 15, y + 19.5);
+      ctx.font = compact ? '700 9.5px ui-monospace, monospace' : '700 10px ui-monospace, monospace';
+      ctx.fillText(`D${ch}`, 12, y + pillYOff + pillH - 4);
       ctx.fillStyle = this.enabled[ch] ? '#e8eefc' : 'rgba(200,210,230,0.4)';
-      ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-      const name = (this.channelNames[ch] || `通道 ${ch}`).slice(0, 8);
-      ctx.fillText(name, 42, y + 19.5);
+      ctx.font = compact ? '500 10.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif' : '500 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      const name = (this.channelNames[ch] || `D${ch}`).slice(0, 8);
+      ctx.fillText(name, 40, y + pillYOff + pillH - 4);
       // Current level dot at cursor A1
       if (this.values.length) {
         const total = this.values.length / this.sampleRate;
@@ -440,7 +452,7 @@ export class LogicView {
         const idx = clamp(Math.round((startSec + this.cursors[0] * visible) * this.sampleRate), 0, this.values.length - 1);
         const high = !!(this.values[idx] & (1 << ch));
         ctx.fillStyle = high ? color : 'rgba(140,160,190,0.28)';
-        ctx.beginPath(); ctx.arc(PAD_L - 18, y + 16, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(PAD_L - 16, y + pillYOff + pillH / 2, 2.8, 0, Math.PI * 2); ctx.fill();
       }
     }
     ctx.restore();

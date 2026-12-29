@@ -1,0 +1,4 @@
+1.02 confirmed, C5 communication not enabled
+trigger timeout and FORCE recovery 858 859
+PIO real pattern at requested index 128 0x11 unique values 1
+PASS timeout, recovery, logic mask, output off. Static input does not prove edge timing.

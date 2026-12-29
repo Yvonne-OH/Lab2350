@@ -1,5 +1,6 @@
 node_modules/
-dist/
+dist/*
+!dist/Lab2350-standalone.html
 .DS_Store
 *.log
 __pycache__/
@@ -7,4 +8,16 @@ __pycache__/
 screenshots/
 *.miora
 
-firmware/**/build/
+**/build/
+release/
+panel104/release/
+panel104/dist/
+*.elf
+*.map
+*.bin
+*.uf2
+*.zip
+*.tar.gz
+panel104-first/
+panel104-v2/
+panel104-v3/

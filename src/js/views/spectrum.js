@@ -200,7 +200,8 @@ export class SpectrumView {
     this.attenuationDb = frame.attenuationDb;
     if (this.peakHold.length !== bins.length) this.peakHold = new Float32Array(bins.length).fill(-140);
     for (let i = 0; i < bins.length; i++) {
-      if (bins[i] > this.peakHold[i]) this.peakHold[i] = bins[i];
+      if(!Number.isFinite(bins[i])){this.peakHold[i]=NaN;continue;}
+      if (!Number.isFinite(this.peakHold[i])||bins[i] > this.peakHold[i]) this.peakHold[i] = bins[i];
       else this.peakHold[i] = Math.max(bins[i], this.peakHold[i] - 0.35); // slow decay
     }
     if (this.showWaterfall) {
@@ -220,8 +221,9 @@ export class SpectrumView {
     const f0 = this.centerHz - this.spanHz / 2;
     let maxVal = -Infinity, maxIdx = 0;
     for (let i = 0; i < n; i++) if (bins[i] > maxVal) { maxVal = bins[i]; maxIdx = i; }
-    const sorted = Array.from(bins).sort((a, b) => a - b);
-    const noiseFloor = sorted[Math.floor(n * 0.10)];
+    const sorted = Array.from(bins).filter(Number.isFinite).sort((a, b) => a - b);
+    if(!sorted.length)return null;
+    const noiseFloor = sorted[Math.floor(sorted.length * 0.10)];
     const threshold = noiseFloor + 10;
     let occupied = 0;
     for (let i = 0; i < n; i++) if (bins[i] > threshold) occupied += df;
@@ -241,7 +243,7 @@ export class SpectrumView {
     if (!n) return null;
     const f0 = this.centerHz - this.spanHz / 2;
     const idx = clamp(Math.round((hz - f0) / (this.spanHz / (n - 1))), 0, n - 1);
-    return this.bins[idx];
+    return Number.isFinite(this.bins[idx])?this.bins[idx]:null;
   }
 
   /** Detect distinct local maxima above noise floor + 8 dB. */
@@ -250,8 +252,8 @@ export class SpectrumView {
     if (!n) return [];
     const df = this.spanHz / (n - 1);
     const f0 = this.centerHz - this.spanHz / 2;
-    const sorted = Array.from(bins).sort((a, b) => a - b);
-    const floor = sorted[Math.floor(n * 0.10)];
+    const sorted = Array.from(bins).filter(Number.isFinite).sort((a, b) => a - b);
+    const floor = sorted[Math.floor(sorted.length * 0.10)];
     const raw = [];
     for (let i = 1; i < n - 1; i++) {
       if (bins[i] > bins[i - 1] && bins[i] >= bins[i + 1] && bins[i] > floor + 8) {
@@ -284,7 +286,15 @@ export class SpectrumView {
     this._grid(ctx, pw, ph, f0, df);
 
     const n = this.bins.length;
-    if (n > 1) {
+    if(n>1&&!this.rbwHz){
+      for(let i=0;i<n;i++){
+        if(!Number.isFinite(this.bins[i]))continue;
+        const x=PAD_L+i*pw/(n-1),y=this._dbmToY(this.bins[i],ph);
+        ctx.fillStyle='#7ddcff';
+        ctx.fillRect(x-2,y,4,Math.max(1,PAD_T+ph-y));
+        if(this.showPeakHold){ctx.fillStyle='#ffb84d';ctx.fillRect(x-3,this._dbmToY(this.peakHold[i],ph),6,2);}
+      }
+    }else if (n > 1) {
       // Smoothed traces (Catmull-Rom over the raw bins; peaks stay honest).
       const liveS = this._smoothTrace(this.bins, 6);
       const liveStep = (n - 1) / (liveS.length - 1);
@@ -445,6 +455,7 @@ export class SpectrumView {
       if (y < 0 || y > H) continue;
       const step = pw / bins.length;
       for (let i = 0; i < bins.length; i++) {
+        if(!Number.isFinite(bins[i]))continue;
         const t = clamp((bins[i] - lo) / (hi - lo), 0, 1);
         const ci = Math.round(t * 255) * 3;
         ctx.fillStyle = `rgb(${HEAT[ci]},${HEAT[ci + 1]},${HEAT[ci + 2]})`;

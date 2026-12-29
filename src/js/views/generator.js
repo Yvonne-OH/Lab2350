@@ -96,7 +96,7 @@ export class GeneratorView {
         const s = Math.sin((t * 9973.1 + chIdx) * 43758.5453) * 43758.5453;
         v = ((s - Math.floor(s)) * 2 - 1) * half; break;
       }
-      case WAVEFORM.PULSE: v = phase < 0.06 ? half : -half; break;
+      case WAVEFORM.PULSE: v = phase < c.duty ? half : -half; break;
       case WAVEFORM.ARB: {
         const table = c.arb || this.arb;
         const n = table.length;

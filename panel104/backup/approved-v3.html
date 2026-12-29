@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab2350 · ESP32-C5 240×240 苹果风格 UI V3（Geek 猫猫开机动画 + 6 主页）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--background, #0f1012);
+    color: var(--foreground, #f5f5f7);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .studio-wrap { display: flex; flex-direction: column; gap: 16px; }
+
+  .studio-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 12px 16px;
+    background: var(--card, #18181b);
+    border: 1px solid var(--border, rgba(255,255,255,0.1));
+    border-radius: var(--radius, 12px);
+  }
+  .studio-title { display: flex; flex-direction: column; gap: 2px; }
+  .studio-title strong { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  .studio-title span { font-size: 12px; color: var(--muted-foreground, #98989d); }
+  .studio-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .seg-btn {
+    appearance: none;
+    border: 1px solid var(--border, rgba(255,255,255,0.14));
+    background: var(--secondary, rgba(255,255,255,0.06));
+    color: var(--foreground, #f5f5f7);
+    font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 8px; cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .seg-btn:hover { background: var(--accent, rgba(255,255,255,0.12)); color: var(--accent-foreground, #ffffff); }
+  .seg-btn.active { background: var(--primary, #0a84ff); color: var(--primary-foreground, #ffffff); border-color: transparent; }
+
+  .screens-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(256px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  .screen-slot {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px;
+    background: var(--card, #18181b);
+    border: 1px solid var(--border, rgba(255,255,255,0.1));
+    border-radius: var(--radius, 12px);
+    cursor: pointer; transition: border-color 0.18s ease;
+  }
+  .screen-slot:hover { border-color: rgba(100, 210, 255, 0.45); }
+  .screen-slot.selected { border-color: #0a84ff; box-shadow: 0 0 0 1px rgba(10,132,255,0.4); }
+
+  .slot-caption {
+    width: 240px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted-foreground, #98989d);
+  }
+  .slot-caption b { color: var(--foreground, #f5f5f7); font-weight: 600; }
+
+  .bezel {
+    padding: 10px; border-radius: 24px;
+    background: linear-gradient(145deg, #25262b 0%, #0b0b0d 60%, #191a1e 100%);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.7);
+  }
+
+  .lcd {
+    width: 240px; height: 240px; background: #000000; border-radius: 14px; overflow: hidden;
+    position: relative; color: #f5f5f7; padding: 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    user-select: none; font-variant-numeric: tabular-nums; transition: transform 0.28s ease;
+  }
+  .lcd.rotated-180 { transform: rotate(180deg); }
+
+  .lcd-top { height: 22px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .lcd-brand { display: flex; align-items: center; gap: 6px; }
+  .icon-badge { width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .lcd-title { font-size: 13px; font-weight: 600; color: #f5f5f7; letter-spacing: -0.01em; }
+  .mode-pill {
+    display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 9px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
+    background: rgba(255, 159, 10, 0.14); color: #ffb340; border: 1px solid rgba(255, 159, 10, 0.28);
+  }
+  .mode-pill.live { background: rgba(48, 209, 88, 0.14); color: #30d158; border-color: rgba(48, 209, 88, 0.28); }
+  .mode-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .lcd-body { height: 168px; display: flex; flex-direction: column; justify-content: space-between; padding: 5px 0 3px 0; }
+  .lcd-foot { height: 14px; display: flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; }
+  .dot { width: 4px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); }
+  .dot.active { width: 15px; height: 4px; border-radius: 2px; }
+  .card {
+    background: linear-gradient(180deg, #1d1d21 0%, #141417 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border-radius: 13px;
+  }
+
+  /* 00: Geek Cat Boot Animation */
+  .boot-lcd {
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 14px 15px 14px;
+    background: radial-gradient(circle at 50% 38%, #101b24 0%, #000000 72%);
+  }
+  .boot-top-tag {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9.5px;
+    color: rgba(100, 210, 255, 0.78);
+  }
+  .cat-stage {
+    position: relative;
+    width: 124px;
+    height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cat-svg { overflow: visible; }
+  .cat-head-bob {
+    animation: catBob 2.4s ease-in-out infinite;
+    transform-origin: 62px 62px;
+  }
+  .cat-ear-l {
+    animation: earTwitchL 3.6s ease-in-out infinite;
+    transform-origin: 36px 36px;
+  }
+  .cat-ear-r {
+    animation: earTwitchR 4.2s ease-in-out infinite;
+    transform-origin: 88px 36px;
+  }
+  .cat-blink {
+    animation: catBlink 3.2s ease-in-out infinite;
+    transform-origin: 62px 58px;
+  }
+  .lens-wave {
+    stroke-dasharray: 28;
+    stroke-dashoffset: 28;
+    animation: waveScan 1.6s linear infinite;
+  }
+  .cursor-blink {
+    animation: cursorFlash 0.9s steps(2, start) infinite;
+  }
+  .antenna-led {
+    animation: ledPulse 1.4s ease-in-out infinite;
+  }
+  .boot-wordmark {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .boot-wordmark b {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .boot-wordmark span {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9.5px;
+    color: rgba(245, 245, 247, 0.58);
+  }
+  .boot-bar {
+    width: 132px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .boot-bar-fill {
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #64d2ff, #30d158);
+    transform-origin: left center;
+    animation: bootLoad 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes catBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-2.5px); }
+  }
+  @keyframes earTwitchL {
+    0%, 82%, 100% { transform: rotate(0deg); }
+    86% { transform: rotate(-9deg); }
+    90% { transform: rotate(3deg); }
+    94% { transform: rotate(0deg); }
+  }
+  @keyframes earTwitchR {
+    0%, 60%, 100% { transform: rotate(0deg); }
+    64% { transform: rotate(8deg); }
+    68% { transform: rotate(-2deg); }
+    72% { transform: rotate(0deg); }
+  }
+  @keyframes catBlink {
+    0%, 44%, 50%, 92%, 98%, 100% { transform: scaleY(1); }
+    47%, 95% { transform: scaleY(0.12); }
+  }
+  @keyframes waveScan {
+    0% { stroke-dashoffset: 28; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes cursorFlash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.15; }
+  }
+  @keyframes ledPulse {
+    0%, 100% { opacity: 1; r: 2.5; }
+    50% { opacity: 0.45; r: 2; }
+  }
+  @keyframes bootLoad {
+    0% { transform: scaleX(0.08); }
+    55% { transform: scaleX(0.72); }
+    100% { transform: scaleX(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cat-head-bob, .cat-ear-l, .cat-ear-r, .cat-blink, .lens-wave, .cursor-blink, .antenna-led, .boot-bar-fill {
+      animation: none !important;
+    }
+  }
+
+  /* 01: Oscilloscope */
+  .scope-hero { display: flex; flex-direction: column; gap: 5px; padding: 2px 2px 0 2px; }
+  .scope-subrow { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+  .muted-lbl { color: rgba(245, 245, 247, 0.60); font-weight: 500; }
+  .cyan-tag { color: #64d2ff; font-weight: 600; }
+  .hero-num-row { display: flex; align-items: baseline; gap: 5px; line-height: 1; }
+  .hero-val { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; color: #ffffff; }
+  .hero-unit { font-size: 16px; font-weight: 500; color: rgba(245, 245, 247, 0.58); }
+  .range-track { position: relative; height: 6px; background: #1c1e22; border-radius: 3px; margin-top: 2px; overflow: hidden; }
+  .range-fill { position: absolute; left: 8%; width: 64%; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, rgba(100, 210, 255, 0.45), #64d2ff); }
+  .range-trig { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #ffffff; }
+  .bento-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini-card { padding: 9px 10px; display: flex; flex-direction: column; justify-content: space-between; height: 70px; }
+  .mini-k { font-size: 10px; color: rgba(245, 245, 247, 0.60); font-weight: 500; }
+  .mini-v { font-size: 19px; font-weight: 700; color: #ffffff; letter-spacing: -0.02em; line-height: 1.1; }
+  .mini-v small { font-size: 11px; font-weight: 500; color: rgba(245, 245, 247, 0.58); margin-left: 2px; }
+  .mini-foot { font-size: 10px; font-weight: 600; }
+
+  /* 02: Logic Analyzer */
+  .logic-top { display: flex; justify-content: space-between; align-items: flex-end; padding: 2px 2px 0 2px; }
+  .logic-count { display: flex; align-items: baseline; gap: 4px; line-height: 1; }
+  .logic-count b { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; }
+  .logic-count span { font-size: 12px; color: rgba(245, 245, 247, 0.60); font-weight: 500; }
+  .logic-rate { text-align: right; line-height: 1.25; }
+  .logic-rate b { display: block; font-size: 15px; font-weight: 700; color: #ffffff; }
+  .logic-rate span { font-size: 10px; color: #30d158; font-weight: 600; }
+  .ch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .ch-tile {
+    height: 50px; border-radius: 11px; padding: 6px 7px; display: flex; flex-direction: column;
+    justify-content: space-between; background: #141517; border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .ch-tile.on { background: linear-gradient(180deg, rgba(48, 209, 88, 0.16) 0%, rgba(48, 209, 88, 0.07) 100%); border-color: rgba(48, 209, 88, 0.42); }
+  .ch-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; color: rgba(245, 245, 247, 0.45); }
+  .ch-tile.on .ch-head { color: #f5f5f7; }
+  .ch-led { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+  .ch-tile.on .ch-led { background: #30d158; box-shadow: 0 0 6px rgba(48, 209, 88, 0.85); }
+  .ch-state { font-size: 10px; font-weight: 600; color: rgba(245, 245, 247, 0.34); }
+  .ch-tile.on .ch-state { color: #30d158; }
+
+  /* 03: Signal Generator */
+  .gen-hero-card {
+    padding: 8px 11px 9px 11px; border-radius: 13px;
+    background: linear-gradient(180deg, #1f1b15 0%, #141417 100%);
+    border: 1px solid rgba(255, 159, 10, 0.28);
+    display: flex; flex-direction: column; justify-content: space-between; height: 76px;
+  }
+  .gen-hero-top { display: flex; align-items: center; justify-content: space-between; font-size: 10px; }
+  .gen-hero-label { color: rgba(245, 245, 247, 0.60); font-weight: 500; }
+  .gen-load-tag { color: #ffb340; font-weight: 600; }
+  .gen-freq-line { display: flex; align-items: baseline; justify-content: space-between; line-height: 1; }
+  .gen-freq-val { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; color: #ffffff; }
+  .gen-freq-unit { font-size: 14px; font-weight: 500; color: rgba(245, 245, 247, 0.58); margin-left: 3px; }
+  .vernier { position: relative; height: 12px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .tick { width: 1.5px; height: 5px; border-radius: 1px; background: rgba(255, 255, 255, 0.18); }
+  .tick.major { height: 8px; background: rgba(255, 255, 255, 0.36); }
+  .tick.lit { background: rgba(255, 159, 10, 0.65); }
+  .vernier-needle { position: absolute; left: 44%; bottom: 0; width: 3px; height: 12px; border-radius: 1.5px; background: #ff9f0a; box-shadow: 0 0 6px rgba(255, 159, 10, 0.85); }
+  .gen-mid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .gen-param { height: 40px; padding: 5px 10px; border-radius: 11px; display: flex; align-items: center; justify-content: space-between; }
+  .gen-param-meta { display: flex; flex-direction: column; line-height: 1.15; }
+  .gen-param-meta span { font-size: 9.5px; color: rgba(245, 245, 247, 0.58); }
+  .gen-param-meta b { font-size: 13px; font-weight: 700; color: #ffffff; }
+  .lock-bar {
+    width: 100%; height: 36px; border-radius: 11px; padding: 0 11px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(180deg, rgba(255, 159, 10, 0.14) 0%, rgba(255, 159, 10, 0.06) 100%);
+    border: 1px solid rgba(255, 159, 10, 0.34);
+  }
+  .lock-bar.unlocked { background: linear-gradient(180deg, rgba(48, 209, 88, 0.16) 0%, rgba(48, 209, 88, 0.08) 100%); border-color: rgba(48, 209, 88, 0.38); }
+  .lock-left { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #ffb340; }
+  .lock-bar.unlocked .lock-left { color: #30d158; }
+  .lock-hint { font-size: 10px; color: rgba(245, 245, 247, 0.58); }
+
+  /* 04: Wireless Scan */
+  .rf-hero {
+    padding: 10px 12px; border-radius: 13px;
+    background: linear-gradient(180deg, rgba(191, 90, 242, 0.16) 0%, #15141a 100%);
+    border: 1px solid rgba(191, 90, 242, 0.30);
+    display: flex; align-items: center; justify-content: space-between; height: 74px;
+  }
+  .rf-left { display: flex; flex-direction: column; gap: 2px; }
+  .rf-k { font-size: 10px; color: rgba(245, 245, 247, 0.60); font-weight: 500; }
+  .rf-dbm { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; color: #ffffff; }
+  .rf-dbm small { font-size: 13px; font-weight: 500; color: rgba(245, 245, 247, 0.58); margin-left: 2px; }
+  .rf-meta { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .rf-ch { font-size: 10.5px; font-weight: 600; color: #d698ff; }
+  .rf-freq { font-size: 12px; font-weight: 700; color: #f5f5f7; }
+  .ap-list { display: flex; flex-direction: column; gap: 6px; }
+  .ap-row { height: 36px; padding: 0 10px; border-radius: 11px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
+  .ap-ssid { font-weight: 600; color: #f5f5f7; max-width: 90px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ap-r { display: flex; align-items: center; gap: 6px; color: rgba(245, 245, 247, 0.60); font-size: 10px; font-weight: 600; }
+
+  /* 05: Settings */
+  .set-list { display: flex; flex-direction: column; gap: 7px; }
+  .set-row { height: 48px; padding: 0 11px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .set-row.focused { border-color: rgba(64, 156, 255, 0.55); background: linear-gradient(180deg, rgba(10, 132, 255, 0.16) 0%, #151820 100%); }
+  .set-l { display: flex; align-items: center; gap: 8px; }
+  .set-txt { display: flex; flex-direction: column; line-height: 1.2; }
+  .set-txt b { font-size: 12px; font-weight: 600; color: #ffffff; }
+  .set-txt span { font-size: 9.5px; color: rgba(245, 245, 247, 0.56); }
+  .set-val { font-size: 11.5px; font-weight: 600; color: #409cff; }
+  .bri-bar { width: 48px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .bri-fill { width: 80%; height: 100%; border-radius: 3px; background: #409cff; }
+
+  /* 06: About Device */
+  .about-head {
+    padding: 8px 11px; border-radius: 12px;
+    background: linear-gradient(180deg, #1f2226 0%, #141417 100%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    display: flex; align-items: center; justify-content: space-between; height: 48px;
+  }
+  .about-model { display: flex; flex-direction: column; line-height: 1.2; }
+  .about-model b { font-size: 13.5px; font-weight: 700; color: #ffffff; }
+  .about-model span { font-size: 9.5px; color: rgba(245, 245, 247, 0.60); }
+  .about-link-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 8px;
+    background: rgba(48, 209, 88, 0.14); border: 1px solid rgba(48, 209, 88, 0.30);
+    font-size: 10px; font-weight: 600; color: #30d158;
+  }
+  .mem-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mem-card { height: 48px; padding: 6px 9px; border-radius: 11px; display: flex; flex-direction: column; justify-content: space-between; }
+  .mem-card span { font-size: 9.5px; color: rgba(245, 245, 247, 0.58); }
+  .mem-card b { font-size: 13px; font-weight: 700; color: #ffffff; }
+  .mem-card b small { font-size: 10px; font-weight: 500; color: rgba(245, 245, 247, 0.56); margin-left: 2px; }
+  .bus-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .bus-tile {
+    height: 52px; padding: 6px 5px; border-radius: 11px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+  }
+  .bus-name { font-size: 10.5px; font-weight: 700; color: #ffffff; }
+  .bus-sub { font-size: 9px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="studio-wrap">
+  <div class="studio-bar">
+    <div class="studio-title">
+      <strong>Lab2350 · 240×240 苹果风格精密仪器 UI V3（Geek 猫猫开机动画 + 6 主页）</strong>
+      <span>纯几何/矢量绘制的 Geek 猫猫开机动画（低 Flash 占用、LVGL 原生定时器可流畅渲染）+ 完整六大功能页</span>
+    </div>
+    <div class="studio-controls">
+      <button class="seg-btn" onclick="replayBoot()">↻ 重播 Geek 猫猫开机</button>
+      <button class="seg-btn" id="btnMode" onclick="toggleMode()">状态：模拟 (SIM)</button>
+      <button class="seg-btn" id="btnLock" onclick="toggleLock()">发生器：已锁定</button>
+      <button class="seg-btn" id="btnFlip" onclick="toggleFlip()">屏幕方向：0° 正向</button>
+    </div>
+  </div>
+
+  <div class="screens-grid">
+    <!-- 00: Geek Cat Boot Animation -->
+    <div class="screen-slot selected" data-idx="0" onclick="selectPage(0)">
+      <div class="slot-caption"><b>00 · 开机页（Geek 猫猫动画）</b><span>动耳 / 镜片波形 / 眨眼 / 握手</span></div>
+      <div class="bezel">
+        <div class="lcd boot-lcd js-rotatable">
+          <div class="boot-top-tag">
+            <span>&gt;_ BOOT.C5</span>
+            <span id="bootReadyTag">SPI SYNC</span>
+          </div>
+
+          <div class="cat-stage">
+            <svg class="cat-svg" width="124" height="112" viewBox="0 0 124 112" fill="none">
+              <!-- RF antenna ear-tip detail -->
+              <line x1="88" y1="22" x2="94" y2="10" stroke="#64D2FF" stroke-width="2" stroke-linecap="round"/>
+              <circle class="antenna-led" cx="95" cy="8.5" r="2.5" fill="#30D158"/>
+
+              <g class="cat-head-bob">
+                <!-- Left Ear -->
+                <g class="cat-ear-l">
+                  <path d="M28 48 L24 20 L48 34 Z" fill="#1C2026" stroke="#E5E5EA" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M30 41 L28 27 L42 35 Z" fill="#64D2FF" fill-opacity="0.28"/>
+                </g>
+                <!-- Right Ear -->
+                <g class="cat-ear-r">
+                  <path d="M96 48 L100 20 L76 34 Z" fill="#1C2026" stroke="#E5E5EA" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M94 41 L96 27 L82 35 Z" fill="#64D2FF" fill-opacity="0.28"/>
+                </g>
+
+                <!-- Cat Head Silhouette (Apple squircle warmth) -->
+                <rect x="24" y="34" width="76" height="60" rx="26" fill="#16181D" stroke="#E5E5EA" stroke-width="2.2"/>
+
+                <!-- Forehead PCB silkscreen mark -->
+                <path d="M56 41 V45 M62 39 V46 M68 41 V45" stroke="#64D2FF" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+
+                <!-- Geek Glasses + Blinking Eyes -->
+                <g class="cat-blink">
+                  <!-- Left Lens -->
+                  <rect x="31" y="50" width="27" height="18" rx="5.5" fill="#0B131A" stroke="#64D2FF" stroke-width="2"/>
+                  <!-- Right Lens -->
+                  <rect x="66" y="50" width="27" height="18" rx="5.5" fill="#0B131A" stroke="#64D2FF" stroke-width="2"/>
+                  <!-- Bridge -->
+                  <line x1="58" y1="58" x2="66" y2="58" stroke="#64D2FF" stroke-width="2"/>
+
+                  <!-- Left Lens: >_ Terminal Prompt -->
+                  <path d="M37 56 L42 59 L37 62" stroke="#30D158" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line class="cursor-blink" x1="45" y1="62" x2="51" y2="62" stroke="#30D158" stroke-width="2" stroke-linecap="round"/>
+
+                  <!-- Right Lens: Live Cyan Signal Pulse -->
+                  <path class="lens-wave" d="M70 59 H74 L77 54 L81 64 L84 57 H89" stroke="#64D2FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+
+                <!-- Cute Nose & Cat Mouth (:3) -->
+                <path d="M59 73 L65 73 L62 76.5 Z" fill="#FFB340"/>
+                <path d="M56 79 Q59 83 62 79 Q65 83 68 79" stroke="#E5E5EA" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+                <!-- Whiskers (PCB trace style) -->
+                <path d="M14 66 H26 M12 73 H25 M98 66 H110 M99 73 H112" stroke="#64D2FF" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="boot-wordmark">
+            <b>Lab2350</b>
+            <span id="bootSub">cat@c5:~$ init spi_24m...</span>
+          </div>
+          <div class="boot-bar"><div class="boot-bar-fill" id="bootFill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 01: Oscilloscope -->
+    <div class="screen-slot" data-idx="1" onclick="selectPage(1)">
+      <div class="slot-caption"><b>01 · 示波器</b><span>Vpp 量程条 + 双卡片</span></div>
+      <div class="bezel">
+        <div class="lcd js-rotatable">
+          <div class="lcd-top">
+            <div class="lcd-brand">
+              <div class="icon-badge" style="background:rgba(100,210,255,0.16);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <rect x="2.5" y="4.5" width="19" height="15" rx="4" fill="#64D2FF" fill-opacity="0.24" stroke="#64D2FF" stroke-width="1.8"/>
+                  <path d="M5.5 13H8.5L10.5 8.5L13.5 15.5L15.5 11H18.5" stroke="#64D2FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="lcd-title">示波器</span>
+            </div>
+            <div class="mode-pill js-mode"><span class="mode-dot"></span><span class="js-mode-txt">模拟</span></div>
+          </div>
+          <div class="lcd-body">
+            <div class="scope-hero">
+              <div class="scope-subrow"><span class="muted-lbl">峰峰值 · Vpp</span><span class="cyan-tag">CH1 温敏</span></div>
+              <div class="hero-num-row"><span class="hero-val">2.369</span><span class="hero-unit">V</span></div>
+              <div class="range-track"><div class="range-fill"></div><div class="range-trig"></div></div>
+            </div>
+            <div class="bento-2">
+              <div class="card mini-card"><span class="mini-k">采样率</span><div class="mini-v">100<small>kS/s</small></div><span class="mini-foot" style="color:#64d2ff;">DC 耦合</span></div>
+              <div class="card mini-card"><span class="mini-k">触发阈值</span><div class="mini-v">1.65<small>V</small></div><span class="mini-foot" style="color:#64d2ff;">上升沿 ↗</span></div>
+            </div>
+          </div>
+          <div class="lcd-foot">
+            <span class="dot active" style="background:#64d2ff;"></span>
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02: Logic Analyzer -->
+    <div class="screen-slot" data-idx="2" onclick="selectPage(2)">
+      <div class="slot-caption"><b>02 · 逻辑分析</b><span>8 通道 LED 矩阵</span></div>
+      <div class="bezel">
+        <div class="lcd js-rotatable">
+          <div class="lcd-top">
+            <div class="lcd-brand">
+              <div class="icon-badge" style="background:rgba(48,209,88,0.16);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="5" width="8" height="4" rx="2" fill="#30D158"/>
+                  <rect x="13" y="5" width="8" height="4" rx="2" fill="#30D158" fill-opacity="0.35"/>
+                  <rect x="3" y="10.5" width="13" height="4" rx="2" fill="#30D158" fill-opacity="0.45"/>
+                  <rect x="18" y="10.5" width="3" height="4" rx="1.5" fill="#30D158"/>
+                  <rect x="3" y="16" width="5" height="4" rx="2" fill="#30D158" fill-opacity="0.35"/>
+                  <rect x="10" y="16" width="11" height="4" rx="2" fill="#30D158"/>
+                </svg>
+              </div>
+              <span class="lcd-title">逻辑分析</span>
+            </div>
+            <div class="mode-pill js-mode"><span class="mode-dot"></span><span class="js-mode-txt">模拟</span></div>
+          </div>
+          <div class="lcd-body">
+            <div class="logic-top">
+              <div class="logic-count"><b>6/8</b><span>跳变</span></div>
+              <div class="logic-rate"><b>1 MS/s</b><span>任意沿触发</span></div>
+            </div>
+            <div class="ch-grid">
+              <div class="ch-tile on"><div class="ch-head"><span>D0</span><span class="ch-led"></span></div><span class="ch-state">H ↕</span></div>
+              <div class="ch-tile on"><div class="ch-head"><span>D1</span><span class="ch-led"></span></div><span class="ch-state">L ↕</span></div>
+              <div class="ch-tile on"><div class="ch-head"><span>D2</span><span class="ch-led"></span></div><span class="ch-state">H ↕</span></div>
+              <div class="ch-tile"><div class="ch-head"><span>D3</span><span class="ch-led"></span></div><span class="ch-state">静默</span></div>
+              <div class="ch-tile on"><div class="ch-head"><span>D4</span><span class="ch-led"></span></div><span class="ch-state">L ↕</span></div>
+              <div class="ch-tile on"><div class="ch-head"><span>D5</span><span class="ch-led"></span></div><span class="ch-state">H ↕</span></div>
+              <div class="ch-tile"><div class="ch-head"><span>D6</span><span class="ch-led"></span></div><span class="ch-state">静默</span></div>
+              <div class="ch-tile on"><div class="ch-head"><span>D7</span><span class="ch-led"></span></div><span class="ch-state">H ↕</span></div>
+            </div>
+          </div>
+          <div class="lcd-foot">
+            <span class="dot"></span><span class="dot active" style="background:#30d158;"></span>
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03: Signal Generator -->
+    <div class="screen-slot" data-idx="3" onclick="selectPage(3)">
+      <div class="slot-caption"><b>03 · 信号发生</b><span>游标刻度卡 + 双参 + 互锁</span></div>
+      <div class="bezel">
+        <div class="lcd js-rotatable">
+          <div class="lcd-top">
+            <div class="lcd-brand">
+              <div class="icon-badge" style="background:rgba(255,159,10,0.16);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" fill="#FF9F0A" fill-opacity="0.22" stroke="#FF9F0A" stroke-width="1.8"/>
+                  <path d="M6.5 12C8 8.5 10.2 8.5 12 12C13.8 15.5 16 15.5 17.5 12" stroke="#FF9F0A" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="lcd-title">信号发生</span>
+            </div>
+            <div class="mode-pill js-mode"><span class="mode-dot"></span><span class="js-mode-txt">模拟</span></div>
+          </div>
+          <div class="lcd-body">
+            <div class="gen-hero-card">
+              <div class="gen-hero-top"><span class="gen-hero-label">输出频率 · DAC</span><span class="gen-load-tag">50 Ω 负载</span></div>
+              <div class="gen-freq-line">
+                <div><span class="gen-freq-val">1.00</span><span class="gen-freq-unit">kHz</span></div>
+                <span style="font-size:10px;color:rgba(245,245,247,0.52);">0.1 ~ 20 kHz</span>
+              </div>
+              <div class="vernier">
+                <span class="tick major lit"></span><span class="tick lit"></span><span class="tick lit"></span>
+                <span class="tick lit"></span><span class="tick major lit"></span><span class="tick lit"></span>
+                <span class="tick lit"></span><span class="tick"></span><span class="tick major"></span>
+                <span class="tick"></span><span class="tick"></span><span class="tick"></span>
+                <span class="tick major"></span><span class="tick"></span><span class="tick"></span>
+                <span class="tick"></span><span class="tick major"></span>
+                <span class="vernier-needle"></span>
+              </div>
+            </div>
+            <div class="gen-mid-2">
+              <div class="card gen-param" onclick="cycleWave(event)">
+                <div class="gen-param-meta"><span>波形</span><b id="waveName">正弦波</b></div>
+                <svg width="20" height="12" viewBox="0 0 20 12" fill="none" id="waveGlyph">
+                  <path d="M1 6C3.5 1.5 6.5 1.5 10 6C13.5 10.5 16.5 10.5 19 6" stroke="#FF9F0A" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="card gen-param">
+                <div class="gen-param-meta"><span>幅值</span><b>1.65 V</b></div>
+                <span style="font-size:10px;font-weight:600;color:#ffb340;">Vpp</span>
+              </div>
+            </div>
+            <div class="lock-bar" id="genLockBar" onclick="toggleLock(); event.stopPropagation();">
+              <div class="lock-left">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2"/>
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span id="genLockText">输出已锁定</span>
+              </div>
+              <span class="lock-hint" id="genLockHint">长按解锁</span>
+            </div>
+          </div>
+          <div class="lcd-foot">
+            <span class="dot"></span><span class="dot"></span>
+            <span class="dot active" style="background:#ff9f0a;"></span>
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04: Wireless Scan -->
+    <div class="screen-slot" data-idx="4" onclick="selectPage(4)">
+      <div class="slot-caption"><b>04 · 无线扫描</b><span>RSSI + 频率/信道 + AP 列表</span></div>
+      <div class="bezel">
+        <div class="lcd js-rotatable">
+          <div class="lcd-top">
+            <div class="lcd-brand">
+              <div class="icon-badge" style="background:rgba(191,90,242,0.16);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <path d="M4.5 9.5A11 11 0 0 1 19.5 9.5" stroke="#BF5AF2" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M7.5 13A6.8 6.8 0 0 1 16.5 13" stroke="#BF5AF2" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="12" cy="17" r="2.2" fill="#BF5AF2"/>
+                </svg>
+              </div>
+              <span class="lcd-title">无线扫描</span>
+            </div>
+            <div class="mode-pill js-mode"><span class="mode-dot"></span><span class="js-mode-txt">模拟</span></div>
+          </div>
+          <div class="lcd-body">
+            <div class="rf-hero">
+              <div class="rf-left"><span class="rf-k">最强信标 RSSI</span><div class="rf-dbm">-52<small>dBm</small></div></div>
+              <div class="rf-meta">
+                <svg width="24" height="16" viewBox="0 0 24 18" fill="none">
+                  <rect x="2" y="12" width="4" height="5" rx="1.5" fill="#BF5AF2"/>
+                  <rect x="8" y="8" width="4" height="9" rx="1.5" fill="#BF5AF2"/>
+                  <rect x="14" y="4" width="4" height="13" rx="1.5" fill="#BF5AF2"/>
+                  <rect x="20" y="1" width="4" height="16" rx="1.5" fill="#BF5AF2" fill-opacity="0.28"/>
+                </svg>
+                <span class="rf-freq">2.467 GHz</span>
+                <span class="rf-ch">CH 12 · 2.4G</span>
+              </div>
+            </div>
+            <div class="ap-list">
+              <div class="card ap-row"><span class="ap-ssid">Lab-Bench</span><div class="ap-r"><span>2.467G·CH12</span><span style="color:#f5f5f7;">-52</span></div></div>
+              <div class="card ap-row"><span class="ap-ssid">C5-Test-5G</span><div class="ap-r"><span>5.745G·149</span><span style="color:#f5f5f7;">-64</span></div></div>
+            </div>
+          </div>
+          <div class="lcd-foot">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="dot active" style="background:#bf5af2;"></span>
+            <span class="dot"></span><span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05: Settings -->
+    <div class="screen-slot" data-idx="5" onclick="selectPage(5)">
+      <div class="slot-caption"><b>05 · 设备设置</b><span>旋钮高亮 + 屏幕 0°/180°</span></div>
+      <div class="bezel">
+        <div class="lcd js-rotatable">
+          <div class="lcd-top">
+            <div class="lcd-brand">
+              <div class="icon-badge" style="background:rgba(10,132,255,0.18);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <path d="M4 7h16M4 12h16M4 17h16" stroke="#409CFF" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="9" cy="7" r="2.5" fill="#409CFF"/>
+                  <circle cx="15" cy="12" r="2.5" fill="#409CFF"/>
+                  <circle cx="10" cy="17" r="2.5" fill="#409CFF"/>
+                </svg>
+              </div>
+              <span class="lcd-title">设备设置</span>
+            </div>
+            <div class="mode-pill js-mode"><span class="mode-dot"></span><span class="js-mode-txt">模拟</span></div>
+          </div>
+          <div class="lcd-body">
+            <div class="set-list">
+              <div class="card set-row focused" onclick="toggleFlip(); event.stopPropagation();">
+                <div class="set-l">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="4" width="16" height="16" rx="4" fill="#409CFF" fill-opacity="0.24" stroke="#409CFF" stroke-width="1.8"/>
+                    <path d="M9 12a3 3 0 1 1 3 3" stroke="#409CFF" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  <div class="set-txt"><b>屏幕方向</b><span>适配顶板排线</span></div>
+                </div>
+                <span class="set-val" id="rotVal">0° 正向</span>
+              </div>
+              <div class="card set-row">
+                <div class="set-l">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="4" fill="#FFB340"/>
+                    <path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke="#FFB340" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  <div class="set-txt"><b>背光亮度</b><span>IPS 1.54″</span></div>
+                </div>
+                <div class="bri-bar"><div class="bri-fill"></div></div>
+              </div>
+              <div class="card set-row">
+                <div class="set-l">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" fill="#30D158" fill-opacity="0.22" stroke="#30D158" stroke-width="1.8"/>
+                  </svg>
+                  <div class="set-txt"><b>安全互锁</b><span>上电锁定 DAC</span></div>
+                </div>
+                <span class="set-val" style="color:#30d158;">已开启</span>
+              </div>
+            </div>
+          </div>
+          <div class="lcd-foot">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="dot active" style="background:#409cff;"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 06: About Device -->
+    <div class="screen-slot" data-idx="6" onclick="selectPage(6)">
+      <div class="slot-caption"><b>06 · 关于本机</b><span>型号/链路/Flash/SRAM/USB/Wi-Fi/蓝牙</span></div>
+      <div class="bezel">
+        <div class="lcd js-rotatable">
+          <div class="lcd-top">
+            <div class="lcd-brand">
+              <div class="icon-badge" style="background:rgba(229,229,234,0.14);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <rect x="6" y="6" width="12" height="12" rx="3.5" fill="#E5E5EA" fill-opacity="0.22" stroke="#E5E5EA" stroke-width="1.8"/>
+                  <rect x="9.5" y="9.5" width="5" height="5" rx="1.2" fill="#E5E5EA"/>
+                  <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" stroke="#E5E5EA" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="lcd-title">关于本机</span>
+            </div>
+            <div class="mode-pill js-mode"><span class="mode-dot"></span><span class="js-mode-txt">模拟</span></div>
+          </div>
+          <div class="lcd-body">
+            <div class="about-head">
+              <div class="about-model"><b>Lab2350-C5</b><span>ESP32-C5 · RP2350B v1.04</span></div>
+              <div class="about-link-pill"><span class="mode-dot"></span><span>SPI 24M</span></div>
+            </div>
+            <div class="mem-2">
+              <div class="card mem-card"><span>Flash 固件</span><b>96%<small>1.21MB</small></b></div>
+              <div class="card mem-card"><span>SRAM 内存</span><b>104<small>KB 静态</small></b></div>
+            </div>
+            <div class="bus-3">
+              <div class="card bus-tile">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 4v14M12 4l-3 3M12 4l3 3M8 10v3l4 2M16 9v3l-4 2" stroke="#64D2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="12" cy="19.5" r="2" fill="#64D2FF"/>
+                </svg>
+                <span class="bus-name">USB</span><span class="bus-sub" style="color:#64d2ff;">WebUSB</span>
+              </div>
+              <div class="card bus-tile">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 10a10 10 0 0 1 14 0M8 13.5a6 6 0 0 1 8 0" stroke="#BF5AF2" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="12" cy="17.5" r="2" fill="#BF5AF2"/>
+                </svg>
+                <span class="bus-name">Wi-Fi</span><span class="bus-sub" style="color:#d698ff;">2.4/5G</span>
+              </div>
+              <div class="card bus-tile">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path d="M8 7l8 10-4 3V4l4 3-8 10" stroke="#409CFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="bus-name">蓝牙</span><span class="bus-sub" style="color:#409cff;">BLE 5.0</span>
+              </div>
+            </div>
+          </div>
+          <div class="lcd-foot">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="dot"></span><span class="dot"></span>
+            <span class="dot active" style="background:#e5e5ea;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let isLive = false, isUnlocked = false, isFlipped = false, waveIdx = 0;
+  const waves = [
+    { name: '正弦波', path: 'M1 6C3.5 1.5 6.5 1.5 10 6C13.5 10.5 16.5 10.5 19 6' },
+    { name: '方波',   path: 'M1 9V3H10V9H19V3' },
+    { name: '三角波', path: 'M1 9L6 3L14 9L19 3' }
+  ];
+  function selectPage(idx) {
+    document.querySelectorAll('.screen-slot').forEach((el, i) => el.classList.toggle('selected', i === idx));
+  }
+  function replayBoot() {
+    const fill = document.getElementById('bootFill');
+    const tag = document.getElementById('bootReadyTag');
+    const sub = document.getElementById('bootSub');
+    fill.style.animation = 'none';
+    fill.offsetHeight;
+    fill.style.animation = '';
+    tag.textContent = 'SPI SYNC';
+    sub.textContent = 'cat@c5:~$ init spi_24m...';
+    setTimeout(() => {
+      tag.textContent = 'READY';
+      sub.textContent = 'cat@c5:~$ rp2350 online ✓';
+    }, 2100);
+  }
+  function toggleMode() {
+    isLive = !isLive;
+    const btn = document.getElementById('btnMode');
+    btn.textContent = isLive ? '状态：实测 (LIVE)' : '状态：模拟 (SIM)';
+    btn.classList.toggle('active', isLive);
+    document.querySelectorAll('.js-mode').forEach(p => p.classList.toggle('live', isLive));
+    document.querySelectorAll('.js-mode-txt').forEach(t => t.textContent = isLive ? '实测' : '模拟');
+  }
+  function toggleLock() {
+    isUnlocked = !isUnlocked;
+    const btn = document.getElementById('btnLock');
+    const bar = document.getElementById('genLockBar');
+    const txt = document.getElementById('genLockText');
+    const hint = document.getElementById('genLockHint');
+    btn.textContent = isUnlocked ? '发生器：输出中' : '发生器：已锁定';
+    btn.classList.toggle('active', isUnlocked);
+    bar.classList.toggle('unlocked', isUnlocked);
+    txt.textContent = isUnlocked ? '输出已开启' : '输出已锁定';
+    hint.textContent = isUnlocked ? '短按暂停' : '长按解锁';
+  }
+  function toggleFlip() {
+    isFlipped = !isFlipped;
+    const btn = document.getElementById('btnFlip');
+    btn.textContent = isFlipped ? '屏幕方向：180° 翻转' : '屏幕方向：0° 正向';
+    btn.classList.toggle('active', isFlipped);
+    document.getElementById('rotVal').textContent = isFlipped ? '180° 翻转' : '0° 正向';
+    document.querySelectorAll('.js-rotatable').forEach(el => el.classList.toggle('rotated-180', isFlipped));
+  }
+  function cycleWave(e) {
+    e.stopPropagation();
+    waveIdx = (waveIdx + 1) % waves.length;
+    document.getElementById('waveName').textContent = waves[waveIdx].name;
+    document.getElementById('waveGlyph').innerHTML =
+      `<path d="${waves[waveIdx].path}" stroke="#FF9F0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  setTimeout(() => {
+    document.getElementById('bootReadyTag').textContent = 'READY';
+    document.getElementById('bootSub').textContent = 'cat@c5:~$ rp2350 online ✓';
+  }, 2100);
+</script>
+</body>
+</html>
